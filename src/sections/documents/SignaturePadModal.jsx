@@ -2,8 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Modal, Spinner } from "react-bootstrap";
 import api from "../../redux/api";
 import { parseApiError } from "../../utils/apiHelpers";
-import { DRAWN_ON_DASHBOARD } from "../../data/documentEnums";
-import { signatureFileProblem } from "./signing";
+import { signatureFileProblem, toSignatureFields } from "./signing";
 
 const WIDTH = 600;
 const HEIGHT = 200;
@@ -14,8 +13,9 @@ const HEIGHT = 200;
 //
 // `onSaved()` is called when a signature now exists, which includes a 409
 // (one was already saved, from the app say): the request it unblocks can then
-// go through. `onHide()` is a cancel.
-const SignaturePadModal = ({ show, onHide, onSaved }) => {
+// go through. `onHide()` is a cancel. `password` is the one typed for the mark
+// that asked for the pad: storing a signature confirms the caller too.
+const SignaturePadModal = ({ show, onHide, onSaved, password }) => {
   const canvasRef = useRef(null);
   const drawing = useRef(false);
   const [hasInk, setHasInk] = useState(false);
@@ -105,7 +105,7 @@ const SignaturePadModal = ({ show, onHide, onSaved }) => {
 
     const form = new FormData();
     form.append("signature", blob, "signature.png");
-    form.append("drawn_on", String(DRAWN_ON_DASHBOARD));
+    toSignatureFields(password).forEach(([key, value]) => form.append(key, value));
 
     try {
       await api.post("/me/signature", form, { headers: { "Content-Type": "multipart/form-data" } });

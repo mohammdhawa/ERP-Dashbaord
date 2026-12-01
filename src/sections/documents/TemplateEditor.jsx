@@ -10,6 +10,7 @@ import { parseApiError } from "../../utils/apiHelpers";
 import { confirmDiscardChanges, toastNotify } from "../../utils";
 import FieldsEditor from "./FieldsEditor";
 import PageEditor from "./editor/PageEditor";
+import { leavingLinkHref } from "./leavingLink";
 import { MAX_BODY_BYTES, bodyBytes, placeholderCatalog, unknownChips } from "./editor/pageChips";
 import {
   emptyTemplateForm,
@@ -94,6 +95,24 @@ const TemplateEditor = () => {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
+
+  // Any in-app link (sidebar, breadcrumbs, header) asks too while the page is
+  // unsaved: caught on the document in the capture phase, before the router's
+  // own handler, since BrowserRouter offers no blocker.
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const guard = (event) => {
+      const href = leavingLinkHref(event, event.target?.closest?.("a"), window.location);
+      if (!href) return;
+      event.preventDefault();
+      event.stopPropagation();
+      confirmDiscardChanges().then((ok) => {
+        if (ok) navigate(href);
+      });
+    };
+    document.addEventListener("click", guard, true);
+    return () => document.removeEventListener("click", guard, true);
+  }, [dirty, navigate]);
 
   // Revoke the preview's object URL when it closes or changes.
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);

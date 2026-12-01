@@ -7,9 +7,11 @@ import { sendWithSignature } from "./signing";
 // request goes once more. Spread `padProps` onto <SignaturePadModal />.
 //
 // `run` resolves `{ done: true, response }` or `{ cancelled: true }`, and
-// rejects with the parsed API error.
+// rejects with the parsed API error. `run(request, { password })` hands the
+// mark's password to the pad, which stores the signature with it (§20.1).
 const useSignatureRetry = () => {
   const [show, setShow] = useState(false);
+  const [password, setPassword] = useState("");
   const settle = useRef(null);
 
   const finish = useCallback((drawn) => {
@@ -28,14 +30,16 @@ const useSignatureRetry = () => {
   );
 
   const run = useCallback(
-    (request) =>
-      sendWithSignature(
+    (request, confirmation = {}) => {
+      setPassword(confirmation.password ?? "");
+      return sendWithSignature(
         () =>
           request().catch((error) => {
             throw parseApiError(error);
           }),
         drawSignature
-      ),
+      );
+    },
     [drawSignature]
   );
 
@@ -43,6 +47,7 @@ const useSignatureRetry = () => {
     run,
     padProps: {
       show,
+      password,
       onSaved: () => finish(true),
       onHide: () => finish(false),
     },

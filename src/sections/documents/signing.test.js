@@ -4,6 +4,7 @@ import {
   markProblems,
   sendWithSignature,
   signatureFileProblem,
+  toSignatureFields,
   toDecisionBody,
   toRefuseBody,
   toSignBody,
@@ -103,4 +104,14 @@ test("a signature file is a PNG up to 512 KB with something drawn", () => {
   assert.equal(signatureFileProblem({ type: "image/jpeg", size: 100 }), tooBig);
   assert.equal(signatureFileProblem({ type: "image/png", size: 0 }), "ارسم توقيعك أولاً.");
   assert.equal(signatureFileProblem({ type: "image/png", size: 1000 }), null);
+});
+
+// Owner's ruling, 2026-12-01: storing a signature confirms the caller as
+// signing does, with the password already typed for the mark.
+test("a signature is stored with the dashboard's password confirmation", () => {
+  assert.deepEqual(toSignatureFields("secret"), [
+    ["drawn_on", "2"],
+    ["confirmed_by", "2"],
+    ["password", "secret"],
+  ]);
 });
