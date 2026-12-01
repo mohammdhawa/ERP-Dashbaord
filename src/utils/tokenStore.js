@@ -27,6 +27,10 @@
 export const REFRESH_KEY = "alraqi_refresh_token";
 const CHANNEL_NAME = "alraqi_auth";
 const ACCESS_MESSAGE = "access_token";
+const SIGNED_IN_MESSAGE = "signed_in";
+
+// Who hears another tab's sign-in (onSignInInAnotherTab).
+const signInListeners = new Set();
 
 let memoryAccessToken = null;
 // Only a fallback for environments where localStorage throws (private mode,
@@ -59,11 +63,49 @@ try {
   channel.onmessage = (event) => {
     if (event?.data?.type === ACCESS_MESSAGE) {
       memoryAccessToken = event.data.value ?? null;
+    } else if (event?.data?.type === SIGNED_IN_MESSAGE) {
+      signInListeners.forEach((listener) => listener(event.data.userId));
     }
   };
+  // Never what keeps a process alive (Node runs the unit tests); a no-op in
+  // browsers, which have no unref().
+  channel.unref?.();
 } catch {
   channel = null;
 }
+
+/**
+ * Tells the other tabs who just signed in here. The session is shared, so the
+ * moment this tab signs in, every other tab is acting as this person too.
+ */
+export const announceSignIn = (userId) => {
+  try {
+    channel?.postMessage({ type: SIGNED_IN_MESSAGE, userId });
+  } catch {
+    /* a dead channel must never break a sign-in */
+  }
+};
+
+/**
+ * Notifies the app when another tab signs in; the handler gets that user's id.
+ * Returns the unsubscribe.
+ */
+export const onSignInInAnotherTab = (handler) => {
+  signInListeners.add(handler);
+  return () => signInListeners.delete(handler);
+};
+
+/**
+ * What a tab does when another tab signs in. A tab showing someone else is
+ * now sending that new person's token under the old person's name, menus and
+ * cached screens: it reloads into the new session. A signed-out tab resumes it.
+ *
+ * @returns {"reload" | "resume" | "none"}
+ */
+export const afterSignInElsewhere = (currentUserId, signedInUserId) => {
+  if (currentUserId == null) return "resume";
+  return currentUserId === signedInUserId ? "none" : "reload";
+};
 
 const broadcastAccessToken = (value) => {
   try {

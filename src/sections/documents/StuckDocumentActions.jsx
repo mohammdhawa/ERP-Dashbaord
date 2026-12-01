@@ -4,6 +4,7 @@ import CloseDocumentModal from "./CloseDocumentModal";
 import { pendingReassignSteps } from "./attentionView";
 import { afterRefusal } from "./documentView";
 import { reassignDocumentStep } from "./reassignStep";
+import { toastNotify } from "../../utils";
 
 // The system administrator's two moves on a pending document's page
 // (§20.14): hand a waiting step to someone else, or close it «لم يُستكمل».
@@ -46,8 +47,12 @@ const StuckDocumentActions = ({ document, actions, onChanged }) => {
           try {
             await reassignDocumentStep(document.approval_id, input);
           } catch (parsed) {
-            // Already toasted; a 422 stays in the modal for its fields.
-            if (!afterRefusal(parsed, () => onChanged(null)).keepOpen) setReassigning(false);
+            // A 422 stays in the modal, which shows it; anything that moved the
+            // document on closes the modal, and is said in a toast instead.
+            if (!afterRefusal(parsed, () => onChanged(null)).keepOpen) {
+              toastNotify(parsed.message, "error");
+              setReassigning(false);
+            }
             throw parsed;
           }
           setReassigning(false);

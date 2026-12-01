@@ -137,7 +137,10 @@ const ApprovalRequest = () => {
       toastNotify(response.data.message, "success");
       setReassigning(false);
     } catch (err) {
-      throw handleFailure(err);
+      // Shown inside ReassignModal, which stays open on it: no toast here.
+      const parsed = parseApiError(err);
+      if (refreshAfterRefusal(parsed.status)) reload();
+      throw parsed;
     }
   };
 
