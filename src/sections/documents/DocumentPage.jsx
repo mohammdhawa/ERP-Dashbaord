@@ -93,7 +93,7 @@ const DocumentPage = () => {
   const submitMark = async (input) => {
     const send = MARKS[mark];
     try {
-      const result = await run(() => send(id, input));
+      const result = await run(() => send(id, input), { password: input.password });
       if (result.cancelled) return;
       toastNotify(result.response.data.message, "success");
       setDocument(result.response.data.data);

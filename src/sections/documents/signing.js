@@ -3,7 +3,7 @@
 // the account's password (`confirmed_by: 2`); the server checks it.
 //
 // Pure (no api import), so `node --test` loads it.
-import { CONFIRMED_BY_PASSWORD } from "../../data/documentEnums.js";
+import { CONFIRMED_BY_PASSWORD, DRAWN_ON_DASHBOARD } from "../../data/documentEnums.js";
 
 const NOTE_MAX = 500;
 const REASON_MIN = 3;
@@ -64,6 +64,15 @@ export const sendWithSignature = async (send, drawSignature) => {
 
   return { done: true, response: await send() };
 };
+
+// POST /me/signature's fields beside the PNG (§20.1). Storing a signature
+// confirms the caller as signing does (owner's ruling, 2026-12-01): the pad
+// sends the password already typed for the mark that asked for it.
+export const toSignatureFields = (password) => [
+  ["drawn_on", String(DRAWN_ON_DASHBOARD)],
+  ["confirmed_by", String(CONFIRMED_BY_PASSWORD)],
+  ["password", password ?? ""],
+];
 
 // A signature drawn on the pad (§20.1): a PNG up to 512 KB, with ink in it.
 export const signatureFileProblem = ({ type, size }) => {
