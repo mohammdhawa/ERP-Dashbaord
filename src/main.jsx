@@ -23,6 +23,8 @@ import {
   logoutSuccess,
 } from "./redux/actions/authActions.jsx";
 import {
+  afterSignInElsewhere,
+  onSignInInAnotherTab,
   onTokensChangedInAnotherTab,
   REFRESH_KEY,
 } from "./utils/tokenStore.js";
@@ -48,6 +50,21 @@ const AuthProvider = ({ children }) => {
         if (key === REFRESH_KEY && !newValue) {
           dispatch(logoutSuccess());
         }
+      }),
+    [dispatch]
+  );
+
+  // A sign-in in another tab puts that person's token in this tab too (the
+  // session is shared). A tab still showing someone else would send the new
+  // person's requests under the old name, menus and cached screens, so it
+  // reloads into the new session from the home page; a signed-out tab resumes
+  // it. Seen on the walk of 2026-12-01.
+  useEffect(
+    () =>
+      onSignInInAnotherTab((userId) => {
+        const next = afterSignInElsewhere(store.getState().auth.user?.id ?? null, userId);
+        if (next === "reload") window.location.assign(import.meta.env.BASE_URL);
+        else if (next === "resume") dispatch(bootstrapSession());
       }),
     [dispatch]
   );

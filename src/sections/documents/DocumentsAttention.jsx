@@ -142,8 +142,12 @@ const DocumentsAttention = () => {
           try {
             await reassignDocumentStep(reassigning.approval_id, input);
           } catch (parsed) {
-            // Already toasted; a 422 stays in the modal for its fields.
-            if (!afterRefusal(parsed, load).keepOpen) setReassigning(null);
+            // A 422 stays in the modal, which shows it; anything that moved the
+            // document on closes the modal, and is said in a toast instead.
+            if (!afterRefusal(parsed, load).keepOpen) {
+              toastNotify(parsed.message, "error");
+              setReassigning(null);
+            }
             throw parsed;
           }
           setReassigning(null);

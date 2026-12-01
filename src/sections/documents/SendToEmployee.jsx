@@ -164,7 +164,7 @@ const SendToEmployee = () => {
                 <div>
                   <Form.Label htmlFor="send-recipient">الموظف المستلم *</Form.Label>
                   {canPickEmployee ? (
-                    <EmployeePicker inputId="send-recipient" value={recipientId} onChange={(id) => setRecipientId(id === "" ? "" : String(id))} isDisabled={saving} />
+                    <EmployeePicker inputId="send-recipient" accountsOnly value={recipientId} onChange={(id) => setRecipientId(id === "" ? "" : String(id))} isDisabled={saving} />
                   ) : (
                     <div className="text-muted small">يلزم صلاحية عرض الموظفين لاختيار المستلم.</div>
                   )}

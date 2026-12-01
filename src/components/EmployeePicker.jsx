@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import Select from "react-select";
 import { useSelector } from "react-redux";
 import { hasPermission } from "../data/permissionsCatalog";
-import { employeeToOption } from "../data/employeeOption";
+import { employeeToOption, employeesPath } from "../data/employeeOption";
 import { useResourceOptions } from "../sections/departments/useResourceOptions";
 
 // Employee filter/field for the approvals, leave and attendance screens. Walks
@@ -11,18 +11,20 @@ import { useResourceOptions } from "../sections/departments/useResourceOptions";
 // with hasPermission. A failed load is shown here, with retry, rather than
 // hiding the field: a required-employee form must not lose its input silently.
 // `value` is an employee id or "" and `onChange` hands back the same shape.
-// Callers pair `inputId` with a <label htmlFor>.
+// Callers pair `inputId` with a <label htmlFor>. `accountsOnly` lists only the
+// employees who can sign in, for a choice the server refuses otherwise.
 const EmployeePicker = ({
   value,
   onChange,
   inputId,
   placeholder = "اختر الموظف",
   isDisabled = false,
+  accountsOnly = false,
 }) => {
   const { permissions } = useSelector((state) => state.auth);
   const canView = hasPermission(permissions, "hr.employees.view");
   const { options, loading, loaded, error, incomplete, reload } =
-    useResourceOptions("/hr/employees", employeeToOption, canView);
+    useResourceOptions(employeesPath({ accountsOnly }), employeeToOption, canView);
 
   const selected = useMemo(() => {
     if (value === "" || value === null || value === undefined) return null;

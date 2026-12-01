@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Col, Form, Modal, Row, Spinner } from "react-bootstrap";
+import { Alert, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import { useSelector } from "react-redux";
 import EmployeePicker from "../../components/EmployeePicker";
 import { hasPermission } from "../../data/permissionsCatalog";
+import { reassignErrors } from "./reassignErrors";
 
 const REASON_MIN = 3;
 const REASON_MAX = 500;
@@ -20,7 +21,9 @@ const stepLabel = (step) =>
 // reassignable set (pending steps, and only when the server said can_reassign).
 // The parent performs the call; `onSubmit` rejects with the parsed API error
 // ({ message, errors }) and the modal keeps its input so a refused employee can
-// be swapped without retyping the reason.
+// be swapped without retyping the reason. The refusal is shown HERE (fields, or
+// the message at the top); the parent does not toast a refusal the modal stays
+// open on.
 const ReassignModal = ({ show, steps, onHide, onSubmit }) => {
   const { permissions } = useSelector((state) => state.auth);
   const canPick = hasPermission(permissions, "hr.employees.view");
@@ -48,7 +51,8 @@ const ReassignModal = ({ show, steps, onHide, onSubmit }) => {
     ? steps[0].id
     : "";
 
-  const clear = (field) => setErrors((prev) => ({ ...prev, [field]: null }));
+  // A change answers the refusal at the top too: it was about the last choice.
+  const clear = (field) => setErrors((prev) => ({ ...prev, [field]: null, form: null }));
 
   const validate = () => {
     const e = {};
@@ -78,8 +82,7 @@ const ReassignModal = ({ show, steps, onHide, onSubmit }) => {
         reason: reason.trim(),
       });
     } catch (parsed) {
-      // Already toasted by the parent; map the field errors, if any.
-      if (parsed?.errors) setErrors(parsed.errors);
+      setErrors(reassignErrors(parsed));
     } finally {
       setSaving(false);
     }
@@ -100,6 +103,11 @@ const ReassignModal = ({ show, steps, onHide, onSubmit }) => {
       </Modal.Header>
       <Modal.Body>
         <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
+          {fieldError("form") && (
+            <Alert variant="danger" className="mb-0" role="alert">
+              {fieldError("form")}
+            </Alert>
+          )}
           <div>
             <Form.Label htmlFor="reassign-step">الخطوة *</Form.Label>
             <Form.Select
@@ -129,6 +137,7 @@ const ReassignModal = ({ show, steps, onHide, onSubmit }) => {
             {canPick ? (
               <EmployeePicker
                 inputId="reassign-employee"
+                accountsOnly
                 value={employeeId}
                 onChange={(value) => {
                   setEmployeeId(value);

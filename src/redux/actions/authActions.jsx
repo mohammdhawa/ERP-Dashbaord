@@ -3,6 +3,7 @@ import {
   setTokens,
   clearTokens,
   hasSession,
+  announceSignIn,
 } from "../../utils/tokenStore";
 import { parseApiError } from "../../utils/apiHelpers";
 import { toastNotify } from "../../utils";
@@ -76,6 +77,8 @@ export const login = (identifier, password) => async (dispatch) => {
 
     // access token in memory, refresh token persisted (single-use rotation).
     setTokens(access_token, refresh_token);
+    // The other tabs now hold this person's token: they follow (main.jsx).
+    announceSignIn(user.id);
 
     dispatch(loginSuccess(user));
     dispatch(loadAbilitiesFor(user));

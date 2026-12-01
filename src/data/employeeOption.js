@@ -9,3 +9,9 @@ export const employeeToOption = (e) => {
     label: e.employee_number ? `${name} — ${e.employee_number}` : `${name} (#${e.id})`,
   };
 };
+
+// The list an employee picker walks. `accountsOnly` keeps only the people who
+// can sign in (the employee list's `has_account`): a document's recipient and a reassigned
+// approver must be able to act, and the server refuses anyone else.
+export const employeesPath = ({ accountsOnly = false } = {}) =>
+  accountsOnly ? "/hr/employees?has_account=1" : "/hr/employees";
