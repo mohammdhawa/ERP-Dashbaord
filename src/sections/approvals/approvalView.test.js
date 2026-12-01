@@ -22,9 +22,10 @@ const NONE = {
 };
 const ALL_PERMS = ["leave.requests.returnToWork", "leave.excuses.delete"];
 
-test("subjectPath maps a leave request, and nothing else", () => {
+test("subjectPath maps a leave request and a document, and nothing else", () => {
   assert.equal(subjectPath({ type: "leave_request", id: 9 }), "leave/requests/9");
-  assert.equal(subjectPath({ type: "document", id: 9 }), null);
+  assert.equal(subjectPath({ type: "document", id: 14 }, 30), "documents/14");
+  assert.equal(subjectPath({ type: "memo", id: 9 }), null);
   assert.equal(subjectPath(null), null);
 });
 

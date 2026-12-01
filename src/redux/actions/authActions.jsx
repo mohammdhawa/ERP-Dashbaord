@@ -7,6 +7,7 @@ import {
 import { parseApiError } from "../../utils/apiHelpers";
 import { toastNotify } from "../../utils";
 import { deviceName } from "../../utils/deviceName";
+import { loadDocumentAbilities } from "./documentAbilitiesActions";
 
 export const loginStart = () => ({ type: "LOGIN_START" });
 export const loginSuccess = (user) => ({
@@ -48,6 +49,13 @@ export const bootstrapDone = () => ({ type: "AUTH_BOOTSTRAP_DONE" });
 
 export const logoutSuccess = () => ({ type: "LOGOUT_SUCCESS" });
 
+// The documents abilities follow every sign-in and every session restore
+// (backend API doc §20.18). While must_change_password is set every other
+// route answers 403, so they wait for the password change, which reads them.
+const loadAbilitiesFor = (user) => (dispatch) => {
+  if (user && !user.must_change_password) dispatch(loadDocumentAbilities());
+};
+
 // The field is `login`, not `email` (account model, 2026-09-22): it carries an
 // employee number (the Kobo id, e.g. 582974643) or an email, and the server decides which.
 // Sending `email` is now a 422 — `login` is required.
@@ -70,6 +78,7 @@ export const login = (identifier, password) => async (dispatch) => {
     setTokens(access_token, refresh_token);
 
     dispatch(loginSuccess(user));
+    dispatch(loadAbilitiesFor(user));
     toastNotify(response.data.message, "success");
   } catch (error) {
     const parsed = parseApiError(error);
@@ -105,6 +114,7 @@ export const bootstrapSession = () => async (dispatch) => {
   try {
     const response = await api.get("/auth/me");
     dispatch(bootstrapSuccess(response.data.data));
+    dispatch(loadAbilitiesFor(response.data.data));
   } catch {
     // Refresh failed → interceptor already wiped tokens and redirected.
     clearTokens();
@@ -152,6 +162,7 @@ export const changePassword =
       // authority on must_change_password.
       const me = await api.get("/auth/me");
       dispatch(bootstrapSuccess(me.data.data));
+      dispatch(loadAbilitiesFor(me.data.data));
       toastNotify(response.data.message, "success");
     } catch (error) {
       throw parseApiError(error);

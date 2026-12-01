@@ -30,11 +30,17 @@
 const toLeaveRequest = ({ reference }) =>
   reference?.type === "leave_request" && reference.id ? `leave/requests/${reference.id}` : null;
 
+// A document's notifications, and an approval step on one, open the
+// document (backend API doc §6, §20.13, §20.17): its page carries the buttons.
+const toDocument = ({ reference }) =>
+  reference?.type === "document" && reference.id ? `documents/${reference.id}` : null;
+
 // An approval step on an exchange opens the inbox filtered to exchanges: the
 // notification carries the exchange's id, not the approval's, so the approver
 // picks the row from the list. A leave reference still opens its own screen.
 const toApprovalTarget = (notification) =>
   toLeaveRequest(notification) ??
+  toDocument(notification) ??
   (notification.reference?.type === "shift_swap"
     ? "approvals?subject_type=shift_swap"
     : null);
@@ -47,6 +53,19 @@ const BY_TYPE = Object.freeze({
   "leave.approved": toLeaveRequest,
   "leave.rejected": toLeaveRequest,
   "leave.cancelled": toLeaveRequest,
+  "document.awaiting_signature": toDocument,
+  "document.signed": toDocument,
+  "document.refused": toDocument,
+  "document.approved": toDocument,
+  "document.rejected": toDocument,
+  "document.rejected_by_manager": toDocument,
+  "document.not_completed": toDocument,
+  // The reference is the unit, which the administrator acts on from the
+  // stamps screen (plan call 6; §6 updated to match).
+  "document.stamp_missing": () => "documents/stamps?missing=1",
+  // The recipient's side of the announcement (plan call 6).
+  "announcement.sent": ({ reference }) =>
+    reference?.type === "announcement" && reference.id ? `announcements/received/${reference.id}` : null,
 });
 
 // reference.type (the server's morph alias) -> (id) => path.

@@ -19,6 +19,8 @@ const ORIGIN_EXCUSE = 2;
 // id), not the exchange's. Any other subject type has no screen to open.
 export const subjectPath = (subject, approvalId) => {
   if (subject?.type === "leave_request") return `leave/requests/${subject.id}`;
+  // A document is decided on its own page (§20.13), never on the approval screen.
+  if (subject?.type === "document" && subject.id) return `documents/${subject.id}`;
   if (subject?.type === "shift_swap" && approvalId)
     return `approvals/${approvalId}`;
   return null;

@@ -16,6 +16,7 @@ import leaveBalancesReducer from "./redurcers/leaveBalanceReducer";
 import leaveRegisterReducer from "./redurcers/leaveRegisterReducer";
 import myLeaveReducer from "./redurcers/myLeaveReducer";
 import attendanceRecordReducer from "./redurcers/attendanceRecordReducer";
+import documentAbilitiesReducer from "./redurcers/documentAbilitiesReducer";
 
 const store = configureStore({
   reducer: {
@@ -35,6 +36,7 @@ const store = configureStore({
     leaveRegister: leaveRegisterReducer,
     myLeave: myLeaveReducer,
     attendanceRecords: attendanceRecordReducer,
+    documentAbilities: documentAbilitiesReducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(thunk),
   devTools: false,

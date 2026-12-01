@@ -20,6 +20,7 @@ import {
   clearEmployee,
 } from "../../redux/actions/employeesActions";
 import EmployeeOverview from "./EmployeeOverview";
+import EmployeeFiledDocuments from "./EmployeeFiledDocuments";
 import EmployeeAssignments from "./EmployeeAssignments";
 import EmployeeWarnings from "./EmployeeWarnings";
 import AuditTrail from "../system/AuditTrail";
@@ -80,6 +81,9 @@ const EmployeeProfile = () => {
     () =>
       [
         { key: "overview", title: "نظرة عامة", show: true },
+        // The record's files (§8.6). The page already needs hr.employees.view;
+        // the server applies the scope and the salary rule.
+        { key: "filed", title: "وثائق الموظف", show: true },
         {
           key: "assignments",
           title: "سجل التعيين",
@@ -322,6 +326,9 @@ const EmployeeProfile = () => {
                 <Tab.Content>
                   <Tab.Pane eventKey="overview">
                     <EmployeeOverview employee={current} />
+                  </Tab.Pane>
+                  <Tab.Pane eventKey="filed" mountOnEnter>
+                    <EmployeeFiledDocuments employee={current} />
                   </Tab.Pane>
                   {canViewAssignments && (
                     // mountOnEnter so the nested list is not fetched until the

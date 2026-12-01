@@ -60,6 +60,23 @@ const ScheduleCalendar = lazy(() =>
   import("../sections/scheduling/ScheduleCalendar")
 );
 const ShiftSwaps = lazy(() => import("../sections/scheduling/ShiftSwaps"));
+const DocumentBoxes = lazy(() => import("../sections/documents/DocumentBoxes"));
+const DocumentStatistics = lazy(() => import("../sections/documents/DocumentStatistics"));
+const DocumentPage = lazy(() => import("../sections/documents/DocumentPage"));
+const DocumentsAttention = lazy(() => import("../sections/documents/DocumentsAttention"));
+const CreateDocument = lazy(() => import("../sections/documents/CreateDocument"));
+const SendToEmployee = lazy(() => import("../sections/documents/SendToEmployee"));
+const Templates = lazy(() => import("../sections/documents/Templates"));
+const TemplateEditor = lazy(() => import("../sections/documents/TemplateEditor"));
+const TemplateCategories = lazy(() => import("../sections/documents/TemplateCategories"));
+const ExportRegister = lazy(() => import("../sections/documents/ExportRegister"));
+const UnitStamps = lazy(() => import("../sections/documents/UnitStamps"));
+const Letterhead = lazy(() => import("../sections/documents/Letterhead"));
+const SendAnnouncement = lazy(() => import("../sections/announcements/SendAnnouncement"));
+const SentAnnouncements = lazy(() => import("../sections/announcements/SentAnnouncements"));
+const SentAnnouncementView = lazy(() => import("../sections/announcements/SentAnnouncementView"));
+const ReceivedAnnouncements = lazy(() => import("../sections/announcements/ReceivedAnnouncements"));
+const ReceivedAnnouncementView = lazy(() => import("../sections/announcements/ReceivedAnnouncementView"));
 
 // Route-level gating uses the permission strings from the catalogue;
 // ProtectedRoute passes when ANY of the listed permissions is held
@@ -250,6 +267,111 @@ export const RouteData = [
     path: `${import.meta.env.BASE_URL}approvals/:id`,
     element: <ApprovalRequest />,
     // The server decides who may read it (on the chain, or approvals.view).
+    requiredPermissions: [],
+  },
+  // Documents (documents design §15.2). Most screens take no permission: who
+  // may use them is who the caller is (a unit's manager, HR's managers, the
+  // system administrator), which the server decides and answers in its words.
+  {
+    id: 29,
+    path: `${import.meta.env.BASE_URL}documents/box/:box`,
+    element: <DocumentBoxes />,
+    requiredPermissions: [],
+  },
+  {
+    id: 30,
+    path: `${import.meta.env.BASE_URL}documents/statistics`,
+    element: <DocumentStatistics />,
+    requiredPermissions: ["documents.view"],
+  },
+  {
+    id: 31,
+    path: `${import.meta.env.BASE_URL}documents/:id`,
+    element: <DocumentPage />,
+    requiredPermissions: [],
+  },
+  {
+    id: 32,
+    path: `${import.meta.env.BASE_URL}documents/attention`,
+    element: <DocumentsAttention />,
+    requiredPermissions: [],
+  },
+  {
+    id: 33,
+    path: `${import.meta.env.BASE_URL}documents/new`,
+    element: <CreateDocument />,
+    requiredPermissions: [],
+  },
+  {
+    id: 34,
+    path: `${import.meta.env.BASE_URL}documents/send`,
+    element: <SendToEmployee />,
+    requiredPermissions: [],
+  },
+  {
+    id: 35,
+    path: `${import.meta.env.BASE_URL}documents/templates`,
+    element: <Templates />,
+    requiredPermissions: ["documents.templates.manage"],
+  },
+  {
+    id: 36,
+    path: `${import.meta.env.BASE_URL}documents/templates/:id`,
+    element: <TemplateEditor />,
+    requiredPermissions: ["documents.templates.manage"],
+  },
+  {
+    id: 37,
+    path: `${import.meta.env.BASE_URL}documents/template-categories`,
+    element: <TemplateCategories />,
+    requiredPermissions: ["documents.templates.manage"],
+  },
+  {
+    id: 38,
+    path: `${import.meta.env.BASE_URL}documents/register`,
+    element: <ExportRegister />,
+    requiredPermissions: [],
+  },
+  {
+    id: 39,
+    path: `${import.meta.env.BASE_URL}documents/stamps`,
+    element: <UnitStamps />,
+    requiredPermissions: [],
+  },
+  {
+    id: 40,
+    path: `${import.meta.env.BASE_URL}documents/letterhead`,
+    element: <Letterhead />,
+    requiredPermissions: ["documents.templates.manage"],
+  },
+  {
+    id: 41,
+    path: `${import.meta.env.BASE_URL}announcements/new`,
+    element: <SendAnnouncement />,
+    requiredPermissions: [],
+  },
+  {
+    id: 42,
+    path: `${import.meta.env.BASE_URL}announcements/sent`,
+    element: <SentAnnouncements />,
+    requiredPermissions: [],
+  },
+  {
+    id: 43,
+    path: `${import.meta.env.BASE_URL}announcements/sent/:id`,
+    element: <SentAnnouncementView />,
+    requiredPermissions: [],
+  },
+  {
+    id: 44,
+    path: `${import.meta.env.BASE_URL}announcements/received`,
+    element: <ReceivedAnnouncements />,
+    requiredPermissions: [],
+  },
+  {
+    id: 45,
+    path: `${import.meta.env.BASE_URL}announcements/received/:id`,
+    element: <ReceivedAnnouncementView />,
     requiredPermissions: [],
   },
 ];
