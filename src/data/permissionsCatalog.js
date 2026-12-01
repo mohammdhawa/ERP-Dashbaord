@@ -1,4 +1,4 @@
-// Permission catalogue (API doc §2) — 45 rows: 42 route-level + 3 field-level.
+// Permission catalogue (API doc §2) — 50 rows: 47 route-level + 3 field-level.
 // Format: {module}.{resource}.{action}
 //
 // Arabic labels come from the backend seeder. No endpoint serves permission
@@ -126,6 +126,17 @@ export const PERMISSIONS_CATALOG = [
       { name: "leave.excuses.create", label: "تسجيل عذر غياب" },
       { name: "leave.excuses.delete", label: "التراجع عن عذر غياب" },
       { name: "leave.requests.returnToWork", label: "تسجيل العودة إلى العمل" },
+    ],
+  },
+  {
+    // Company-wide, as the server reads them (documents design §5). The
+    // administrator's own rights there (stamps, deleting a signature, closing
+    // a stuck document) are not permissions at all and never appear here.
+    module: "المستندات",
+    key: "documents",
+    permissions: [
+      { name: "documents.view", label: "عرض جميع المستندات" },
+      { name: "documents.templates.manage", label: "إدارة قوالب المستندات" },
     ],
   },
   {

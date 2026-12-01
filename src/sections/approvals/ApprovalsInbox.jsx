@@ -89,6 +89,18 @@ const buildColumns = (tab) =>
             {subject?.summary && (
               <small className="text-muted">{subject.summary}</small>
             )}
+            {/* A document reads its own status, not its approval's: a closed
+                document's approval says «مسحوب» (§20.13). */}
+            {subject?.type === "document" && row.details && (
+              <div className="d-flex flex-wrap gap-1 mt-1">
+                {row.details.document_status_label && (
+                  <span className="badge bg-light text-muted">{row.details.document_status_label}</span>
+                )}
+                {row.details.stamp_missing && (
+                  <span className="badge bg-danger-transparent">لم يُرفع ختم وحدتك</span>
+                )}
+              </div>
+            )}
           </Fragment>
         );
       },

@@ -66,11 +66,39 @@ test("an approval step on a shift exchange opens the inbox filtered to exchanges
   assert.equal(destinationOf(n("shift_swap.approved", swap)), null);
 });
 
-test("an approval step on any other request has no screen yet, so the full text", () => {
+test("an approval step on a document opens the document", () => {
   const document = { type: "document", id: 3 };
 
-  assert.equal(destinationOf(n("approval.step_pending", document)), null);
-  assert.equal(destinationOf(n("approval.step_assigned", document)), null);
+  assert.equal(destinationOf(n("approval.step_pending", document)), "documents/3");
+  assert.equal(destinationOf(n("approval.step_assigned", document)), "documents/3");
+});
+
+test("an approval step on any other request has no screen yet, so the full text", () => {
+  assert.equal(destinationOf(n("approval.step_pending", { type: "memo", id: 3 })), null);
+});
+
+test("every document notification opens its document", () => {
+  const document = { type: "document", id: 14 };
+  for (const type of [
+    "document.awaiting_signature",
+    "document.signed",
+    "document.refused",
+    "document.approved",
+    "document.rejected",
+    "document.rejected_by_manager",
+    "document.not_completed",
+  ])
+    assert.equal(destinationOf(n(type, document)), "documents/14", type);
+  assert.equal(destinationOf(n("document.approved", null)), null);
+});
+
+test("a missing stamp opens the units without one", () => {
+  assert.equal(destinationOf(n("document.stamp_missing", { type: "department", id: 3 })), "documents/stamps?missing=1");
+});
+
+test("an announcement opens it on the recipient's side", () => {
+  assert.equal(destinationOf(n("announcement.sent", { type: "announcement", id: 7 })), "announcements/received/7");
+  assert.equal(destinationOf(n("announcement.sent", null)), null);
 });
 
 test("the requester's leave notifications open their own request", () => {

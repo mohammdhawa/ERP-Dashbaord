@@ -3,9 +3,21 @@ import { Link } from "react-router-dom";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import { useSelector } from "react-redux";
 import { hasPermission } from "../data/permissionsCatalog";
+import { abilityAllows } from "../data/menuAbilities";
+import { showsMyLeave } from "../sections/leave/myLeaveGate";
 
 const Menuloop = ({ MENUITEMS, toggleSidemenu, level }) => {
-  const { permissions } = useSelector((state) => state.auth);
+  const { permissions, user } = useSelector((state) => state.auth);
+  const abilities = useSelector((state) => state.documentAbilities.data);
+
+  // A child shows when its permission, its ability (documents, §20.18) and
+  // its need for a linked employee all allow it. `views_all` lets one item
+  // say "the register's own manager or documents.view".
+  const menuAbilities = abilities && { ...abilities, views_all: hasPermission(permissions, "documents.view") };
+  const shows = (child) =>
+    hasPermission(permissions, child.requiredPermissions) &&
+    abilityAllows(child, menuAbilities) &&
+    (!child.requiresEmployee || showsMyLeave(user));
   const theme = useSelector((state) => state.theme);
   // Ties the toggle to the <ul> it opens via aria-controls. useId because the
   // same group can be rendered more than once (the double-menu layout) and two
@@ -21,9 +33,7 @@ const Menuloop = ({ MENUITEMS, toggleSidemenu, level }) => {
 
   // Hide a parent group unless at least one child is reachable, so empty
   // sections never render for users lacking access to any item inside.
-  const hasAnySubMenuAccess = MENUITEMS.children?.some((child) =>
-    hasPermission(permissions, child.requiredPermissions)
-  );
+  const hasAnySubMenuAccess = MENUITEMS.children?.some(shows);
 
   const shouldRenderMainMenu =
     hasPermission(permissions, MENUITEMS.requiredPermissions) &&
@@ -99,7 +109,7 @@ const Menuloop = ({ MENUITEMS, toggleSidemenu, level }) => {
         )}
 
         {MENUITEMS.children?.map((firstlevel) =>
-          hasPermission(permissions, firstlevel.requiredPermissions) ? (
+          shows(firstlevel) ? (
             <li
               className={`${firstlevel.menutitle ? "slide__category" : ""} 
                   ${firstlevel?.type === "empty" ? "slide" : ""} 

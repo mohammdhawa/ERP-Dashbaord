@@ -12,7 +12,7 @@ test("auth.roles.assign is in the catalogue with the server's label", () => {
   // role matrix could not grant it, and the assign card would be unreachable.
   assert.ok(ALL_PERMISSION_NAMES.includes("auth.roles.assign"));
   assert.equal(permissionLabel("auth.roles.assign"), "إسناد الأدوار للمستخدمين");
-  assert.equal(ALL_PERMISSION_NAMES.length, 48);
+  assert.equal(ALL_PERMISSION_NAMES.length, 50);
   assert.equal(permissionLabel("scheduling.view"), "عرض الورديات والجداول");
   assert.equal(permissionLabel("scheduling.manage"), "إدارة الورديات والجداول");
 });
@@ -68,6 +68,8 @@ test("the company-only set matches the server's, written out in full", () => {
     "departments.create",
     "departments.delete",
     "departments.update",
+    "documents.templates.manage",
+    "documents.view",
     "hr.employees.import",
     "hr.job_titles.create",
     "hr.job_titles.delete",
@@ -87,4 +89,13 @@ test("a role's inert permissions are the company-only ones it carries", () => {
   );
   assert.deepEqual(companyOnlyPermissions([]), []);
   assert.deepEqual(companyOnlyPermissions(), []);
+});
+
+test("the documents permissions are in the catalogue with the seeder's labels", () => {
+  assert.ok(ALL_PERMISSION_NAMES.includes("documents.view"));
+  assert.ok(ALL_PERMISSION_NAMES.includes("documents.templates.manage"));
+  assert.equal(permissionLabel("documents.view"), "عرض جميع المستندات");
+  assert.equal(permissionLabel("documents.templates.manage"), "إدارة قوالب المستندات");
+  // Company-wide, as the server reads them (not on PermissionReach's allow-list).
+  assert.deepEqual(companyOnlyPermissions(["documents.view"]), ["documents.view"]);
 });

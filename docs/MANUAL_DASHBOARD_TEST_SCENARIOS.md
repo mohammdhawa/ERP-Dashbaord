@@ -540,6 +540,28 @@ Accounts for these: an HR account holding `scheduling.view` and `scheduling.mana
 | E2E-019 | Per-shift rules (2026-11-11). As `A-SHIFTS`, add a shift with start 22:00 and end 06:00, late grace 5, overtime on with a minimum of 30, required hours 7 h. Open an existing shift, add «قواعد جديدة من تاريخ» from tomorrow with late grace 0, then delete it again before it starts. | The form shows «المدة: 8 س · ينتهي في اليوم التالي»; the new shift lists with an «عمل إضافي» badge; its rules list reads «منذ إنشاء الوردية» with the given values. The version from tomorrow appears first in the list with «حذف»; the one in force has none; deleting it leaves the old rules. A version dated before today is refused with «لا يمكن أن تبدأ القواعد قبل اليوم.». |
 | E2E-020 | With overtime on (minimum 30) and required hours 400 on the office shift, a person checks in 09:20 and out 16:40 on one day, and in 09:30 and out 16:10 on the next. Open the daily board, the monthly report and the person's days. | Day one: «عمل إضافي 40 د», no shortage. Day two: no overtime (10 minutes is below the minimum), «نقص ساعات 10 د». The monthly row and totals count 1 overtime day / 40 minutes and 1 short day / 10 minutes. Days before the rules' version date are judged by the earlier rules, unchanged. |
 
+### 18.2 Documents and announcements (added 2026-11-30)
+
+Accounts for these: three unit managers on one chain (a section's `A-SEC`, its division's `A-DIV`, and another division's `A-DIV2`), المدير العام `A-GM`, the HR unit's own manager `A-HR`, a manager of a section under HR `A-HR-SEC`, an employee with no unit `A-EMP`, a holder of `documents.view` (`A-VIEW`), a holder of `documents.templates.manage` (`A-TPL`), and the system administrator `A-ADMIN` (no employee). Data: a stamp on every unit except one (`U-NOSTAMP`, managed by `A-DIV2`), one active template between managers with a text, a table and a select field, and one `for_employees` template, prepared by the environment owner. `A-SEC` and `A-DIV` have never drawn a signature.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-021 | Sign in as each account in turn and open the sidebar. | «المستندات» shows «إنشاء مستند» only to the unit managers; «إرسال مستند إلى موظف» to `A-HR` and `A-HR-SEC`; «جميع المستندات» and «إحصاءات المستندات» to `A-VIEW` and `A-ADMIN`; «سجل الصادر» to `A-DIV`, `A-DIV2`, `A-GM` and `A-VIEW`, not to `A-SEC`; «مستندات تحتاج إلى تدخل» and «أختام الوحدات» to `A-ADMIN` alone; «القوالب», «تصنيفات القوالب» and «الترويسة» to `A-TPL`. «الإعلانات» → «إرسال إعلان» shows to `A-HR` and `A-ADMIN`, not to `A-HR-SEC`. `A-ADMIN` (no employee) sees no «الواردة», «الصادرة», «مستنداتي» or «إعلاناتي». |
+| E2E-022 | As `A-SEC`, «إنشاء مستند» → «رفع ملف», a PDF, a title, approvers `A-DIV2` then `A-DIV`, reorder them, attach a Word file, and send. Then try a `.docx` as the document itself. | The approvers list offers only unit managers (never `A-SEC` or `A-GM`) with their units; the last row reads «المدير العام — يُضاف تلقائياً في آخر المسار». The document opens with its steps in the chosen order, then المدير العام. The `.docx` document is refused before any request with «يُرجى رفع الملف بصيغة PDF أو صورة لا يتجاوز حجمه 20 ميغابايت.». |
+| E2E-023 | As `A-DIV` (no signature yet), open the document from «الواردة» (it carries «دورك»), press «موافقة», enter the account password. | The pad opens; after «حفظ التوقيع» the decision goes through once, the PDF reloads with the card, the step reads «موافقة». A wrong password shows «كلمة المرور غير صحيحة.» inside the modal, which keeps the note. Approving again from a second tab shows «ليس دورك في اعتماد هذا الطلب.» and the buttons disappear. |
+| E2E-024 | As `A-DIV2` (unit `U-NOSTAMP`), approve a document waiting on them. | «لم يُرفع الختم الرسمي لوحدتك «…» بعد، ولا يمكن التوقيع قبل رفعه. تم إبلاغ مدير النظام.» shows in the modal; the step stays pending. The inbox row of that document shows «لم يُرفع ختم وحدتك». `A-ADMIN`'s bell has «ختم وحدة غير مرفوع», which opens «أختام الوحدات» filtered to the units without one. |
+| E2E-025 | As `A-SEC`, create from the template: «من قالب», pick the category, search, choose it, fill the fields (two table rows, one left blank), and send with the صادر number untouched. Repeat on a register that has no counter yet. | The network tab shows no `export_number` in the first request; the document has the next number and a reference. The blank table row is not sent. On the cold register, sending without typing a number shows «هذا أول مستند صادر في الإدارة، يرجى إدخال رقم الصادر لتحديد نقطة البداية.» before any request; typing 186 sends; the next form suggests 187. |
+| E2E-026 | As `A-HR`, «إرسال مستند إلى موظف» to `A-EMP` from the `for_employees` template, filed as «قرار تعيين». As `A-EMP`, open it from the bell («مستند جديد بانتظار توقيعك») and press «قرأت ووافقت». Send a second one and refuse it with a two-letter reason, then with a real one. | No approvers section is offered. `A-EMP` sees no comments; signing opens the pad the first time and then reads «موقّع». The short reason is refused in the modal («سبب الرفض مطلوب، من 3 إلى 500 حرف.»); the real one reads «مرفوض من الموظف». `A-HR`'s bell has «وقّع … على المستند» and «رفض … المستند», each opening the document. |
+| E2E-027 | As `A-HR` with `hr.employees.viewSalary`, open `A-EMP`'s page → «وثائق الموظف»; open the signed one. Repeat as an HR officer without `viewSalary`. | The signed «قرار تعيين» lists with «موقّع» and opens inline; the refused one shows «مرفوض» and its reason. Without `viewSalary` the «قرار تعيين» row is absent. As `A-ADMIN`, the tab also shows «التوقيع» with its date; «حذف التوقيع» asks for a reason and confirms, and `A-EMP` draws a new one at the next signing. |
+| E2E-028 | As `A-SEC`, delete a document before anyone decided; then open its old link. As `A-SEC`, try to delete one already approved by a manager. | The first is deleted after the confirmation and its link shows «حُذف هذا المستند.». The second offers no «حذف» button. |
+| E2E-029 | Move المدير العام to another employee while a document waits on the old one. As `A-ADMIN`, open «مستندات تحتاج إلى تدخل»; reassign the decisive step to the new المدير العام; then reassign another document's step to an employee who manages nothing; then close a third with a reason. | The first lists with «خطوة القرار الأخير لدى من لم يعد المدير العام» and leaves the list after the reassign. The second shows «لا يمكن الإسناد إلا إلى مدير وحدة تنظيمية.» in the modal. The third reads «لم يُستكمل» with its reason on its page; its creator's bell has «لم يُستكمل مستندك». The same two buttons show on a pending document's page for `A-ADMIN` only. |
+| E2E-030 | As `A-VIEW`, open «جميع المستندات»; filter by kind, by a division (its sections' documents included), by creator, by template, and by a one-day window; search by a reference. Open «إحصاءات المستندات» and click a status counter. | Each filter narrows the list and stays in the URL; an inverted window is never sent. The statistics' counters add up to «المجموع», the month table covers twelve months, and a counter opens the all box filtered to that status. A user without `documents.view` typing either URL sees «لا تملك صلاحية عرض جميع المستندات.». |
+| E2E-031 | As `A-TPL`, «قالب جديد»: a heading, a 14pt line, a centred paragraph, a bordered table, a page break and three chips (a field, «رقم الصادر», «التاريخ»); «معاينة»; save. Rename the field's key and save again. Paste a paragraph with an image and save. | The preview opens a PDF with sample values on two pages. The renamed key's old chip is named («العنصر «field.…» في صفحة القالب غير معرّف.») before any request. After the image paste, the save shows «نُظّفت الصفحة عند الحفظ: أُزيل ما لا تدعمه الطباعة.» and the image is gone. «إيقاف» removes it from the managers' picker; «حذف» is offered only while it is unused; a category with templates cannot be deleted. |
+| E2E-032 | As `A-TPL`, «الترويسة»: upload a header PNG, preview a template that shows the letterhead, then delete the header and preview again. Try a GIF. | The header frames the preview's pages, then is gone. The GIF is refused before any request with «الصورة يجب أن تكون PNG أو JPG لا يتجاوز حجمها 2 ميغابايت.». |
+| E2E-033 | As `A-ADMIN`, «أختام الوحدات»: switch «الوحدات التي بلا ختم فقط», upload a stamp to `U-NOSTAMP`, view it, then replace it. As `A-DIV2`, approve the waiting document. | `U-NOSTAMP` leaves the filtered list. The earlier signed documents keep their old stamp on the PDF; `A-DIV2`'s new card carries the new one. |
+| E2E-034 | As `A-DIV`, «سجل الصادر»; as `A-VIEW`, switch between two divisions; search a number. | The register lists newest number first, a deleted document marked «محذوف», a closed one «لم يُستكمل». `A-VIEW` switches registers; `A-SEC` has no menu item and the typed URL says who may read registers. |
+| E2E-035 | As `A-HR`, «إرسال إعلان» to «وحدة» (a division) with a PDF and a PNG, typing `<b>x</b>` in the text; confirm. As an employee of a section in that division, open «إعلاناتي» and the announcement; go back. As `A-HR`, delete it; the employee opens the old link. | The confirmation says it cannot be edited. «الإعلانات المرسلة» shows the recipient count. The employee's row reads «جديد» until opened; the image shows, the PDF downloads, `<b>x</b>` shows literally. After the delete the link shows «حُذف هذا الإعلان.». The bell's «إعلان» opens the announcement under «إعلاناتي». |
+
 ## 19. Release completion and traceability
 
 A release candidate is not manually approved until:
@@ -570,6 +592,7 @@ A release candidate is not manually approved until:
 | Accessibility/resilience/browser safety | QUAL-001–QUAL-020 |
 | Cross-module release journeys | E2E-001–E2E-012 |
 | Work shifts and schedules | E2E-013–E2E-020 |
+| Documents and announcements | E2E-021–E2E-035 |
 
 ### Exact route inventory
 
@@ -589,6 +612,18 @@ A release candidate is not manually approved until:
 | `/scheduling/schedules` | `scheduling.view` (writes: `scheduling.manage`) | E2E-013, E2E-018 |
 | `/scheduling/swaps` | `scheduling.view` (cancel: `scheduling.manage`) | E2E-016 |
 | `/approvals/:id` | Authenticated; the server decides who may read it (on the chain, or `approvals.view`) and the approval's `can_*` flags decide the actions | E2E-017 |
+| `/documents/new` | Authenticated; a unit's manager (`creates_documents`) | E2E-021, E2E-022, E2E-025 |
+| `/documents/send` | Authenticated; HR's managers (`sends_to_employees`) | E2E-026 |
+| `/documents/box/:box` | Authenticated; `all` needs `documents.view` | E2E-022, E2E-023, E2E-030 |
+| `/documents/:id` | Authenticated; the server decides who may read it, and its `can` block the buttons | E2E-023–E2E-029 |
+| `/documents/statistics` | `documents.view` | E2E-030 |
+| `/documents/attention` | The system administrator (`is_system_admin`) | E2E-029 |
+| `/documents/register` | The register's own manager or `documents.view` | E2E-034 |
+| `/documents/templates`, `/documents/templates/:id`, `/documents/template-categories` | `documents.templates.manage` | E2E-031 |
+| `/documents/letterhead` | `documents.templates.manage` | E2E-032 |
+| `/documents/stamps` | The system administrator (`is_system_admin`) | E2E-024, E2E-033 |
+| `/announcements/new`, `/announcements/sent`, `/announcements/sent/:id` | The system administrator or the HR unit's manager (`sends_announcements`) | E2E-035 |
+| `/announcements/received`, `/announcements/received/:id` | Authenticated; recipients only | E2E-035 |
 
 ### Exact permission catalogue checklist
 
@@ -606,6 +641,7 @@ For each row, verify the role matrix label, whether the user can see the related
 | Roles | `auth.roles.view`, `auth.roles.create`, `auth.roles.update`, `auth.roles.delete`, `auth.roles.assign` |
 | Audit | `auth.audit.view`, `auth.audit.viewValues` |
 | Scheduling | `scheduling.view`, `scheduling.manage` |
+| Documents | `documents.view`, `documents.templates.manage` (the system administrator's stamps, signature deletion and stuck documents are not permissions) |
 
-**Total:** 327 unique executable manual scenarios, all initiated and judged through the dashboard UI.
+**Total:** 342 unique executable manual scenarios, all initiated and judged through the dashboard UI.
 <!-- End of manual test pack. -->

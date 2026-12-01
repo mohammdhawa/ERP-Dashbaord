@@ -6,6 +6,7 @@ import store from "../redux/Store";
 import { useDispatch, useSelector } from "react-redux";
 import { hasPermission } from "../data/permissionsCatalog";
 import { showsMyLeave } from "../sections/leave/myLeaveGate";
+import { abilityAllows } from "../data/menuAbilities";
 
 import Menuloop from "./Menuloop";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
@@ -26,6 +27,9 @@ const Sidebar = () => {
   // (the default, since dataverticalstyle starts as "overlay") never ran.
   const theme = useSelector((state) => state.theme);
   const { permissions, user } = useSelector((state) => state.auth);
+  // Documents abilities (§20.18), for any top-level link that names one;
+  // Menuloop applies the same rule to the groups' children.
+  const abilities = useSelector((state) => state.documentAbilities.data);
   const dispatch = useDispatch();
 
   // The document listeners below are attached once but read theme/menu state on
@@ -760,7 +764,8 @@ const Sidebar = () => {
                 levelone.type === "link"
                   ? hasPermission(permissions, levelone.requiredPermissions) &&
                     // «طلباتي»: an account with no employee has nothing there.
-                    (!levelone.requiresEmployee || showsMyLeave(user))
+                    (!levelone.requiresEmployee || showsMyLeave(user)) &&
+                    abilityAllows(levelone, abilities)
                   : true
               ).map((levelone) => (
                 // Keyed by identity, not Math.random(): a random key made React

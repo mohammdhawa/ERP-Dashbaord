@@ -106,3 +106,64 @@ button.sched-cell {
     border-radius: 3px;
   }
 }
+
+// The template page editor (documents, §20.15): an A4-width page, right to
+// left, with the server's table look, the chips and the page breaks visible.
+.page-editor {
+  background: #fff;
+
+  .page-editor-content {
+    min-height: 24rem;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem;
+    line-height: 1.6;
+    outline: none;
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.5rem 0;
+    }
+
+    th,
+    td {
+      border: 1px solid #555;
+      padding: 0.25rem 0.5rem;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f0f0f0;
+    }
+
+    span[data-placeholder] {
+      display: inline-block;
+      padding: 0 0.4rem;
+      border-radius: 0.75rem;
+      background: var(--primary01, #e7ecff);
+      color: var(--primary-color, #3b5bdb);
+      font-size: 0.9em;
+    }
+
+    .page-break {
+      border-top: 2px dashed #adb5bd;
+      margin: 1rem 0;
+      height: 0;
+    }
+
+    .ProseMirror-selectednode {
+      outline: 2px solid var(--primary-color, #3b5bdb);
+    }
+  }
+}
+
+// The signature pad's drawing area (documents, §20.1). The canvas itself is
+// transparent, so the PNG is too; the page draws the area and a baseline.
+.signature-pad {
+  display: block;
+  border: 1px dashed #adb5bd;
+  border-radius: 0.5rem;
+  background: #fff linear-gradient(to top, transparent 24%, #ced4da 24%, #ced4da calc(24% + 1px), transparent calc(24% + 1px));
+  cursor: crosshair;
+}
