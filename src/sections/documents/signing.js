@@ -65,6 +65,18 @@ export const sendWithSignature = async (send, drawSignature) => {
   return { done: true, response: await send() };
 };
 
+// Signing first while sending (§20.6, 2026-12-03): whether a refusal belongs
+// to the password modal (the password, as a field there, or a second 428), or
+// to the form behind it (anything else: the route, the صادر number, the
+// unit's stamp, the connection). Routed by field and status, never by text.
+const CONFIRMATION_FIELDS = ["password", "confirmed_by"];
+
+export const staysInConfirmation = (parsed) => {
+  if (parsed?.status === 428) return true;
+  const keys = Object.keys(parsed?.errors ?? {});
+  return parsed?.status === 422 && keys.length > 0 && keys.every((k) => CONFIRMATION_FIELDS.includes(k));
+};
+
 // POST /me/signature's fields beside the PNG (§20.1). Storing a signature
 // confirms the caller as signing does (owner's ruling, 2026-12-01): the pad
 // sends the password already typed for the mark that asked for it.

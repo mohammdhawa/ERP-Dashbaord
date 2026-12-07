@@ -9,6 +9,7 @@ import {
   moveApprover,
   removeApprover,
   splitServerErrors,
+  approversProblem,
   toCreateDocumentRequest,
 } from "./documentPayload.js";
 
@@ -134,4 +135,60 @@ test("the server's 422 bag splits into the form's fields and the template's", ()
     }
   );
   assert.deepEqual(splitServerErrors(null), { form: {}, fields: {} });
+});
+
+// The creator signs first while sending (backend API doc §20.6, 2026-12-03).
+test("signing first sends the switch and the password, with the others only", () => {
+  const { body, multipart } = toCreateDocumentRequest(
+    { mode: "upload", title: "طلب", file: pdf, approvers: [a], attachments: [], signFirst: true },
+    null,
+    { password: "secret" }
+  );
+  assert.equal(multipart, true);
+  assert.equal(body.get("sign_first"), "1");
+  assert.equal(body.get("confirmed_by"), "2");
+  assert.equal(body.get("password"), "secret");
+  assert.equal(body.get("approvers[0]"), "1");
+  assert.equal(body.has("approvers[1]"), false);
+});
+
+test("signing first alone sends no approver", () => {
+  const { body } = toCreateDocumentRequest(
+    { mode: "upload", title: "طلب", file: pdf, approvers: [], attachments: [], signFirst: true },
+    null,
+    { password: "secret" }
+  );
+  assert.equal(body.has("approvers[0]"), false);
+  assert.equal(body.get("sign_first"), "1");
+});
+
+test("a template signed first goes as JSON with the confirmation", () => {
+  const { body, multipart } = toCreateDocumentRequest(
+    { mode: "template", title: "طلب صرف", values: { subject: "س" }, approvers: [], attachments: [], signFirst: true },
+    template,
+    { password: "secret" }
+  );
+  assert.equal(multipart, false);
+  assert.deepEqual(body, {
+    title: "طلب صرف",
+    template_id: 4,
+    field_values: { subject: "س" },
+    approvers: [],
+    sign_first: true,
+    confirmed_by: 2,
+    password: "secret",
+  });
+});
+
+test("without signing first nothing of it is sent", () => {
+  const { body } = toCreateDocumentRequest({ mode: "upload", title: "طلب", file: pdf, approvers: [a], attachments: [] });
+  assert.equal(body.has("sign_first"), false);
+  assert.equal(body.has("confirmed_by"), false);
+  assert.equal(body.has("password"), false);
+});
+
+test("no approver is allowed only when signing first", () => {
+  assert.equal(approversProblem([], false), "اختر معتمداً واحداً على الأقل.");
+  assert.equal(approversProblem([], true), null);
+  assert.equal(approversProblem([a], false), null);
 });

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   markProblems,
   sendWithSignature,
+  staysInConfirmation,
   signatureFileProblem,
   toSignatureFields,
   toDecisionBody,
@@ -114,4 +115,20 @@ test("a signature is stored with the dashboard's password confirmation", () => {
     ["confirmed_by", "2"],
     ["password", "secret"],
   ]);
+});
+
+// Signing first while sending (§20.6, 2026-12-03): only the confirmation's own
+// refusals stay in the password modal; the rest show on the form.
+test("only the password's refusals stay in the confirmation", () => {
+  const wrong = { status: 422, message: "كلمة المرور غير صحيحة.", errors: { password: ["كلمة المرور غير صحيحة."] } };
+  assert.equal(staysInConfirmation(wrong), true);
+  assert.equal(staysInConfirmation({ status: 428, message: "لم ترسم توقيعك بعد." }), true);
+  assert.equal(staysInConfirmation({ status: 422, message: "رقم الصادر 186 مستخدم في سجل هذه الإدارة." }), false);
+  assert.equal(
+    staysInConfirmation({ status: 422, message: "x", errors: { password: ["x"], approvers: ["y"] } }),
+    false
+  );
+  assert.equal(staysInConfirmation({ status: 0, message: "تعذّر الاتصال" }), false);
+  assert.equal(staysInConfirmation({ status: 503, message: "خطأ" }), false);
+  assert.equal(staysInConfirmation({ status: 403, message: "لا يُنشئ المستندات إلا مدير وحدة تنظيمية." }), false);
 });
