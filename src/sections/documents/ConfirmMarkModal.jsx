@@ -7,6 +7,8 @@ const COPY = {
   reject: { title: "رفض المستند", submit: "رفض", variant: "btn-danger" },
   sign: { title: "قرأت ووافقت", submit: "قرأت ووافقت", variant: "btn-success" },
   refuse: { title: "رفض المستند", submit: "رفض", variant: "btn-danger" },
+  // The creator signing first while sending (§20.6, 2026-12-03).
+  sendSigned: { title: "التوقيع والإرسال", submit: "توقيع وإرسال", variant: "btn-primary" },
 };
 
 // Every mark on the dashboard is confirmed with the account's password

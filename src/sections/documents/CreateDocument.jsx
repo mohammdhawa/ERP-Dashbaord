@@ -8,12 +8,17 @@ import StatePanel from "../../components/StatePanel";
 import api from "../../redux/api";
 import { parseApiError } from "../../utils/apiHelpers";
 import { toastNotify } from "../../utils";
+import { staysInConfirmation } from "./signing";
 import ApproverList from "./ApproverList";
 import AttachmentsInput from "./AttachmentsInput";
+import ConfirmMarkModal from "./ConfirmMarkModal";
 import ExportNumberField from "./ExportNumberField";
 import TemplateFieldsForm from "./TemplateFieldsForm";
 import TemplatePicker from "./TemplatePicker";
+import SignaturePadModal from "./SignaturePadModal";
+import useSignatureRetry from "./useSignatureRetry";
 import {
+  approversProblem,
   attachmentProblems,
   exportNumberProblem,
   fileProblem,
@@ -27,6 +32,8 @@ const NO_NUMBER = { suggested: null, typed: "", touched: false, firstRequired: f
 
 // إنشاء مستند (§20.6): a unit's manager sends a PDF or photo, or fills a
 // template, to the managers who sign it in order; المدير العام decides last.
+// «أوقّع أولاً عند الإرسال» (2026-12-03): the creator signs first, confirming
+// with the password, the pad opening on a first signature (428).
 const CreateDocument = () => {
   const navigate = useNavigate();
   const abilities = useSelector((state) => state.documentAbilities);
@@ -40,6 +47,9 @@ const CreateDocument = () => {
   const [values, setValues] = useState({});
   const [exportNumber, setExportNumber] = useState(NO_NUMBER);
   const [approvers, setApprovers] = useState([]);
+  const [signFirst, setSignFirst] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const { run, padProps } = useSignatureRetry();
   const [attachments, setAttachments] = useState([]);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({ form: {}, fields: {} });
@@ -67,7 +77,8 @@ const CreateDocument = () => {
     } else if (!template) {
       form.template_id = "اختر قالباً.";
     }
-    if (approvers.length === 0) form.approvers = "اختر معتمداً واحداً على الأقل.";
+    const approversError = approversProblem(approvers, signFirst);
+    if (approversError) form.approvers = approversError;
     const attachmentsProblem = attachmentProblems(attachments);
     if (attachmentsProblem) form.attachments = attachmentsProblem;
     if (importNumber && !/^[1-9]\d{0,8}$/.test(importNumber)) form.import_number = "رقم الوارد يجب أن يكون بين 1 و 999999999.";
@@ -80,6 +91,30 @@ const CreateDocument = () => {
     return { form, fields };
   };
 
+  const post = (confirmation) => {
+    const { body, multipart } = toCreateDocumentRequest(
+      { mode, title, description, importNumber, file, values, exportNumber, approvers, attachments, signFirst },
+      template,
+      confirmation
+    );
+    return api.post("/documents", body, multipart ? { headers: { "Content-Type": "multipart/form-data" } } : undefined);
+  };
+
+  const created = (response) => {
+    toastNotify(response.data.message, "success");
+    navigate(`${base}documents/${response.data.data.id}`, { state: { from: "documents/box/outgoing" } });
+  };
+
+  const refused = (parsed) => {
+    if (parsed.errors) setErrors(splitServerErrors(parsed.errors));
+    else setMessage(parsed.message);
+    if (parsed.status === 0) toastNotify(parsed.message, "error");
+    if (/رقم الصادر/.test(parsed.message || "")) {
+      setErrors((prev) => ({ ...prev, form: { ...prev.form, export_number: parsed.message } }));
+      document.getElementById("export-number")?.focus();
+    }
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     if (saving) return;
@@ -88,25 +123,36 @@ const CreateDocument = () => {
     setMessage(null);
     if (Object.keys(problems.form).length || Object.keys(problems.fields).length) return;
 
-    const { body, multipart } = toCreateDocumentRequest(
-      { mode, title, description, importNumber, file, values, exportNumber, approvers, attachments },
-      template
-    );
+    // Signing first: the password modal sends (below).
+    if (signFirst) {
+      setConfirming(true);
+      return;
+    }
 
     setSaving(true);
     try {
-      const response = await api.post("/documents", body, multipart ? { headers: { "Content-Type": "multipart/form-data" } } : undefined);
-      toastNotify(response.data.message, "success");
-      navigate(`${base}documents/${response.data.data.id}`, { state: { from: "documents/box/outgoing" } });
+      created(await post());
     } catch (err) {
-      const parsed = parseApiError(err);
-      if (parsed.errors) setErrors(splitServerErrors(parsed.errors));
-      else setMessage(parsed.message);
-      if (parsed.status === 0) toastNotify(parsed.message, "error");
-      if (/رقم الصادر/.test(parsed.message || "")) {
-        setErrors((prev) => ({ ...prev, form: { ...prev.form, export_number: parsed.message } }));
-        document.getElementById("export-number")?.focus();
-      }
+      refused(parseApiError(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // The modal's submit: a refusal about the password stays in the modal;
+  // anything else (the route, the صادر number, the unit's stamp, the
+  // connection) closes it and shows on the form.
+  const sendSigned = async ({ password }) => {
+    setSaving(true);
+    try {
+      const result = await run(() => post({ password }), { password });
+      if (result.cancelled) return;
+      setConfirming(false);
+      created(result.response);
+    } catch (parsed) {
+      if (staysInConfirmation(parsed)) throw parsed;
+      setConfirming(false);
+      refused(parsed);
     } finally {
       setSaving(false);
     }
@@ -208,7 +254,18 @@ const CreateDocument = () => {
                 </div>
                 <div>
                   <Form.Label htmlFor="document-approvers">المعتمدون، بترتيب التوقيع *</Form.Label>
-                  <ApproverList inputId="document-approvers" value={approvers} onChange={setApprovers} disabled={saving} />
+                  {abilities.data.signs_when_sending && (
+                    <Form.Check
+                      type="switch"
+                      id="document-sign-first"
+                      className="mb-2"
+                      label="أوقّع أولاً عند الإرسال"
+                      checked={signFirst}
+                      onChange={(e) => setSignFirst(e.target.checked)}
+                      disabled={saving}
+                    />
+                  )}
+                  <ApproverList inputId="document-approvers" value={approvers} onChange={setApprovers} disabled={saving} signFirst={signFirst} />
                   {formError("approvers") && <div className="text-danger small mt-1">{formError("approvers")}</div>}
                 </div>
                 <div>
@@ -235,6 +292,9 @@ const CreateDocument = () => {
           </Col>
         </Row>
       </form>
+
+      <ConfirmMarkModal show={confirming} mode="sendSigned" onHide={() => setConfirming(false)} onSubmit={sendSigned} />
+      <SignaturePadModal {...padProps} />
     </Fragment>
   );
 };

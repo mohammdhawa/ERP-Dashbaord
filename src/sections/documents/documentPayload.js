@@ -1,6 +1,6 @@
 // Creating a document between managers (backend API doc §20.6, §20.16).
 // Pure, so `node --test` loads it.
-import { MAX_UPLOAD_BYTES } from "../../data/documentEnums.js";
+import { CONFIRMED_BY_PASSWORD, MAX_UPLOAD_BYTES } from "../../data/documentEnums.js";
 import { appendFormData, toFieldValues } from "./fieldValues.js";
 
 const NUMBER_MAX = 999999999;
@@ -56,6 +56,11 @@ export const removeApprover = (list, index) => list.filter((_, i) => i !== index
 
 export const addApprover = (list, person) => (list.some((p) => p.id === person.id) ? list : [...list, person]);
 
+// The other approvers: one at least, unless the creator signs first
+// (2026-12-03). المدير العام signing first still names one; the server says so.
+export const approversProblem = (list, signFirst) =>
+  (list ?? []).length === 0 && !signFirst ? "اختر معتمداً واحداً على الأقل." : null;
+
 // The common fields of both document requests, without empty optionals.
 export const baseFields = (form) => {
   const fields = { title: String(form.title ?? "").trim() };
@@ -66,7 +71,9 @@ export const baseFields = (form) => {
 
 // POST /documents: multipart for an upload or whenever files go; JSON for a
 // template without attachments. `template` is the template read in full.
-export const toCreateDocumentRequest = (form, template = null) => {
+// With `form.signFirst`, the creator signs first while sending (§20.6,
+// 2026-12-03), confirmed by `confirmation.password`.
+export const toCreateDocumentRequest = (form, template = null, confirmation = null) => {
   const fields = baseFields(form);
   const importNumber = String(form.importNumber ?? "").trim();
   if (importNumber) fields.import_number = importNumber;
@@ -82,8 +89,12 @@ export const toCreateDocumentRequest = (form, template = null) => {
     if (exportNumber !== undefined) fields.export_number = exportNumber;
   }
 
+  const signing = form.signFirst
+    ? { sign_first: true, confirmed_by: CONFIRMED_BY_PASSWORD, password: confirmation?.password ?? "" }
+    : {};
+
   if (form.mode === "template" && attachments.length === 0) {
-    return { body: { ...fields, approvers }, multipart: false };
+    return { body: { ...fields, approvers, ...signing }, multipart: false };
   }
 
   const body = new FormData();
@@ -91,6 +102,11 @@ export const toCreateDocumentRequest = (form, template = null) => {
   if (form.mode !== "template") body.append("file", form.file);
   approvers.forEach((id, i) => body.append(`approvers[${i}]`, String(id)));
   attachments.forEach((file, i) => body.append(`attachments[${i}]`, file));
+  if (form.signFirst) {
+    body.append("sign_first", "1");
+    body.append("confirmed_by", String(signing.confirmed_by));
+    body.append("password", signing.password);
+  }
   return { body, multipart: true };
 };
 

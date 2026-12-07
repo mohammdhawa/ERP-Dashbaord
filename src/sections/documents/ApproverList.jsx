@@ -9,8 +9,9 @@ const MAX_APPROVERS = 10;
 // The managers who sign, in the order they sign (§20.6). المدير العام is added
 // last by the server and shown here as a fixed row. The choices come from
 // GET /documents/approvers (§20.18): exactly those sending accepts.
-// `value` is a list of { id, full_name, unit }.
-const ApproverList = ({ value, onChange, inputId, disabled = false }) => {
+// `value` is a list of { id, full_name, unit }. With `signFirst`, the creator
+// is shown as the fixed first row: they sign while sending (2026-12-03).
+const ApproverList = ({ value, onChange, inputId, disabled = false, signFirst = false }) => {
   const [people, setPeople] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -63,6 +64,7 @@ const ApproverList = ({ value, onChange, inputId, disabled = false }) => {
       )}
 
       <ol className="list-group list-group-numbered mb-0">
+        {signFirst && <li className="list-group-item fw-medium">أنت — توقيعك عند الإرسال</li>}
         {value.map((person, i) => (
           <li key={person.id} className="list-group-item d-flex align-items-center gap-2">
             <div className="flex-grow-1">
