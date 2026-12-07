@@ -34,7 +34,10 @@ const DocumentSteps = ({ document }) => {
                 {row.role && <small className="text-primary">{row.role}</small>}
               </td>
               <td>
-                <span className={`badge ${BADGE[row.statusValue] || "bg-light text-muted"}`}>{row.status}</span>
+                {/* Wraps: a skipped step's label is its reason, up to «لا يوجد مدير أعلى من مقدِّم الطلب». */}
+                <span className={`badge text-wrap text-start ${BADGE[row.statusValue] || "bg-light text-muted"}`} style={{ minWidth: "5rem" }}>
+                  {row.status}
+                </span>
               </td>
               <td style={{ whiteSpace: "pre-wrap" }}>{row.note || <span className="text-muted">—</span>}</td>
               <td dir="ltr" className="text-nowrap">
