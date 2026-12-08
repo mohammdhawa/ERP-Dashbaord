@@ -22,8 +22,9 @@ const clamp = (z) =>
 // this view is for SEEING the structure.
 //
 // Each box carries the unit's name, its manager, and ONE head count: everyone
-// in the unit and in every unit under it. It is summed client-side from the
-// rows already loaded (the API counts each unit's own staff only).
+// in the unit and in every unit under it — plus, when some of them sit on the
+// unit itself rather than on a unit below, how many. It is summed client-side
+// from the rows already loaded (the API counts each unit's own staff only).
 //
 // TWO LAYOUTS FOR CHILDREN, chosen per node:
 //   - a ROW, joined by the classic org-chart bracket, when any child has
@@ -49,6 +50,7 @@ const countLabel = (n) => {
 
 const Box = ({ node, isOpen, hasChildren, childrenId, onToggle }) => {
   // One number: everyone in the unit and in every unit under it.
+  const own = node.employees_count;
   const total =
     typeof node.employeesTotal === "number" ? node.employeesTotal : node.employees_count;
   const hasCount = typeof total === "number";
@@ -69,6 +71,12 @@ const Box = ({ node, isOpen, hasChildren, childrenId, onToggle }) => {
         <span className="org-chart__count">
           <i className="ri-group-line" aria-hidden="true"></i>
           {countLabel(total)}
+          {/* Staff who sit on a unit that has units under it get no box of
+              their own, so say how many of the total they are — otherwise
+              adding up the boxes below never reaches the total. */}
+          {hasChildren && own > 0 && own !== total && (
+            <span className="org-chart__direct">({own} على الوحدة مباشرة)</span>
+          )}
         </span>
       )}
       {hasChildren && (

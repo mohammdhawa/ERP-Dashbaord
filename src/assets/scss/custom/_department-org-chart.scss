@@ -314,6 +314,14 @@ button.org-chart__box {
   font-size: 0.75rem;
 }
 
+.org-chart__count {
+  flex-wrap: wrap;
+}
+
+.org-chart__direct {
+  color: var(--text-muted);
+}
+
 .org-chart__toggle {
   position: absolute;
   inset-block-end: -0.7rem;
