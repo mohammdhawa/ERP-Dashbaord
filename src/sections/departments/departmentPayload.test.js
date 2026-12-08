@@ -3,8 +3,24 @@ import assert from "node:assert/strict";
 import {
   buildDepartmentCreatePayload,
   buildDepartmentPatch,
+  canSitUnder,
   DEPARTMENT_LEVELS,
 } from "./departmentPayload.js";
+
+test("an office may sit under a section or directly under a division", () => {
+  assert.equal(canSitUnder(4, 3), true);
+  assert.equal(canSitUnder(4, 2), true);
+  assert.equal(canSitUnder(4, 1), false);
+  assert.equal(canSitUnder(4, 4), false);
+});
+
+test("every other level sits exactly one step below its parent", () => {
+  assert.equal(canSitUnder(3, 2), true);
+  assert.equal(canSitUnder(3, 1), false);
+  assert.equal(canSitUnder(2, 1), true);
+  assert.equal(canSitUnder(1, 1), false);
+  assert.equal(canSitUnder("4", "2"), true, "form state holds strings");
+});
 
 const section = {
   id: 21,

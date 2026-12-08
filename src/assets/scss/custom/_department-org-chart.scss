@@ -1,0 +1,285 @@
+// Organisation chart — the top-down view on the departments screen
+// (DepartmentOrgChart.jsx).
+//
+// Connectors are borders on pseudo-elements, the classic CSS org-chart bracket:
+// each child in a ROW draws half of the horizontal bar above it plus a drop
+// into its own box, and the row draws the stem up to its parent. Every rule
+// uses LOGICAL properties — the app is RTL, so a row starts on the right, and
+// "start"/"end" have to follow that.
+
+$org-gap: 1.25rem; // height of each connector step
+$org-line: 2px solid var(--default-border);
+
+.org-chart {
+  overflow-x: auto;
+  padding-block-end: 1rem;
+}
+
+.org-chart ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// ------------------------------------------------------------------- ROW
+
+.org-chart__row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-block-start: $org-gap !important;
+
+  > li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: $org-gap 0.35rem 0;
+
+    // Half the bar on each side of the child's centre, plus the drop.
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block-start: 0;
+      width: 50%;
+      height: $org-gap;
+      border-block-start: $org-line;
+    }
+
+    &::before {
+      inset-inline-end: 50%;
+    }
+
+    &::after {
+      inset-inline-start: 50%;
+      border-inline-start: $org-line;
+    }
+
+    // The bar stops at the first and last child.
+    &:first-child::before,
+    &:last-child::after {
+      border: 0 none;
+    }
+
+    &:last-child::before {
+      border-inline-end: $org-line;
+      border-start-end-radius: 0.5rem;
+    }
+
+    &:first-child::after {
+      border-start-start-radius: 0.5rem;
+    }
+
+    // An only child needs no bar — just the stem.
+    &:only-child {
+      padding-block-start: 0;
+
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
+  }
+
+  // The stem from the parent's box down to the bar.
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    height: $org-gap;
+    border-inline-start: $org-line;
+  }
+}
+
+// The top row has no parent above it: no stem, no bar.
+.org-chart__row--top {
+  padding-block-start: 0 !important;
+  // Wide charts scroll; without this the flex row would shrink to the card and
+  // squash the boxes instead.
+  min-width: max-content;
+
+  &::before {
+    display: none;
+  }
+
+  > li {
+    padding-block-start: 0;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+}
+
+// ----------------------------------------------------------------- STACK
+
+// Leaves hang in a column centred under their parent. A stem drops from the
+// parent's centre, turns along an elbow to a rail on the column's inline-start
+// side, and the rail ticks into each box. (Not a rail under the parent's
+// centre: that needs the column pushed sideways by half its parent's width,
+// and a percentage of a shrink-to-fit width lets it spill into the next
+// column.)
+.org-chart__stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-block-start: $org-gap !important;
+  padding-inline-start: 1rem !important;
+
+  // Stem: parent's centre, down half a step.
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    height: calc(#{$org-gap} / 2);
+    border-inline-start: $org-line;
+  }
+
+  // Elbow: from the stem across to the rail.
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(#{$org-gap} / 2);
+    inset-inline-start: 0.5rem;
+    inset-inline-end: 50%;
+    border-block-start: $org-line;
+  }
+
+  > li {
+    position: relative;
+
+    // The rail, one piece per item, so the last can stop at its own tick.
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: -0.5rem 0;
+      inset-inline-start: -0.5rem;
+      border-inline-start: $org-line;
+    }
+
+    &:first-child::before {
+      inset-block-start: calc(#{$org-gap} / -2);
+    }
+
+    &:last-child::before {
+      inset-block-end: 50%;
+    }
+
+    // Tick into the box.
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: -0.5rem;
+      width: 0.5rem;
+      border-block-start: $org-line;
+    }
+  }
+}
+
+// ------------------------------------------------------------------- BOX
+
+.org-chart__box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  width: 12.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--default-border);
+  border-block-start-width: 3px;
+  border-radius: 0.5rem;
+  background-color: var(--custom-white);
+  color: var(--default-text-color);
+  font: inherit;
+  text-align: start;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+button.org-chart__box {
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+}
+
+// TIER COLOUR on the top edge, so the tiers read at a glance across a wide
+// chart. The level name is printed in the box too — colour is never the only
+// carrier.
+.org-chart__box--l1 {
+  border-block-start-color: var(--primary-color);
+  background-color: var(--primary01);
+}
+
+.org-chart__box--l2 {
+  border-block-start-color: rgb(var(--info-rgb));
+}
+
+.org-chart__box--l3 {
+  border-block-start-color: rgb(var(--success-rgb));
+}
+
+.org-chart__box--l4 {
+  border-block-start-color: rgb(var(--warning-rgb));
+}
+
+.org-chart__name {
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.org-chart__box--l1 .org-chart__name {
+  font-size: 1rem;
+}
+
+.org-chart__level {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.org-chart__manager,
+.org-chart__count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+}
+
+.org-chart__total {
+  color: var(--text-muted);
+}
+
+.org-chart__toggle {
+  position: absolute;
+  inset-block-end: -0.7rem;
+  inset-inline-start: 50%;
+  transform: translateX(50%); // RTL: inline-start is the right edge
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding-inline: 0.3rem;
+  border: 1px solid var(--default-border);
+  border-radius: 999px;
+  background-color: var(--custom-white);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  line-height: 1;
+  justify-content: center;
+  z-index: 1;
+}

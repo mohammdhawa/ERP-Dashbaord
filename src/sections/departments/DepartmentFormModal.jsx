@@ -11,6 +11,7 @@ import { useResourceOptions } from "./useResourceOptions";
 import {
   buildDepartmentCreatePayload,
   buildDepartmentPatch,
+  canSitUnder,
   DEPARTMENT_LEVELS,
   DEPARTMENT_SECTORS,
   getDepartmentFormValues,
@@ -133,7 +134,7 @@ const DepartmentFormModal = ({
         .filter(
           (candidate) =>
             candidate.id !== department?.id &&
-            Number(candidate.level) === selectedLevel - 1
+            canSitUnder(selectedLevel, candidate.level)
         )
         .map(departmentToOption);
     },
@@ -153,7 +154,7 @@ const DepartmentFormModal = ({
   // rendered its placeholder — "بدون وحدة أصل (الجذر)" — stating that a unit
   // with a parent is a root. That happened on EVERY first render, because the
   // page walk is async and `parentOptions` is empty until it finishes, and
-  // permanently for an imported row whose parent is not exactly one level up.
+  // permanently for an imported row whose parent is not at a level it may sit under.
   //
   // The save was never wrong (parentId state is untouched, so buildDepartmentPatch
   // omits parent_id), but the form asserted a false fact about the hierarchy.
@@ -349,7 +350,7 @@ const DepartmentFormModal = ({
                   if (
                     nextLevel === 1 ||
                     (selectedParent &&
-                      Number(selectedParent.level) !== Number(nextLevel) - 1)
+                      !canSitUnder(nextLevel, selectedParent.level))
                   ) {
                     setParentId("");
                     clearFieldError("parent_id");
