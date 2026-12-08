@@ -15,6 +15,7 @@ import moment from "moment";
 import { PageHeader, ModalFallback } from "../../components";
 import DataTableServer from "../../components/DataTableServer";
 import DepartmentTree from "./DepartmentTree";
+import DepartmentOrgChart from "./DepartmentOrgChart";
 import ProtectedElement from "../../pages/layout/ProtectedElement";
 import { hasPermission } from "../../data/permissionsCatalog";
 import {
@@ -38,7 +39,9 @@ const dash = <span className="text-muted">—</span>;
 // (FIN → FIN-CASH → FIN-CASH-VAULT), falling back to `name`. Each node also
 // carries `descendantCount`, so a collapsed branch can say how much is inside
 // it — the direct-child count would under-report a division by an order of
-// magnitude.
+// magnitude. And `employeesTotal`: the staff of the unit and everything under
+// it, summed from each row's own `employees_count` (the API counts a unit's
+// direct staff only), for the org chart.
 //
 // Units whose parent is not in the set (a page that failed mid-walk, a parent
 // the reader lacks permission to see) come back separately as `orphans` rather
@@ -77,6 +80,10 @@ const buildForest = (items) => {
       descendantCount: children.reduce(
         (sum, c) => sum + 1 + c.descendantCount,
         0
+      ),
+      employeesTotal: children.reduce(
+        (sum, c) => sum + c.employeesTotal,
+        typeof node.employees_count === "number" ? node.employees_count : 0
       ),
     };
   };
@@ -275,7 +282,7 @@ const Departments = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingDepartment, setEditingDepartment] = useState(null);
   // "list" is the server-paged table; "tree" draws the whole structure in
-  // parent order. The default stays the paged list — it is the cheaper request
+  // parent order; "chart" draws it top-down as an org chart. The default stays the paged list — it is the cheaper request
   // and the one the rest of the app's tables behave like — but the tree is one
   // click away, because a flat page of fifteen rows cannot show an org chart.
   const [view, setView] = useState("list");
@@ -386,8 +393,11 @@ const Departments = () => {
   );
   const collapseAll = useCallback(() => setExpanded(new Set()), []);
 
-  // A search always shows the structure, so it implies the tree view.
-  const showingTree = isSearching || view === "tree";
+  // A search always shows the structure: it keeps the org chart if that is
+  // the view, and otherwise implies the tree.
+  const showingChart = view === "chart";
+  const showingTree = !showingChart && (isSearching || view === "tree");
+  const showingStructure = showingTree || showingChart;
 
   const columns = useMemo(
     () => buildColumns({ canOpenEmployee, parentOf }),
@@ -449,11 +459,11 @@ const Departments = () => {
                   />
                 </Col>
                 <Col md={6} lg={4}>
-                  {/* A radio GROUP, not two buttons: the two are mutually
+                  {/* A radio GROUP, not three buttons: they are mutually
                       exclusive states of one setting, and that is what a screen
-                      reader should hear. Disabled while searching, because a
-                      search always shows the structure — hiding a match's
-                      ancestors would defeat the point of finding it. */}
+                      reader should hear. The list is disabled while searching,
+                      because a search always shows the structure — hiding a
+                      match's ancestors would defeat the point of finding it. */}
                   <div
                     className="btn-group w-100"
                     role="group"
@@ -486,7 +496,6 @@ const Departments = () => {
                       id="departments-view-tree"
                       autoComplete="off"
                       checked={showingTree}
-                      disabled={isSearching}
                       onChange={() => setView("tree")}
                     />
                     <label
@@ -498,6 +507,27 @@ const Departments = () => {
                         aria-hidden="true"
                       ></i>
                       الهيكل
+                    </label>
+                    {/* Not disabled while searching: a search prunes the
+                        chart just as it prunes the tree. */}
+                    <input
+                      type="radio"
+                      className="btn-check"
+                      name="departments-view"
+                      id="departments-view-chart"
+                      autoComplete="off"
+                      checked={showingChart}
+                      onChange={() => setView("chart")}
+                    />
+                    <label
+                      className="btn btn-light btn-sm"
+                      htmlFor="departments-view-chart"
+                    >
+                      <i
+                        className="ri-organization-chart align-middle me-1"
+                        aria-hidden="true"
+                      ></i>
+                      مخطط
                     </label>
                   </div>
                 </Col>
@@ -533,7 +563,7 @@ const Departments = () => {
                     {visibleItems.length} وحدة معروضة (المطابقة مع الوحدات
                     الأعلى التابعة لها) من أصل {allItems.length}.
                   </span>
-                ) : showingTree ? (
+                ) : showingStructure ? (
                   <span className="text-muted">
                     الهيكل الكامل: {allItems.length} وحدة على {" "}
                     {new Set(allItems.map((d) => d.level).filter(Boolean)).size}{" "}
@@ -548,7 +578,24 @@ const Departments = () => {
                   no column grid — and forcing it through DataTableServer is
                   exactly what made the first version unreadable. The list view
                   keeps the table it should have. */}
-              {showingTree ? (
+              {showingChart ? (
+                <DepartmentOrgChart
+                  roots={roots}
+                  orphans={orphans}
+                  expanded={expanded}
+                  onToggle={toggleNode}
+                  onExpandAll={expandAll}
+                  onCollapseAll={collapseAll}
+                  loading={allLoading}
+                  error={allError}
+                  onRetry={() => dispatch(fetchAllDepartments())}
+                  emptyMessage={
+                    isSearching
+                      ? "لا توجد وحدات مطابقة"
+                      : "لا توجد بيانات لعرضها"
+                  }
+                />
+              ) : showingTree ? (
                 <DepartmentTree
                   roots={roots}
                   orphans={orphans}
