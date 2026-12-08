@@ -314,7 +314,11 @@ button.org-chart__box {
   font-size: 0.75rem;
 }
 
-.org-chart__total {
+.org-chart__count {
+  flex-wrap: wrap;
+}
+
+.org-chart__direct {
   color: var(--text-muted);
 }
 
