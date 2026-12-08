@@ -15,6 +15,61 @@ $org-line: 2px solid var(--default-border);
   padding-block-end: 1rem;
 }
 
+// The main chart is a viewport you move around in, both ways: dragging, the
+// scrollbars, the wheel (Shift + wheel goes sideways), or the arrow keys once
+// it has focus. Bounded in height so the horizontal scrollbar stays on screen
+// instead of at the bottom of a long page.
+.org-chart--pannable {
+  overflow: auto;
+  max-height: calc(100vh - 16rem);
+  min-height: 18rem;
+  padding: 0.75rem 0.5rem 1rem;
+  border: 1px dashed var(--default-border);
+  border-radius: 0.5rem;
+  cursor: grab;
+  user-select: none;
+  // Touch pans natively; the mouse drag is handled in DepartmentOrgChart.jsx.
+  touch-action: pan-x pan-y;
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+
+  button.org-chart__box {
+    cursor: pointer;
+  }
+}
+
+.org-chart--dragging,
+.org-chart--dragging button.org-chart__box {
+  cursor: grabbing;
+}
+
+.org-chart__view {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.org-chart__zoom-value {
+  min-width: 3.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+// Full screen: toolbar on top, the chart takes the rest.
+.org-chart-frame:fullscreen {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background-color: var(--custom-white);
+  overflow: hidden;
+
+  .org-chart--pannable {
+    flex: 1;
+    max-height: none;
+  }
+}
+
 .org-chart ul {
   margin: 0;
   padding: 0;

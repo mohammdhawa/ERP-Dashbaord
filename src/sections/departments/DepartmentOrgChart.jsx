@@ -1,5 +1,20 @@
-import { Fragment, useEffect, useId, useRef } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { MutatingDots } from "react-loader-spinner";
+
+const ZOOM_MIN = 0.3;
+const ZOOM_MAX = 1.5;
+const ZOOM_STEP = 0.1;
+const DRAG_THRESHOLD = 5; // px a press may move and still count as a click
+
+const clamp = (z) =>
+  Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) * 100) / 100;
 
 // THE ORGANISATION CHART, drawn top-down: الإدارة العامة at the top, its
 // divisions in a row beneath it, and so on down — the shape people draw on a
@@ -137,9 +152,166 @@ const DepartmentOrgChart = ({
   onRetry,
   emptyMessage,
 }) => {
+  const frameRef = useRef(null);
   const scrollerRef = useRef(null);
   const centeredFor = useRef(null);
   const rootId = roots[0]?.id;
+
+  const [zoom, setZoom] = useState(1);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  // Scroll positions to restore after the next layout. Opening a branch or
+  // changing the zoom re-lays the whole chart out; without this the box you
+  // just clicked, or the spot under the mouse, would jump away from you.
+  const anchor = useRef(null);
+
+  const boxOffset = (id) => {
+    const scroller = scrollerRef.current;
+    const box = scroller?.querySelector(`[data-org-chart-id="${id}"]`);
+    if (!box) return null;
+    const s = scroller.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    return { x: b.left - s.left, y: b.top - s.top };
+  };
+
+  const toggle = (id) => {
+    const at = boxOffset(id);
+    anchor.current = at ? { kind: "box", id, ...at } : null;
+    onToggle(id);
+  };
+
+  // Zoom about a point of the viewport (px from the scroller's top-left).
+  // The app is RTL, so scrollLeft runs from 0 at the right edge to negative
+  // values; the content point is measured from the right edge to match.
+  const zoomTo = (next, px, py) => {
+    const scroller = scrollerRef.current;
+    const z = clamp(next);
+    if (!scroller || z === zoom) return;
+    const x = px ?? scroller.clientWidth / 2;
+    const y = py ?? scroller.clientHeight / 2;
+    const fromRight = (scroller.clientWidth - x - scroller.scrollLeft) / zoom;
+    const fromTop = (scroller.scrollTop + y) / zoom;
+    anchor.current = {
+      kind: "scroll",
+      left: scroller.clientWidth - x - fromRight * z,
+      top: fromTop * z - y,
+    };
+    setZoom(z);
+  };
+
+  // Zoom so the whole width fits the card (never above 100%).
+  const fitWidth = () => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const natural = scroller.scrollWidth / zoom;
+    const z = clamp(Math.min(1, (scroller.clientWidth - 16) / natural));
+    anchor.current = { kind: "center" };
+    setZoom(z);
+  };
+
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    const a = anchor.current;
+    if (!scroller || !a) return;
+    anchor.current = null;
+    if (a.kind === "box") {
+      const now = boxOffset(a.id);
+      if (!now) return;
+      scroller.scrollLeft += now.x - a.x;
+      scroller.scrollTop += now.y - a.y;
+    } else if (a.kind === "scroll") {
+      scroller.scrollLeft = a.left;
+      scroller.scrollTop = a.top;
+    } else {
+      centeredFor.current = null; // let the centring effect below run again
+    }
+  });
+
+  // Ctrl + wheel zooms about the mouse. A React onWheel handler is passive and
+  // cannot stop the browser's own page zoom, hence the manual listener.
+  const zoomRef = useRef(zoomTo);
+  zoomRef.current = zoomTo;
+  const zoomValue = useRef(zoom);
+  zoomValue.current = zoom;
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return undefined;
+    const onWheel = (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const s = scroller.getBoundingClientRect();
+      const step = e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP;
+      zoomRef.current(zoomValue.current + step, e.clientX - s.left, e.clientY - s.top);
+    };
+    scroller.addEventListener("wheel", onWheel, { passive: false });
+    return () => scroller.removeEventListener("wheel", onWheel);
+  }, [loading, error, roots.length]);
+
+  // DRAG TO PAN, mouse only (touch already pans natively). A press that moves
+  // less than a few pixels stays a click, so boxes still open and close; a real
+  // drag swallows the click that follows it.
+  const drag = useRef(null);
+  const onPointerDown = (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const scroller = scrollerRef.current;
+    drag.current = {
+      x: e.clientX,
+      y: e.clientY,
+      left: scroller.scrollLeft,
+      top: scroller.scrollTop,
+      moved: false,
+    };
+    const move = (ev) => {
+      const d = drag.current;
+      if (!d) return;
+      const dx = ev.clientX - d.x;
+      const dy = ev.clientY - d.y;
+      if (!d.moved) {
+        if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+        d.moved = true;
+        scroller.classList.add("org-chart--dragging");
+      }
+      scroller.scrollLeft = d.left - dx;
+      scroller.scrollTop = d.top - dy;
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      scroller.classList.remove("org-chart--dragging");
+      if (drag.current?.moved) {
+        // The click (if any) is dispatched before this timer runs.
+        setTimeout(() => {
+          drag.current = null;
+        }, 0);
+      } else {
+        drag.current = null;
+      }
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+  const onClickCapture = (e) => {
+    if (drag.current?.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+      drag.current = null;
+    }
+  };
+
+  useEffect(() => {
+    const onChange = () =>
+      setFullscreen(document.fullscreenElement === frameRef.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.();
+    } else {
+      frameRef.current?.requestFullscreen?.();
+    }
+  };
 
   // The chart is wider than the card as soon as the divisions are open, and an
   // RTL scroller starts at its right edge — so the root, which sits in the
@@ -198,34 +370,98 @@ const DepartmentOrgChart = ({
 
   return (
     <Fragment>
-      <div className="dept-tree__toolbar">
-        <button type="button" className="btn btn-sm btn-light" onClick={onExpandAll}>
-          <i className="ri-node-tree align-middle me-1" aria-hidden="true"></i>
-          توسيع الكل
-        </button>
-        <button type="button" className="btn btn-sm btn-light" onClick={onCollapseAll}>
-          <i
-            className="ri-contract-up-down-line align-middle me-1"
-            aria-hidden="true"
-          ></i>
-          طي الكل
-        </button>
-        <span className="text-muted fs-12 align-self-center">
-          اضغط على أي وحدة لعرض الوحدات التابعة لها أو إخفائها.
-        </span>
-      </div>
+      <div className="org-chart-frame" ref={frameRef}>
+        <div className="dept-tree__toolbar">
+          <button type="button" className="btn btn-sm btn-light" onClick={onExpandAll}>
+            <i className="ri-node-tree align-middle me-1" aria-hidden="true"></i>
+            توسيع الكل
+          </button>
+          <button type="button" className="btn btn-sm btn-light" onClick={onCollapseAll}>
+            <i
+              className="ri-contract-up-down-line align-middle me-1"
+              aria-hidden="true"
+            ></i>
+            طي الكل
+          </button>
+          <span className="text-muted fs-12 align-self-center">
+            اضغط على وحدة لفتحها أو طيّها، واسحب المخطط بالفأرة للتنقل. Ctrl +
+            عجلة الفأرة للتكبير والتصغير.
+          </span>
 
-      <div className="org-chart" ref={scrollerRef}>
-        <ul className="org-chart__row org-chart__row--top">
-          {roots.map((node) => (
-            <ChartNode
-              key={node.id}
-              node={node}
-              expanded={expanded}
-              onToggle={onToggle}
-            />
-          ))}
-        </ul>
+          <div className="org-chart__view ms-auto" role="group" aria-label="عرض المخطط">
+            <button
+              type="button"
+              className="btn btn-sm btn-light"
+              onClick={() => zoomTo(zoom - ZOOM_STEP)}
+              disabled={zoom <= ZOOM_MIN}
+              title="تصغير"
+              aria-label="تصغير"
+            >
+              <i className="ri-zoom-out-line" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-light org-chart__zoom-value"
+              onClick={() => zoomTo(1)}
+              title="الحجم الأصلي (100%)"
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-light"
+              onClick={() => zoomTo(zoom + ZOOM_STEP)}
+              disabled={zoom >= ZOOM_MAX}
+              title="تكبير"
+              aria-label="تكبير"
+            >
+              <i className="ri-zoom-in-line" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-light"
+              onClick={fitWidth}
+              title="ملاءمة العرض"
+            >
+              <i className="ri-aspect-ratio-line align-middle me-1" aria-hidden="true"></i>
+              ملاءمة
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-light"
+              onClick={toggleFullscreen}
+              title={fullscreen ? "الخروج من ملء الشاشة" : "ملء الشاشة"}
+              aria-label={fullscreen ? "الخروج من ملء الشاشة" : "ملء الشاشة"}
+            >
+              <i
+                className={fullscreen ? "ri-fullscreen-exit-line" : "ri-fullscreen-line"}
+                aria-hidden="true"
+              ></i>
+            </button>
+          </div>
+        </div>
+
+        <div
+          className="org-chart org-chart--pannable"
+          ref={scrollerRef}
+          tabIndex={0}
+          onPointerDown={onPointerDown}
+          onClickCapture={onClickCapture}
+        >
+          <ul
+            className="org-chart__row org-chart__row--top"
+            style={zoom === 1 ? undefined : { zoom }}
+          >
+            {roots.map((node) => (
+              <ChartNode
+                key={node.id}
+                node={node}
+                expanded={expanded}
+                onToggle={toggle}
+              />
+            ))}
+          </ul>
+        </div>
       </div>
 
       {/* Same rule as the indented tree: a unit whose parent is not in the
