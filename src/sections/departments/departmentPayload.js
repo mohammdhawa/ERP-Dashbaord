@@ -1,4 +1,19 @@
 export const DEPARTMENT_LEVELS = Object.freeze([1, 2, 3, 4]);
+
+// Which levels a unit at each level may sit directly under. Mirrors the
+// backend's DepartmentLevel::parentTiers(): one step up, except that an office
+// (4) may also hang straight off a division (2) — owner ruling 2026-12-08.
+// The server enforces it; this only keeps the form from offering parents it
+// would refuse.
+export const DEPARTMENT_PARENT_LEVELS = Object.freeze({
+  1: Object.freeze([]),
+  2: Object.freeze([1]),
+  3: Object.freeze([2]),
+  4: Object.freeze([3, 2]),
+});
+
+export const canSitUnder = (level, parentLevel) =>
+  (DEPARTMENT_PARENT_LEVELS[Number(level)] || []).includes(Number(parentLevel));
 export const DEPARTMENT_SECTORS = Object.freeze([1, 2]);
 
 const nullableString = (value) => {
