@@ -442,6 +442,15 @@ export const MENUITEMS = [
         title: "تبديل المناوبات",
         requiredPermissions: ["scheduling.view"],
       },
+      {
+        path: `${import.meta.env.BASE_URL}scheduling/holidays`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "العطل الرسمية",
+        requiredPermissions: ["holidays.manage"],
+      },
     ],
   },
   {

@@ -99,6 +99,8 @@ export const PERMISSIONS_CATALOG = [
     permissions: [
       { name: "scheduling.view", label: "عرض الورديات والجداول" },
       { name: "scheduling.manage", label: "إدارة الورديات والجداول" },
+      // The official holiday calendar (API doc §19.9): HR, company-wide.
+      { name: "holidays.manage", label: "إدارة العطل الرسمية" },
     ],
   },
   {

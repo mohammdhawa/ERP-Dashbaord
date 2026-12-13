@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rangeBetween, sourceClass } from "./calendarCells.js";
+import { cellLabel, rangeBetween, sourceClass } from "./calendarCells.js";
 
 test("sourceClass maps each source", () => {
   assert.equal(sourceClass("default"), "sched-default");
   assert.equal(sourceClass("assignment"), "");
   assert.equal(sourceClass("change"), "sched-change");
   assert.equal(sourceClass("swap"), "sched-swap");
+  assert.equal(sourceClass("holiday"), "sched-holiday");
   assert.equal(sourceClass("x"), "");
 });
 
@@ -33,4 +34,10 @@ test("rangeBetween allows 31 days and refuses 32", () => {
   assert.deepEqual(rangeBetween(a, { employeeId: 1, date: "2026-12-02" }), {
     error: "لا يتجاوز تعديل الوردية 31 يوماً.",
   });
+});
+
+test("a cell shows its shift, an official holiday, or a day off", () => {
+  assert.equal(cellLabel({ shift: { code: "DAY" }, source: "assignment" }), "DAY");
+  assert.equal(cellLabel({ shift: null, source: "holiday", holiday: "عيد الفطر" }), "عطلة");
+  assert.equal(cellLabel({ shift: null, source: "default" }), "راحة");
 });

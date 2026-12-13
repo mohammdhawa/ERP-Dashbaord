@@ -539,6 +539,9 @@ Accounts for these: an HR account holding `scheduling.view` and `scheduling.mana
 | E2E-018 | As `A-SHIFTS`, try to: change a day inside a recorded duty; change a shift's time while a schedule uses it; delete a shift in use; edit the default schedule's days; end or delete a schedule span the server will not accept. | Each shows the server's own Arabic message inside the open modal (or as a toast on a network failure), the modal keeps what was typed, nothing is written, and the screen reloads unchanged. A 403 on any of these screens for a user without the permission is the usual refusal panel, and write buttons are absent without `scheduling.manage`. |
 | E2E-019 | Per-shift rules (2026-11-11). As `A-SHIFTS`, add a shift with start 22:00 and end 06:00, late grace 5, overtime on with a minimum of 30, required hours 7 h. Open an existing shift, add «قواعد جديدة من تاريخ» from tomorrow with late grace 0, then delete it again before it starts. | The form shows «المدة: 8 س · ينتهي في اليوم التالي»; the new shift lists with an «عمل إضافي» badge; its rules list reads «منذ إنشاء الوردية» with the given values. The version from tomorrow appears first in the list with «حذف»; the one in force has none; deleting it leaves the old rules. A version dated before today is refused with «لا يمكن أن تبدأ القواعد قبل اليوم.». |
 | E2E-020 | With overtime on (minimum 30) and required hours 400 on the office shift, a person checks in 09:20 and out 16:40 on one day, and in 09:30 and out 16:10 on the next. Open the daily board, the monthly report and the person's days. | Day one: «عمل إضافي 40 د», no shortage. Day two: no overtime (10 minutes is below the minimum), «نقص ساعات 10 د». The monthly row and totals count 1 overtime day / 40 minutes and 1 short day / 10 minutes. Days before the rules' version date are judged by the earlier rules, unchanged. |
+| E2E-036 | Official holidays (2026-12-14). As an account holding `holidays.manage`, open «الورديات والجداول» → «العطل الرسمية», press «إضافة عطلة», name it, pick one date (the end follows the start) and save. Add a second holiday sharing that date. Then edit the first and delete it. | The list shows the holiday under its year with its span and «يوم واحد». The overlap is refused inside the form under «تاريخ البدء» with «تتداخل هذه العطلة مع عطلة «…».» and nothing is written. Deleting asks first, says the days count again as working days, and the list empties. Without `holidays.manage` the menu item is absent. |
+| E2E-037 | With a holiday on a weekday, open التقويم for its week and an office employee's «الحضور» tab over that week; also look at a guard on a cycle schedule. | Office staff (and any weekly schedule) show «عطلة» on the holiday in the legend's «عطلة رسمية» colour, the cell's title naming it; the grid's status reads «عطلة رسمية: {name}», never absent, and the summary does not count it as expected. A guard keeps his duty that day (no holiday mark). A Friday stays plain «عطلة». |
+| E2E-038 | As `A-SHIFTS`, open الجداول → OFFICE and switch «تُطبَّق عليه العطل الرسمية» off, save, reopen, switch it back on and save. Open «إضافة جدول» and change the type between weekly and cyclic. | Each save says «تم تعديل الجدول.» and reopening shows the saved value (the default schedule may change it). A new schedule's switch is on for weekly and off for cyclic, until the user sets it by hand. |
 
 ### 18.2 Documents and announcements (added 2026-11-30)
 
@@ -609,8 +612,9 @@ A release candidate is not manually approved until:
 | `/notifications` | Authenticated; owner-scoped | NOTIF-001–NOTIF-014 |
 | `/scheduling/calendar` | `scheduling.view` (writes: `scheduling.manage`) | E2E-013–E2E-015, E2E-018 |
 | `/scheduling/shifts` | `scheduling.view` (writes: `scheduling.manage`) | E2E-013, E2E-018, E2E-019 |
-| `/scheduling/schedules` | `scheduling.view` (writes: `scheduling.manage`) | E2E-013, E2E-018 |
+| `/scheduling/schedules` | `scheduling.view` (writes: `scheduling.manage`) | E2E-013, E2E-018, E2E-038 |
 | `/scheduling/swaps` | `scheduling.view` (cancel: `scheduling.manage`) | E2E-016 |
+| `/scheduling/holidays` | `holidays.manage` (the list itself is open to anyone signed in on the API) | E2E-036 |
 | `/approvals/:id` | Authenticated; the server decides who may read it (on the chain, or `approvals.view`) and the approval's `can_*` flags decide the actions | E2E-017 |
 | `/documents/new` | Authenticated; a unit's manager (`creates_documents`) | E2E-021, E2E-022, E2E-025 |
 | `/documents/send` | Authenticated; HR's managers (`sends_to_employees`) | E2E-026 |
@@ -640,7 +644,7 @@ For each row, verify the role matrix label, whether the user can see the related
 | Users | `auth.users.view`, `auth.users.create`, `auth.users.update`, `auth.users.delete` |
 | Roles | `auth.roles.view`, `auth.roles.create`, `auth.roles.update`, `auth.roles.delete`, `auth.roles.assign` |
 | Audit | `auth.audit.view`, `auth.audit.viewValues` |
-| Scheduling | `scheduling.view`, `scheduling.manage` |
+| Scheduling | `scheduling.view`, `scheduling.manage`, `holidays.manage` |
 | Documents | `documents.view`, `documents.templates.manage` (the system administrator's stamps, signature deletion and stuck documents are not permissions) |
 
 **Total:** 342 unique executable manual scenarios, all initiated and judged through the dashboard UI.

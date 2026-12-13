@@ -3,7 +3,7 @@ import { Alert, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import api from "../../redux/api";
 import { parseApiError } from "../../utils/apiHelpers";
 import { confirmDiscardChanges, toastNotify } from "../../utils";
-import { toScheduleBody } from "./schedulingPayload";
+import { observesHolidaysByKind, toScheduleBody } from "./schedulingPayload";
 import { displayPositions, scheduleDayLabel, shiftSpan } from "./shiftDisplay";
 import { useSchedulingOptions } from "./useSchedulingOptions";
 
@@ -17,6 +17,7 @@ const emptyForm = {
   kind: "1",
   cycle_days: "7",
   is_active: true,
+  observes_holidays: true,
   days: {},
 };
 
@@ -32,6 +33,7 @@ const formFromSchedule = (schedule) => {
     kind: String(schedule.kind),
     cycle_days: String(schedule.cycle_days),
     is_active: Boolean(schedule.is_active),
+    observes_holidays: Boolean(schedule.observes_holidays),
     days,
   };
 };
@@ -42,6 +44,7 @@ const isSame = (a, b) =>
   a.kind === b.kind &&
   a.cycle_days === b.cycle_days &&
   a.is_active === b.is_active &&
+  a.observes_holidays === b.observes_holidays &&
   Object.keys({ ...a.days, ...b.days }).every(
     (position) => String(a.days[position] ?? "") === String(b.days[position] ?? "")
   );
@@ -54,6 +57,8 @@ const ScheduleFormModal = ({ show, schedule = null, onHide, onSaved }) => {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(null);
   const [saving, setSaving] = useState(false);
+  // A new schedule's switch follows its kind until the user sets it.
+  const [holidaysTouched, setHolidaysTouched] = useState(false);
 
   const {
     shifts,
@@ -69,6 +74,7 @@ const ScheduleFormModal = ({ show, schedule = null, onHide, onSaved }) => {
       setInitialForm(values);
       setErrors({});
       setMessage(null);
+      setHolidaysTouched(false);
     }
   }, [show, schedule]);
 
@@ -118,6 +124,7 @@ const ScheduleFormModal = ({ show, schedule = null, onHide, onSaved }) => {
       ...prev,
       kind: value,
       cycle_days: value === "1" ? "7" : prev.kind === "1" ? "" : prev.cycle_days,
+      observes_holidays: holidaysTouched ? prev.observes_holidays : observesHolidaysByKind(value),
     }));
     setErrors((prev) => ({ ...prev, kind: null, cycle_days: null }));
   };
@@ -249,6 +256,22 @@ const ScheduleFormModal = ({ show, schedule = null, onHide, onSaved }) => {
                 checked={form.is_active}
                 onChange={(e) => setField("is_active", e.target.checked)}
               />
+            </Col>
+            <Col sm={12}>
+              <Form.Check
+                type="switch"
+                id="sc-observes-holidays"
+                label="تُطبَّق عليه العطل الرسمية"
+                checked={form.observes_holidays}
+                onChange={(e) => {
+                  setHolidaysTouched(true);
+                  setField("observes_holidays", e.target.checked);
+                }}
+              />
+              <div className="text-muted small">
+                في العطلة الرسمية لا يُنتظر دوام من أصحاب هذا الجدول ولا تُخصم من إجازاتهم.
+              </div>
+              {errorLine("observes_holidays")}
             </Col>
           </Row>
 

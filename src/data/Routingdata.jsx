@@ -60,6 +60,7 @@ const ScheduleCalendar = lazy(() =>
   import("../sections/scheduling/ScheduleCalendar")
 );
 const ShiftSwaps = lazy(() => import("../sections/scheduling/ShiftSwaps"));
+const Holidays = lazy(() => import("../sections/scheduling/Holidays"));
 const DocumentBoxes = lazy(() => import("../sections/documents/DocumentBoxes"));
 const DocumentStatistics = lazy(() => import("../sections/documents/DocumentStatistics"));
 const DocumentPage = lazy(() => import("../sections/documents/DocumentPage"));
@@ -259,6 +260,12 @@ export const RouteData = [
     path: `${import.meta.env.BASE_URL}scheduling/swaps`,
     element: <ShiftSwaps />,
     requiredPermissions: ["scheduling.view"],
+  },
+  {
+    id: 46,
+    path: `${import.meta.env.BASE_URL}scheduling/holidays`,
+    element: <Holidays />,
+    requiredPermissions: ["holidays.manage"],
   },
   {
     id: 28,

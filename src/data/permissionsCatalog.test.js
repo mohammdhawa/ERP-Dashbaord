@@ -12,9 +12,10 @@ test("auth.roles.assign is in the catalogue with the server's label", () => {
   // role matrix could not grant it, and the assign card would be unreachable.
   assert.ok(ALL_PERMISSION_NAMES.includes("auth.roles.assign"));
   assert.equal(permissionLabel("auth.roles.assign"), "إسناد الأدوار للمستخدمين");
-  assert.equal(ALL_PERMISSION_NAMES.length, 50);
+  assert.equal(ALL_PERMISSION_NAMES.length, 51);
   assert.equal(permissionLabel("scheduling.view"), "عرض الورديات والجداول");
   assert.equal(permissionLabel("scheduling.manage"), "إدارة الورديات والجداول");
+  assert.equal(permissionLabel("holidays.manage"), "إدارة العطل الرسمية");
 });
 
 test("the attendance, approvals and leave permissions are in the catalogue with their labels", () => {
@@ -70,6 +71,7 @@ test("the company-only set matches the server's, written out in full", () => {
     "departments.update",
     "documents.templates.manage",
     "documents.view",
+    "holidays.manage",
     "hr.employees.import",
     "hr.job_titles.create",
     "hr.job_titles.delete",

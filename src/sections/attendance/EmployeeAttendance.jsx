@@ -8,7 +8,7 @@ import {
   buildEmployeeGridParams,
   gridDayActions,
 } from "../../redux/actions/attendanceParams";
-import { DAY_STATE_OPTIONS } from "../../data/attendanceEnums";
+import { DAY_STATE_OPTIONS, dayStatusText } from "../../data/attendanceEnums";
 import { parseApiError } from "../../utils/apiHelpers";
 import { toastNotify } from "../../utils";
 import { formatAbsolute } from "../system/auditFormat";
@@ -417,7 +417,7 @@ const EmployeeAttendance = ({ employee, initialFrom, initialTo }) => {
                                   STATUS_VARIANTS[d.status] || "bg-light text-default"
                                 }`}
                               >
-                                {d.status_label}
+                                {dayStatusText(d)}
                               </span>
                               {d.leave_type && (
                                 <div className="text-muted fs-12">{d.leave_type}</div>

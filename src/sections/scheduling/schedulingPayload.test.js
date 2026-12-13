@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   toShiftBody,
   toScheduleBody,
+  observesHolidaysByKind,
   toShiftChangeBody,
   toAssignmentBody,
   toBulkBody,
@@ -245,4 +246,18 @@ test("toBulkBody names people or a unit with its sub-units, never both", () => {
   assert.equal("department_id" in people, false);
   assert.equal("include_subtree" in people, false);
   assert.equal(people.cycle_start_date, "2026-11-14");
+});
+
+test("a schedule's body carries whether it observes official holidays", () => {
+  const days = { 0: "1", 1: "1", 2: "1", 3: "1", 4: "1", 5: "", 6: "1" };
+  assert.equal(toScheduleBody({ ...base, days, observes_holidays: true }, { editing: false }).observes_holidays, true);
+  assert.equal(
+    toScheduleBody({ ...base, days, observes_holidays: false }, { editing: true, initialDays: days }).observes_holidays,
+    false
+  );
+});
+
+test("a new schedule observes holidays by its kind: weekly yes, a cycle no", () => {
+  assert.equal(observesHolidaysByKind("1"), true);
+  assert.equal(observesHolidaysByKind("2"), false);
 });

@@ -91,6 +91,9 @@ button.sched-cell {
 .sched-swap {
   background: rgba(var(--info-rgb), 0.28);
 }
+.sched-holiday {
+  background: rgba(var(--success-rgb), 0.22);
+}
 .sched-legend {
   display: flex;
   flex-wrap: wrap;

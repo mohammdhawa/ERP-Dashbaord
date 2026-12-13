@@ -33,3 +33,8 @@ export const DAY_STATE_OPTIONS = [
   // not absent (parity audit S-1).
   { value: 9, label: "لم يُسجَّل بعد" },
 ];
+
+// A day's status text: an official holiday's day (API doc §14.3, `holiday`)
+// names the holiday; any other day shows the server's label.
+export const dayStatusText = (day) =>
+  day.holiday ? `عطلة رسمية: ${day.holiday}` : day.status_label;

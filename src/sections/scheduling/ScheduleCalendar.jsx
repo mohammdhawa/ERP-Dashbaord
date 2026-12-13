@@ -48,6 +48,7 @@ const LEGEND = [
   { label: "جدول", className: "" },
   { label: "تعديل", className: "sched-change" },
   { label: "تبديل", className: "sched-swap" },
+  { label: "عطلة رسمية", className: "sched-holiday" },
 ];
 
 const ScheduleCalendar = () => {
