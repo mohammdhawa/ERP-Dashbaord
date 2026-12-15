@@ -12,7 +12,7 @@ test("auth.roles.assign is in the catalogue with the server's label", () => {
   // role matrix could not grant it, and the assign card would be unreachable.
   assert.ok(ALL_PERMISSION_NAMES.includes("auth.roles.assign"));
   assert.equal(permissionLabel("auth.roles.assign"), "إسناد الأدوار للمستخدمين");
-  assert.equal(ALL_PERMISSION_NAMES.length, 51);
+  assert.equal(ALL_PERMISSION_NAMES.length, 52);
   assert.equal(permissionLabel("scheduling.view"), "عرض الورديات والجداول");
   assert.equal(permissionLabel("scheduling.manage"), "إدارة الورديات والجداول");
   assert.equal(permissionLabel("holidays.manage"), "إدارة العطل الرسمية");
@@ -100,4 +100,10 @@ test("the documents permissions are in the catalogue with the seeder's labels", 
   assert.equal(permissionLabel("documents.templates.manage"), "إدارة قوالب المستندات");
   // Company-wide, as the server reads them (not on PermissionReach's allow-list).
   assert.deepEqual(companyOnlyPermissions(["documents.view"]), ["documents.view"]);
+});
+
+test("the tasks statistics permission has the seeder's label and works over a unit", () => {
+  assert.equal(permissionLabel("tasks.statistics.view"), "عرض إحصائيات المهام");
+  // PermissionReach::ROW_SCOPED carries it: a unit grant sees its subtree.
+  assert.deepEqual(companyOnlyPermissions(["tasks.statistics.view"]), []);
 });

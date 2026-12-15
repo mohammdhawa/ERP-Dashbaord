@@ -78,6 +78,14 @@ const SentAnnouncements = lazy(() => import("../sections/announcements/SentAnnou
 const SentAnnouncementView = lazy(() => import("../sections/announcements/SentAnnouncementView"));
 const ReceivedAnnouncements = lazy(() => import("../sections/announcements/ReceivedAnnouncements"));
 const ReceivedAnnouncementView = lazy(() => import("../sections/announcements/ReceivedAnnouncementView"));
+const TaskLists = lazy(() => import("../sections/tasks/TaskLists"));
+const TaskPage = lazy(() => import("../sections/tasks/TaskPage"));
+const CreateTask = lazy(() => import("../sections/tasks/CreateTask"));
+const TaskStatistics = lazy(() => import("../sections/tasks/TaskStatistics"));
+const SeriesList = lazy(() => import("../sections/tasks/SeriesList"));
+const SeriesPage = lazy(() => import("../sections/tasks/SeriesPage"));
+const CreateSeries = lazy(() => import("../sections/tasks/SeriesForm").then((m) => ({ default: m.CreateSeries })));
+const EditSeries = lazy(() => import("../sections/tasks/SeriesForm").then((m) => ({ default: m.EditSeries })));
 
 // Route-level gating uses the permission strings from the catalogue;
 // ProtectedRoute passes when ANY of the listed permissions is held
@@ -380,5 +388,56 @@ export const RouteData = [
     path: `${import.meta.env.BASE_URL}announcements/received/:id`,
     element: <ReceivedAnnouncementView />,
     requiredPermissions: [],
+  },
+  // Tasks (tasks design §12.2). No permission but HR's statistics: who may see
+  // or do what follows the org tree, which the server decides.
+  {
+    id: 47,
+    path: `${import.meta.env.BASE_URL}tasks/list/:view`,
+    element: <TaskLists />,
+    requiredPermissions: [],
+  },
+  {
+    // The static tasks/new, tasks/series and tasks/statistics outrank this.
+    id: 48,
+    path: `${import.meta.env.BASE_URL}tasks/:id`,
+    element: <TaskPage />,
+    requiredPermissions: [],
+  },
+  {
+    id: 49,
+    path: `${import.meta.env.BASE_URL}tasks/new`,
+    element: <CreateTask />,
+    requiredPermissions: [],
+  },
+  {
+    id: 50,
+    path: `${import.meta.env.BASE_URL}tasks/series`,
+    element: <SeriesList />,
+    requiredPermissions: [],
+  },
+  {
+    id: 51,
+    path: `${import.meta.env.BASE_URL}tasks/series/new`,
+    element: <CreateSeries />,
+    requiredPermissions: [],
+  },
+  {
+    id: 52,
+    path: `${import.meta.env.BASE_URL}tasks/series/:id`,
+    element: <SeriesPage />,
+    requiredPermissions: [],
+  },
+  {
+    id: 53,
+    path: `${import.meta.env.BASE_URL}tasks/series/:id/edit`,
+    element: <EditSeries />,
+    requiredPermissions: [],
+  },
+  {
+    id: 54,
+    path: `${import.meta.env.BASE_URL}tasks/statistics`,
+    element: <TaskStatistics />,
+    requiredPermissions: ["tasks.statistics.view"],
   },
 ];

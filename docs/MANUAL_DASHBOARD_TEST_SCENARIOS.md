@@ -565,6 +565,26 @@ Accounts for these: three unit managers on one chain (a section's `A-SEC`, its d
 | E2E-034 | As `A-DIV`, «سجل الصادر»; as `A-VIEW`, switch between two divisions; search a number. | The register lists newest number first, a deleted document marked «محذوف», a closed one «لم يُستكمل». `A-VIEW` switches registers; `A-SEC` has no menu item and the typed URL says who may read registers. |
 | E2E-035 | As `A-HR`, «إرسال إعلان» to «وحدة» (a division) with a PDF and a PNG, typing `<b>x</b>` in the text; confirm. As an employee of a section in that division, open «إعلاناتي» and the announcement; go back. As `A-HR`, delete it; the employee opens the old link. | The confirmation says it cannot be edited. «الإعلانات المرسلة» shows the recipient count. The employee's row reads «جديد» until opened; the image shows, the PDF downloads, `<b>x</b>` shows literally. After the delete the link shows «حُذف هذا الإعلان.». The bell's «إعلان» opens the announcement under «إعلاناتي». |
 
+### 18.3 Tasks (added 2026-12-15)
+
+Accounts for these: المدير العام `T-GM`; a division's manager `T-DIV`; the manager of a section under it `T-SEC`; two employees of that section `T-EMP` and `T-EMP2`; another division's manager `T-DIV2`; and an HR account `T-HR` that manages no unit and holds `tasks.statistics.view` and `departments.view` company-wide. Data: one official holiday on a coming working day, entered from «العطل الرسمية». The daily steps (reminders, occurrences, a review that passes) run on the server at 08:00.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-039 | Sign in as each account and open «المهام» in the sidebar; then open `/tasks/new` by its address as `T-EMP`, and `/tasks/list/x`. | Every employee has «مهامي» and «مشترك فيها». «المهام المسندة», «بانتظار مراجعتي», «مهام وحدتي», «إسناد مهمة» and «المهام المتكررة» show to the unit managers only; «إحصائيات المهام» to `T-HR` only. The address shows `T-EMP` «لا يسند المهام إلا مدير وحدة تنظيمية.»; the unknown list, «طريقة العرض غير صالحة.». |
+| E2E-040 | As `T-SEC`, «إسناد مهمة»: press «إسناد المهمة» on the empty form; then fill it for `T-EMP`, with `T-DIV2` found by name as a collaborator, a PDF, «يتطلب إرفاق ملف عند الرفع» on, and yesterday as the date; then a coming date. | The empty form marks the title, the assignee and the date. The picker of the assignee offers only people under `T-SEC`; the collaborators' search answers from two letters and reaches `T-DIV2`. Yesterday is refused under the date, «لا يمكن أن يكون الموعد قبل اليوم.», and nothing typed is lost. The second sends, says «تم إسناد المهمة.» and opens the task with the file and the collaborator. |
+| E2E-041 | As `T-EMP`, open it from the bell; «بدء»; «رفع للمراجعة» with no file, then with one. As `T-SEC`, «إعادة» with no reason, then with one. `T-EMP` submits again; `T-SEC` presses «قبول». | The log gains «اطّلع المنفّذ» on opening. With no file the window says «هذه المهمة تتطلب إرفاق ملف عند الرفع.» and sends nothing. The return asks for its reason, which `T-EMP` reads beside that submission. The acceptance asks to confirm («لا تُفتح المهمة بعد اعتمادها.»); then the task is «منجزة» with its date and «في موعدها», and offers no act but comments. |
+| E2E-042 | As `T-EMP`, «طلب تمديد» to the same date, then to a later one with a reason, and submit while it waits. As `T-SEC`, open the task; approve the extension; accept. | The same date is refused, «الموعد المطلوب يجب أن يكون بعد الموعد الحالي.». `T-SEC` sees «قرّر طلب التمديد المعلّق أولاً.» and no «قبول» until the extension is decided. Once approved, the new date shows with «الموعد الأصلي» beneath. |
+| E2E-043 | As `T-SEC`, give `T-EMP` a task due on the official holiday. | Under the date, on the list, in the columns and on the page: «يُقبل حتى {the next working day} (عطلة رسمية: {its name})», the date written year first. |
+| E2E-044 | As `T-EMP`, open a new task and leave it open. As `T-SEC`, in another browser, cancel it with a reason. `T-EMP` presses «بدء». Repeat with another task, `T-EMP` having the «طلب تمديد» window open and filled. | The press says «لا يمكن بدء المهمة في حالتها الحالية.» and the page redraws as «ملغاة» with the reason. The window stays open with what was typed and says why it was refused; behind it the page is already «ملغاة». The same holds for `T-SEC` deciding an extension of a task `T-GM` has just cancelled: «تم البت في طلب التمديد من قبل.» stays in the window. |
+| E2E-045 | As `T-DIV`, open a task of `T-SEC`'s from «مهام وحدتي». As `T-GM`, open the same. As `T-DIV2`, open the one they collaborate on from «مشترك فيها». | `T-DIV` reads everything, downloads the files, and has no button and no comment box. `T-GM` has «إلغاء المهمة» only. `T-DIV2` comments, with a file, and has no other act. |
+| E2E-046 | Move `T-SEC`'s post to another employee while a submitted task waits on them; after the next 08:00 run, sign in as the new manager. | The new manager's bell has «انتقلت إليك مراجعة مهمة», which opens the task; it is in their «بانتظار مراجعتي», and they can accept or return it. The old manager no longer can. |
+| E2E-047 | As `T-SEC`, «المهام المتكررة» → «مهمة متكررة جديدة», weekly on الأحد for `T-EMP` from today; add a file on its page; open the task it made. Edit the day to الخميس. Then «إيقاف». Set up a monthly one on day 31. | The series' page says «كل أحد», its next date, and the task already made when one is due within six days. The file shows on that task, and the task names its series; `T-EMP` sees the name with no link. The edit shows the assignee and the start disabled; the task already made keeps its date. Stopping asks to confirm, then shows who stopped it and when, and the task it made stays. The monthly one reads «يوم 31 من كل شهر (أو آخر يوم فيه)». |
+| E2E-048 | As `T-SEC` with more than twenty new tasks given, «المهام المسندة» → «أعمدة». Try to drag a card. Block the request of one status in the browser's developer tools and reload the view. Press «عرض الكل». | Five columns by status, twenty cards at most in each with the true total above. Nothing drags; a card opens its task. The blocked column alone shows its error and «إعادة المحاولة»; the rest are readable. «عرض الكل» opens the list on that status. |
+| E2E-049 | On «المهام المسندة», search part of a title typed quickly, pick an assignee and dates, switch to «المنتهية», go to page 2, open a task and press the browser's back. Reload. Set «الموعد إلى» before «الموعد من». | The list follows the last thing typed. The address carries the filters, and back or a reload returns the same list. The finished ones come latest first. The reversed dates say «نهاية الفترة قبل بدايتها.». |
+| E2E-050 | As `T-HR`, «إحصائيات المهام»: this month; another month; «فترة» over a year; a unit; a name. | Totals, a row per unit and a row per employee who has tasks; whoever has fewer than three counted ones carries «غير متاح للتقييم». The long period says «الفترة لا يجب أن تتجاوز 92 يوماً.» and shows no numbers. No title, file or comment of any task appears, and nothing on the page leads to one. |
+| E2E-051 | Click every notification about tasks: assigned, added as a collaborator, cancelled, submitted, accepted, returned, extension asked and decided, comment, due tomorrow, review passed; the daily «مهام متأخرة»; «توقفت مهمة متكررة». | Each opens its task; the daily one opens «مهامي»; the last opens the series. Clicked while its task is already open, it brings the page up to date and keeps a comment being typed. |
+
 ## 19. Release completion and traceability
 
 A release candidate is not manually approved until:
@@ -596,6 +616,7 @@ A release candidate is not manually approved until:
 | Cross-module release journeys | E2E-001–E2E-012 |
 | Work shifts and schedules | E2E-013–E2E-020 |
 | Documents and announcements | E2E-021–E2E-035 |
+| Tasks | E2E-039–E2E-051 |
 
 ### Exact route inventory
 
@@ -628,6 +649,12 @@ A release candidate is not manually approved until:
 | `/documents/stamps` | The system administrator (`is_system_admin`) | E2E-024, E2E-033 |
 | `/announcements/new`, `/announcements/sent`, `/announcements/sent/:id` | The system administrator or the HR unit's manager (`sends_announcements`) | E2E-035 |
 | `/announcements/received`, `/announcements/received/:id` | Authenticated; recipients only | E2E-035 |
+| `/tasks/list/:view` | Authenticated; the server lists what the viewer may see | E2E-039, E2E-045, E2E-048, E2E-049 |
+| `/tasks/:id` | Authenticated; the server decides who may read it, and its `abilities` decide the buttons | E2E-041–E2E-046 |
+| `/tasks/new` | Authenticated; a unit's manager (`creates_documents`) | E2E-039, E2E-040 |
+| `/tasks/series`, `/tasks/series/:id` | Authenticated; the assigner and the managers above | E2E-047 |
+| `/tasks/series/new`, `/tasks/series/:id/edit` | A unit's manager; the series' assigner | E2E-047 |
+| `/tasks/statistics` | `tasks.statistics.view` | E2E-050 |
 
 ### Exact permission catalogue checklist
 
@@ -646,6 +673,7 @@ For each row, verify the role matrix label, whether the user can see the related
 | Audit | `auth.audit.view`, `auth.audit.viewValues` |
 | Scheduling | `scheduling.view`, `scheduling.manage`, `holidays.manage` |
 | Documents | `documents.view`, `documents.templates.manage` (the system administrator's stamps, signature deletion and stuck documents are not permissions) |
+| Tasks | `tasks.statistics.view` (giving, doing and reviewing tasks are not permissions: the org tree decides) |
 
-**Total:** 342 unique executable manual scenarios, all initiated and judged through the dashboard UI.
+**Total:** 370 unique executable manual scenarios, all initiated and judged through the dashboard UI.
 <!-- End of manual test pack. -->

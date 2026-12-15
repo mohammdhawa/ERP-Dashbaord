@@ -1,4 +1,4 @@
-// Permission catalogue (API doc §2) — 50 rows: 47 route-level + 3 field-level.
+// Permission catalogue (API doc §2) — 52 rows: 49 route-level + 3 field-level.
 // Format: {module}.{resource}.{action}
 //
 // Arabic labels come from the backend seeder. No endpoint serves permission
@@ -142,6 +142,14 @@ export const PERMISSIONS_CATALOG = [
     ],
   },
   {
+    // HR's counts and ratios (API doc §22.12). Everything else in tasks follows
+    // the org tree, not a permission.
+    module: "المهام",
+    key: "tasks",
+    note: "الإسناد والمراجعة لا يحتاجان صلاحية: يتبعان إدارة الوحدة.",
+    permissions: [{ name: "tasks.statistics.view", label: "عرض إحصائيات المهام" }],
+  },
+  {
     module: "المستخدمين",
     key: "auth.users",
     permissions: [
@@ -250,6 +258,7 @@ export const HONOURED_FROM_SCOPED_GRANT = Object.freeze([
   "leave.excuses.create",
   "leave.excuses.delete",
   "leave.requests.returnToWork",
+  "tasks.statistics.view",
   // Company catalogues, readable from any grant so a scoped user's pickers work.
   "departments.view",
   "hr.job_titles.view",

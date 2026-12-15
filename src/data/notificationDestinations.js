@@ -45,6 +45,10 @@ const toApprovalTarget = (notification) =>
     ? "approvals?subject_type=shift_swap"
     : null);
 
+// A task's notifications open the task (backend API doc §22.9): its page
+// carries whatever the recipient may do.
+const toTask = ({ reference }) => (reference?.type === "task" && reference.id ? `tasks/${reference.id}` : null);
+
 // type -> ({ reference }) => path | null. See API_DOCUMENTATION.md §6 "What a tap opens".
 const BY_TYPE = Object.freeze({
   "approval.step_pending": toApprovalTarget,
@@ -66,6 +70,21 @@ const BY_TYPE = Object.freeze({
   // The recipient's side of the announcement (plan call 6).
   "announcement.sent": ({ reference }) =>
     reference?.type === "announcement" && reference.id ? `announcements/received/${reference.id}` : null,
+  "task.assigned": toTask,
+  "task.collaborator_added": toTask,
+  "task.cancelled": toTask,
+  "task.submitted": toTask,
+  "task.accepted": toTask,
+  "task.returned": toTask,
+  "task.extension_requested": toTask,
+  "task.extension_decided": toTask,
+  "task.commented": toTask,
+  "task.due_tomorrow": toTask,
+  "task.review_passed": toTask,
+  // Says how many, and points at no task.
+  "task.overdue_digest": () => "tasks/list/mine",
+  "task.series_stopped": ({ reference }) =>
+    reference?.type === "task_series" && reference.id ? `tasks/series/${reference.id}` : null,
 });
 
 // reference.type (the server's morph alias) -> (id) => path.

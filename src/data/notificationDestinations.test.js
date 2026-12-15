@@ -120,3 +120,32 @@ test("a leave type without a leave reference has nowhere to go", () => {
   assert.equal(destinationOf(n("leave.approved")), null);
   assert.equal(destinationOf(n("leave.approved", { type: "leave_request", id: null })), null);
 });
+
+test("every notification about a task opens the task", () => {
+  const task = { type: "task", id: 31 };
+  for (const type of [
+    "task.assigned",
+    "task.collaborator_added",
+    "task.cancelled",
+    "task.submitted",
+    "task.accepted",
+    "task.returned",
+    "task.extension_requested",
+    "task.extension_decided",
+    "task.commented",
+    "task.due_tomorrow",
+    "task.review_passed",
+  ]) {
+    assert.equal(destinationOf(n(type, task)), "tasks/31", type);
+    assert.equal(destinationOf(n(type, null)), null, type);
+  }
+});
+
+test("the overdue digest names no task, so it opens one's own list", () => {
+  assert.equal(destinationOf(n("task.overdue_digest", null)), "tasks/list/mine");
+});
+
+test("a recurring task that stopped opens it", () => {
+  assert.equal(destinationOf(n("task.series_stopped", { type: "task_series", id: 4 })), "tasks/series/4");
+  assert.equal(destinationOf(n("task.series_stopped", null)), null);
+});
