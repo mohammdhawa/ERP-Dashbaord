@@ -21,6 +21,12 @@ const Departments = lazy(() => import("../sections/departments/Departments"));
 const Employees = lazy(() => import("../sections/hr/Employees"));
 const EmployeeProfile = lazy(() => import("../sections/hr/EmployeeProfile"));
 const JobTitles = lazy(() => import("../sections/hr/JobTitles"));
+const WarningTypes = lazy(() => import("../sections/hr/WarningTypes"));
+const PerformanceTemplates = lazy(() => import("../sections/performance/Templates"));
+const PerformanceRules = lazy(() => import("../sections/performance/Rules"));
+const PerformanceCycles = lazy(() => import("../sections/performance/Cycles"));
+const PerformanceCyclePage = lazy(() => import("../sections/performance/CyclePage"));
+const PerformanceHrEntry = lazy(() => import("../sections/performance/HrEntryGrid"));
 const EmployeeImport = lazy(() =>
   import("../sections/hr/import/EmployeeImport")
 );
@@ -122,6 +128,12 @@ export const RouteData = [
     path: `${import.meta.env.BASE_URL}hr/job-titles`,
     element: <JobTitles />,
     requiredPermissions: ["hr.job_titles.view"],
+  },
+  {
+    id: 60,
+    path: `${import.meta.env.BASE_URL}hr/warning-types`,
+    element: <WarningTypes />,
+    requiredPermissions: ["hr.warning_types.manage"],
   },
   {
     id: 6,
@@ -439,5 +451,36 @@ export const RouteData = [
     path: `${import.meta.env.BASE_URL}tasks/statistics`,
     element: <TaskStatistics />,
     requiredPermissions: ["tasks.statistics.view"],
+  },
+  // The evaluation, part 1 (design 2026-12-18): setup and HR's entry.
+  {
+    id: 61,
+    path: `${import.meta.env.BASE_URL}performance/templates`,
+    element: <PerformanceTemplates />,
+    requiredPermissions: ["performance.templates.manage"],
+  },
+  {
+    id: 62,
+    path: `${import.meta.env.BASE_URL}performance/rules`,
+    element: <PerformanceRules />,
+    requiredPermissions: ["performance.templates.manage"],
+  },
+  {
+    id: 63,
+    path: `${import.meta.env.BASE_URL}performance/cycles`,
+    element: <PerformanceCycles />,
+    requiredPermissions: ["performance.cycles.manage"],
+  },
+  {
+    id: 64,
+    path: `${import.meta.env.BASE_URL}performance/cycles/:id`,
+    element: <PerformanceCyclePage />,
+    requiredPermissions: ["performance.cycles.manage"],
+  },
+  {
+    id: 65,
+    path: `${import.meta.env.BASE_URL}performance/hr-entry`,
+    element: <PerformanceHrEntry />,
+    requiredPermissions: ["performance.evaluations.score"],
   },
 ];

@@ -585,6 +585,38 @@ Accounts for these: المدير العام `T-GM`; a division's manager `T-DIV`
 | E2E-050 | As `T-HR`, «إحصائيات المهام»: this month; another month; «فترة» over a year; a unit; a name. | Totals, a row per unit and a row per employee who has tasks; whoever has fewer than three counted ones carries «غير متاح للتقييم». The long period says «الفترة لا يجب أن تتجاوز 92 يوماً.» and shows no numbers. No title, file or comment of any task appears, and nothing on the page leads to one. |
 | E2E-051 | Click every notification about tasks: assigned, added as a collaborator, cancelled, submitted, accepted, returned, extension asked and decided, comment, due tomorrow, review passed; the daily «مهام متأخرة»; «توقفت مهمة متكررة». | Each opens its task; the daily one opens «مهامي»; the last opens the series. Clicked while its task is already open, it brings the page up to date and keeps a comment being typed. |
 
+### 18.4 Performance evaluation — setup and HR's entry (added 2026-12-18)
+
+Accounts: `P-HR`, who holds `performance.cycles.manage`, `performance.templates.manage`, `hr.warning_types.manage` and the warnings permissions company-wide; `P-SC1`, holding `performance.evaluations.score` company-wide and managing no unit; `P-SC2`, holding it over one إدارة only; `P-EMP`, an employee with no permission. Data: a quarter that has ended, with attendance, and one warning issued before 2026-12-18 with free text. Each row is **not executed** until walked; the walk notes its date beside the ID.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-052 | As `P-HR`, «أنواع الإنذارات»: add «تأخر متكرر» on «الدوام»; add it again; stop it; start it; delete one never used, then one used. | The second add says «يوجد نوع إنذار بهذا الاسم.». Stopping shows «موقوف». The unused one goes; the used one stays «موقوف» with «نوع الإنذار مستخدم، فتم إيقافه بدلاً من حذفه.». |
+| E2E-053 | As `P-HR`, an employee's «الإنذارات» → «إصدار إنذار» with no type; then with «تأخر متكرر». Edit the old free-text warning: change only its notes; then pick a type. Edit a warning whose type was stopped. | No type: «نوع الإنذار مطلوب.» and nothing sent. The list shows the old warning as «<its text> (غير مصنّف)»; its edit shows «النوع المكتوب سابقاً: …» and saves the notes without a type, then classifies it, keeping its text. The stopped type shows «(موقوف)» and saves unchanged. |
+| E2E-054 | As `P-HR`, «الأوزان»: open «القالب العام»; edit its current version to total 99; to 100. Add a template with two job titles; add a version from a later quarter. | 99 shows the total in red and is refused before sending; 100 saves. The new template lists its titles and its versions newest first, «سارية الآن» on the one in force. A version used by a started cycle is read only, says why, and offers «نسخة من ربع لاحق». |
+| E2E-055 | As `P-HR`, «القواعد»: edit the current set so that درجة 3's absences are below درجة 4's; then fix it. | The server's «كل درجة أدنى تحتاج حداً أعلى من التي فوقها.» shows under the absences row; the fixed set saves whole. |
+| E2E-056 | As `P-HR`, «الدورات» → «فتح دورة» for the ended quarter with no units; again for the same quarter. | The cycle opens on its page, «الشركة كلها». The second says «توجد دورة لهذا الربع.» under the quarter. |
+| E2E-057 | On the cycle's page, open each readiness list and follow one link of each kind. Open a cycle of a quarter not ended. | Each list shows its count and its people; the links lead to the attendance records filtered to that person, their warnings tab, their profile, or the roles screen with the advice on scorers. The unended quarter's «بدء الإدخال» is disabled with «لا يبدأ التقييم قبل انتهاء الربع.». |
+| E2E-058 | «بدء الإدخال» on the ended quarter; confirm. Then «تمديد المهلة» for one إدارة to a past date; to a later date with a reason. | The question names how many will be evaluated. The button waits, then the page shows the deadline and progress: totals by status, each part's «رُفع X من Y», and a row per إدارة — counts only, no name. The past date is refused in the window; the later one adds a row under «التمديدات». |
+| E2E-059 | As `P-SC1`, «إدخال الموارد البشرية». Choose a score for one person's 02 and 06, then click into the next row. Close the tab while another row says «غير محفوظ». | The cycle in entry is chosen; the إدارات are the cycle's. 01 shows «مقترح n» and the counts, and is empty until «تأكيد n». Leaving the row shows «يُحفظ…» then «محفوظ». Closing asks first. |
+| E2E-060 | Type a score in a row and, before «محفوظ» shows, change it again; stop the network for one save and move on; then try the next page. | The second value is the one saved («محفوظ» after both). The failed row says «تعذّر الحفظ» with the reason and «إعادة»; the page does not change and says «تعذّر حفظ بعض الأسطر. أعد حفظها أولاً.» until it is saved. |
+| E2E-061 | Give 01 a score other than the proposal with no reason, 06 a 5 with no reason, and submit the ticked rows; add the reasons and submit again. | Each reason box appears as soon as it is needed. The first submit says «رُفع X من Y»; the refused rows stay ticked with the server's message under each criterion. The second submit moves them to «مرفوع», which shows the scores, «رفعه <name>» and the date. |
+| E2E-062 | As `P-SC1`, save a draft; then add attendance that moves that person's proposal; submit. | «صار المقترح (n)…» shows under 01 of that row, and the row now shows the new proposal. |
+| E2E-063 | As `P-SC2`, open the grid. As `P-EMP`, open `/performance/hr-entry` by its address. | `P-SC2`'s إدارة list holds their one إدارة and nobody outside it appears. `P-EMP` has no «تقييم الأداء» group; the address leads to «لا صلاحية». |
+| E2E-064 | As `P-HR`, «الأدوار»: open a role and find «تقييم الأداء». Assign that role over one unit. | The five evaluation permissions and «إدارة أنواع الإنذارات» show with the server's labels. The assign card warns that the cycles, templates and warning types do nothing over a unit. |
+
+**Walked 2026-12-18** on a throwaway database (the seeded development tree, Q3 2026, two test accounts), at the branch `performance-dashboard-setup`, in part:
+E2E-052 (add, the duplicate refused under the name, stop and start; delete not walked) ·
+E2E-053 (no type refused; issued with a type; the old free-text warning shown «(غير مصنّف)», its notes saved without a type; classifying and a stopped type not walked) ·
+E2E-054 (99 refused before sending, 100 saved; a new template not walked) · E2E-055 (all) ·
+E2E-056 (opened, «الشركة كلها»; the second opening not walked) ·
+E2E-057 (both non-empty lists and their links; an unended quarter not walked) · E2E-058 (all) ·
+E2E-059 (a row saves when left: «غير محفوظ» → «يُحفظ…» → «محفوظ»; no proposal in this data, so «تأكيد» and closing the tab not walked) ·
+E2E-060 (a change typed during the save is saved after it — this found and fixed a fault; a failed save not walked) ·
+E2E-061 (refused with both errors and the tick kept; then submitted, and «مرفوع» shows the scores, the reason, «رفعه …» and the date).
+Not walked: E2E-062, E2E-063, E2E-064.
+After the final review, walked again: «تأكيد 1» saves the row at once («محفوظ», though focus falls to the page); a row a colleague had already submitted fails with «رُفع هذا الجزء، فلا يُعدَّل.», blocks moving on, and «تجاهل التعديل» frees the screen.
+
 ## 19. Release completion and traceability
 
 A release candidate is not manually approved until:
@@ -655,6 +687,10 @@ A release candidate is not manually approved until:
 | `/tasks/series`, `/tasks/series/:id` | Authenticated; the assigner and the managers above | E2E-047 |
 | `/tasks/series/new`, `/tasks/series/:id/edit` | A unit's manager; the series' assigner | E2E-047 |
 | `/tasks/statistics` | `tasks.statistics.view` | E2E-050 |
+| `/hr/warning-types` | `hr.warning_types.manage` | E2E-052 |
+| `/performance/templates`, `/performance/rules` | `performance.templates.manage` | E2E-054, E2E-055 |
+| `/performance/cycles`, `/performance/cycles/:id` | `performance.cycles.manage` | E2E-056–E2E-058 |
+| `/performance/hr-entry` | `performance.evaluations.score` | E2E-059–E2E-063 |
 
 ### Exact permission catalogue checklist
 
@@ -667,13 +703,14 @@ For each row, verify the role matrix label, whether the user can see the related
 | Employee fields | `hr.employees.viewSalary`, `hr.employees.viewIdentity` |
 | Job titles | `hr.job_titles.view`, `hr.job_titles.create`, `hr.job_titles.update`, `hr.job_titles.delete` |
 | Assignments | `hr.assignments.view`, `hr.assignments.create` |
-| Warnings | `hr.warnings.view`, `hr.warnings.create`, `hr.warnings.update`, `hr.warnings.delete` |
+| Warnings | `hr.warnings.view`, `hr.warnings.create`, `hr.warnings.update`, `hr.warnings.delete`, `hr.warning_types.manage` |
 | Users | `auth.users.view`, `auth.users.create`, `auth.users.update`, `auth.users.delete` |
 | Roles | `auth.roles.view`, `auth.roles.create`, `auth.roles.update`, `auth.roles.delete`, `auth.roles.assign` |
 | Audit | `auth.audit.view`, `auth.audit.viewValues` |
 | Scheduling | `scheduling.view`, `scheduling.manage`, `holidays.manage` |
 | Documents | `documents.view`, `documents.templates.manage` (the system administrator's stamps, signature deletion and stuck documents are not permissions) |
 | Tasks | `tasks.statistics.view` (giving, doing and reviewing tasks are not permissions: the org tree decides) |
+| Performance | `performance.cycles.manage`, `performance.templates.manage`, `performance.evaluations.score`, `performance.evaluations.view`, `performance.reports.view` (the manager's entry, review and approval follow position) |
 
-**Total:** 370 unique executable manual scenarios, all initiated and judged through the dashboard UI.
+**Total:** 383 unique executable manual scenarios, all initiated and judged through the dashboard UI.
 <!-- End of manual test pack. -->

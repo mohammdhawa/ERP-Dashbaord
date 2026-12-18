@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import Select from "react-select";
@@ -9,6 +9,7 @@ import {
 import { hasPermission } from "../../data/permissionsCatalog";
 import { useResourceOptions } from "../departments/useResourceOptions";
 import { confirmDiscardChanges } from "../../utils";
+import { typeOptions, validateWarning, warningPayload } from "./warningTypeOptions";
 
 // `issued_by` is an EMPLOYEE id, not a user id: a line manager may have no
 // login at all, so the picker is over /hr/employees and never over the user
@@ -29,8 +30,10 @@ const todayString = () => {
   ].join("-");
 };
 
+// The type comes from HR's list (§8.4, plan F1): `type` itself is never sent,
+// the server fills it with the type's name.
 const emptyForm = {
-  type: "",
+  warning_type_id: "",
   issued_on: "",
   number: "",
   issued_by: "",
@@ -56,6 +59,16 @@ const WarningFormModal = ({
     employeeToOption,
     open && canReadEmployees
   );
+  // Any signed-in user may read the list; `active=1` is what the form offers.
+  const types = useResourceOptions("/hr/warning-types?active=1", (t) => t, open);
+  // Retired is "not in the active list", so the mark waits for the list.
+  const ownType = warning?.warning_type ?? null;
+  const typeChoices = types.loaded
+    ? typeOptions(types.items, ownType)
+    : ownType
+      ? [{ value: ownType.id, label: ownType.name }]
+      : [];
+  const unclassified = isEdit && !warning?.warning_type;
 
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
@@ -65,7 +78,7 @@ const WarningFormModal = ({
     if (open) {
       const values = warning
         ? {
-            type: warning.type || "",
+            warning_type_id: warning.warning_type_id ?? "",
             issued_on: warning.issued_on || "",
             number: warning.number || "",
             issued_by: warning.issued_by ?? "",
@@ -104,14 +117,7 @@ const WarningFormModal = ({
   // future. The call is a Date and three string ops.
   const today = todayString();
 
-  const validate = () => {
-    const e = {};
-    if (!form.type.trim()) e.type = ["نوع الإنذار مطلوب."];
-    if (!form.issued_on) e.issued_on = ["تاريخ الإصدار مطلوب."];
-    else if (form.issued_on > today)
-      e.issued_on = ["لا يمكن أن يكون تاريخ الإصدار في المستقبل."];
-    return e;
-  };
+  const validate = () => validateWarning(form, { isEdit, today });
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -124,13 +130,13 @@ const WarningFormModal = ({
     }
 
     // `sequence` is computed server-side from the live rows and is NEVER sent.
-    const payload = {
-      type: form.type.trim(),
-      issued_on: form.issued_on,
-      number: form.number.trim() || null,
-      issued_by: form.issued_by === "" ? null : Number(form.issued_by),
-      notes: form.notes.trim() || null,
-    };
+    // An edit sends only what changed, so an old unclassified warning saves
+    // without a type until HR picks one.
+    const payload = warningPayload(form, { isEdit, original: initialForm });
+    if (isEdit && Object.keys(payload).length === 0) {
+      close(false);
+      return;
+    }
 
     try {
       if (isEdit) {
@@ -169,20 +175,32 @@ const WarningFormModal = ({
         <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
           <Row className="g-3">
             <Col sm={12} md={6}>
-              <Form.Label htmlFor="wrn-type">نوع الإنذار *</Form.Label>
-              <Form.Control
-                id="wrn-type"
-                type="text"
-                maxLength={255}
-                placeholder="مثال: تأخر متكرر"
-                value={form.type}
-                onChange={(e) => setField("type", e.target.value)}
-                isInvalid={!!fieldError("type")}
+              <Form.Label htmlFor="wrn-type">
+                نوع الإنذار {isEdit ? "" : "*"}
+              </Form.Label>
+              <Select
+                inputId="wrn-type"
+                classNamePrefix="Select2"
+                options={typeChoices}
+                value={typeChoices.find((o) => o.value === Number(form.warning_type_id)) || null}
+                onChange={(opt) => setField("warning_type_id", opt ? opt.value : "")}
+                isLoading={types.loading}
+                placeholder={unclassified ? "اختر نوعاً لتصنيفه" : "اختر نوع الإنذار"}
+                noOptionsMessage={() => "لا أنواع إنذار. أضفها من «أنواع الإنذارات»."}
+                menuPosition="fixed"
                 autoFocus
               />
-              {fieldError("type") && (
+              {unclassified && (
+                <div className="text-muted small mt-1">
+                  النوع المكتوب سابقاً: {warning.type}
+                </div>
+              )}
+              {types.error && (
+                <div className="text-danger small mt-1">{types.error}</div>
+              )}
+              {(fieldError("warning_type_id") || fieldError("type")) && (
                 <div className="text-danger small mt-1">
-                  {fieldError("type")}
+                  {fieldError("warning_type_id") || fieldError("type")}
                 </div>
               )}
             </Col>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import DataTableServer from "../../components/DataTableServer";
 import ProtectedElement from "../../pages/layout/ProtectedElement";
@@ -8,6 +8,7 @@ import {
   deleteWarning,
 } from "../../redux/actions/warningsActions";
 import WarningFormModal from "./WarningFormModal";
+import { typeText } from "./warningTypeOptions";
 
 // الإنذارات — newest first.
 //
@@ -64,7 +65,13 @@ const EmployeeWarnings = ({ employee }) => {
             <span className="badge bg-secondary-transparent">{value}</span>
           ),
       },
-      { key: "type", label: "نوع الإنذار" },
+      {
+        key: "type",
+        label: "نوع الإنذار",
+        // The words it was issued with; one issued before HR's list says it is
+        // unclassified, which a cycle's readiness lists (§8.4).
+        render: (_value, item) => typeText(item),
+      },
       {
         key: "number",
         label: "رقم كتاب الإنذار",

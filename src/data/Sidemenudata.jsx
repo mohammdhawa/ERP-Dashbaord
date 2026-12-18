@@ -285,6 +285,57 @@ export const MENUITEMS = [
     ],
   },
   {
+    // The evaluation (design 2026-12-18): this part's screens are behind
+    // permissions; parts 2 and 3 add those that follow position. A group with
+    // no visible child is hidden (Menuloop).
+    title: "تقييم الأداء",
+    icon: "ri-bar-chart-box-line",
+    menusub: true,
+    type: "sub",
+    active: false,
+    selected: false,
+    dirchange: false,
+    requiredPermissions: [],
+    children: [
+      {
+        path: `${import.meta.env.BASE_URL}performance/cycles`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "الدورات",
+        requiredPermissions: ["performance.cycles.manage"],
+      },
+      {
+        path: `${import.meta.env.BASE_URL}performance/hr-entry`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "إدخال الموارد البشرية",
+        requiredPermissions: ["performance.evaluations.score"],
+      },
+      {
+        path: `${import.meta.env.BASE_URL}performance/templates`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "الأوزان",
+        requiredPermissions: ["performance.templates.manage"],
+      },
+      {
+        path: `${import.meta.env.BASE_URL}performance/rules`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "القواعد",
+        requiredPermissions: ["performance.templates.manage"],
+      },
+    ],
+  },
+  {
     title: "الإعلانات",
     icon: "ri-megaphone-line",
     menusub: true,
@@ -377,6 +428,15 @@ export const MENUITEMS = [
         dirchange: false,
         title: "المسميات الوظيفية",
         requiredPermissions: ["hr.job_titles.view"],
+      },
+      {
+        path: `${import.meta.env.BASE_URL}hr/warning-types`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "أنواع الإنذارات",
+        requiredPermissions: ["hr.warning_types.manage"],
       },
       {
         path: `${import.meta.env.BASE_URL}hr/employees/import`,

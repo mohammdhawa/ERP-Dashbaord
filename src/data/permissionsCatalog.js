@@ -1,4 +1,4 @@
-// Permission catalogue (API doc §2) — 52 rows: 49 route-level + 3 field-level.
+// Permission catalogue (API doc §2) — 58 rows: 55 route-level + 3 field-level.
 // Format: {module}.{resource}.{action}
 //
 // Arabic labels come from the backend seeder. No endpoint serves permission
@@ -82,6 +82,7 @@ export const PERMISSIONS_CATALOG = [
       { name: "hr.warnings.create", label: "إصدار إنذار" },
       { name: "hr.warnings.update", label: "تعديل إنذار" },
       { name: "hr.warnings.delete", label: "حذف إنذار" },
+      { name: "hr.warning_types.manage", label: "إدارة أنواع الإنذارات" },
     ],
   },
   {
@@ -148,6 +149,20 @@ export const PERMISSIONS_CATALOG = [
     key: "tasks",
     note: "الإسناد والمراجعة لا يحتاجان صلاحية: يتبعان إدارة الوحدة.",
     permissions: [{ name: "tasks.statistics.view", label: "عرض إحصائيات المهام" }],
+  },
+  {
+    // Evaluation design §10 and API doc §23. Entering the manager's part,
+    // reviewing and approving follow position, not a permission.
+    module: "تقييم الأداء",
+    key: "performance",
+    note: "إدخال المدير ومراجعته واعتماد المدير العام لا تحتاج صلاحية: تتبع المنصب.",
+    permissions: [
+      { name: "performance.cycles.manage", label: "إدارة دورات التقييم" },
+      { name: "performance.templates.manage", label: "إدارة قوالب التقييم وقواعده" },
+      { name: "performance.evaluations.score", label: "إدخال تقييم الموارد البشرية" },
+      { name: "performance.evaluations.view", label: "الاطلاع على تقييمات الأداء" },
+      { name: "performance.reports.view", label: "الاطلاع على تقارير الأداء" },
+    ],
   },
   {
     module: "المستخدمين",
@@ -259,6 +274,12 @@ export const HONOURED_FROM_SCOPED_GRANT = Object.freeze([
   "leave.excuses.delete",
   "leave.requests.returnToWork",
   "tasks.statistics.view",
+  // The evaluation's (server PermissionReach): HR's entry, reading evaluations
+  // and reports go by the grant's scope; cycles, templates and warning types
+  // are company-only, so they are absent.
+  "performance.evaluations.score",
+  "performance.evaluations.view",
+  "performance.reports.view",
   // Company catalogues, readable from any grant so a scoped user's pickers work.
   "departments.view",
   "hr.job_titles.view",
