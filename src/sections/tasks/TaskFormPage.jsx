@@ -21,7 +21,7 @@ export const ManagersOnly = ({ children }) => {
 // The page around a task's or a series' form. `send(form)` gives the server's
 // response, or undefined when there was nothing to send; `onDone(response)`
 // leaves the page. `children({ form, onChange, errors, saving })` draws it.
-const TaskFormPage = ({ title, page = title, initial, problems, send, onDone, submitLabel, children }) => {
+const TaskFormPage = ({ title, page = title, section = "المهام", initial, problems, send, onDone, submitLabel, children }) => {
   const [form, setForm] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
@@ -53,7 +53,7 @@ const TaskFormPage = ({ title, page = title, initial, problems, send, onDone, su
       <Helmet>
         <title>{`الراقي ERP | ${title}`}</title>
       </Helmet>
-      <PageHeader homepage={title} activepage="المهام" page={page} />
+      <PageHeader homepage={title} activepage={section} page={page} />
       <Row>
         <Col xl={8}>
           <Card className="custom-card">

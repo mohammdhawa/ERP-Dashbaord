@@ -11,7 +11,8 @@ import { personName } from "./taskView";
 // the form; `errors` is keyed by the server's field names. `lockedAssignee`,
 // on editing a series, shows who does it and takes no files: the assignee
 // never changes, and the files have their own place on the series' page.
-const TaskFields = ({ form, onChange, errors, disabled, lockedAssignee = null }) => (
+// `fixedAssignee` only says whom the task is for (an improvement plan's).
+const TaskFields = ({ form, onChange, errors, disabled, lockedAssignee = null, fixedAssignee = null }) => (
   <>
     <div>
       <Form.Label htmlFor="task-title">العنوان *</Form.Label>
@@ -40,8 +41,10 @@ const TaskFields = ({ form, onChange, errors, disabled, lockedAssignee = null })
       <FieldError>{errors.description}</FieldError>
     </div>
     <div>
-      <Form.Label htmlFor="task-assignee">المنفّذ{lockedAssignee ? "" : " *"}</Form.Label>
-      {lockedAssignee ? (
+      <Form.Label htmlFor="task-assignee">المنفّذ{lockedAssignee || fixedAssignee ? "" : " *"}</Form.Label>
+      {fixedAssignee ? (
+        <Form.Control id="task-assignee" value={personName(fixedAssignee)} disabled readOnly />
+      ) : lockedAssignee ? (
         <>
           <Form.Control id="task-assignee" value={personName(lockedAssignee)} disabled readOnly />
           <Form.Text>لا يتغير المنفّذ؛ أوقف التكرار وأنشئ غيره.</Form.Text>

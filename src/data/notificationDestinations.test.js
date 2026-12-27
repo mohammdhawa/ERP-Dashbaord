@@ -160,7 +160,23 @@ test("the evaluation's entry notifications open their pages", () => {
   assert.equal(destinationOf(n("performance.hr_entry_late", null)), "performance/cycles");
   assert.equal(destinationOf(n("performance.returned", evaluation)), "performance/entry/31");
   assert.equal(destinationOf(n("performance.published", evaluation)), "performance/mine");
-  // Part 2b's pages are not there yet: the full text, not a 404.
-  assert.equal(destinationOf(n("performance.review_decided", evaluation)), null);
-  assert.equal(destinationOf(n("performance.awaiting_decision")), null);
+});
+
+test("the evaluation's route notifications open their pages", () => {
+  const evaluation = { type: "performance_evaluation", id: 31 };
+  for (const type of ["performance.review_requested", "performance.review_decided"]) {
+    assert.equal(destinationOf(n(type, evaluation)), "performance/evaluations/31", type);
+    assert.equal(destinationOf(n(type, null)), null, type);
+  }
+  const plan = { type: "performance_improvement_plan", id: 4 };
+  assert.equal(destinationOf(n("performance.plan_opened", plan)), "performance/plans/4");
+  assert.equal(destinationOf(n("performance.plan_opened", evaluation)), null);
+});
+
+test("the decisions' digest opens the batches for the general manager alone", () => {
+  const digest = n("performance.awaiting_decision", null);
+  assert.equal(destinationOf(digest, { isGeneralManager: true }), "performance/batches");
+  assert.equal(destinationOf(digest, { isGeneralManager: false }), "performance/awaiting");
+  assert.equal(destinationOf(digest, {}), "performance/awaiting");
+  assert.equal(destinationOf(digest), "performance/awaiting");
 });

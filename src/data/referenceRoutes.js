@@ -12,10 +12,11 @@
 import { destinationOf } from "./notificationDestinations";
 
 /**
+ * @param viewer `{ isGeneralManager }`, from the abilities the menu reads
  * @returns {string|null} the route this notification opens, or null when it
  *   has nowhere to go — callers show its full text instead.
  */
-export const notificationLink = (notification) => {
-  const destination = destinationOf(notification);
+export const notificationLink = (notification, viewer) => {
+  const destination = destinationOf(notification, viewer);
   return destination === null ? null : `${import.meta.env.BASE_URL}${destination}`;
 };

@@ -10,8 +10,19 @@ export const FieldError = ({ children }) => (children ? <div className="text-dan
 //
 // `problems()` gives { field: message }; `onSubmit()` rejects with the parsed
 // error when the window should stay open and show it. `children({ errors,
-// saving })` draws the fields.
-const ActModal = ({ title, submitLabel, variant = "primary", problems, onSubmit, onHide, children }) => {
+// saving })` draws the fields. `splitErrors` turns the server's 422 keys into
+// the fields' names, by default the first segment of each.
+const ActModal = ({
+  title,
+  submitLabel,
+  variant = "primary",
+  size,
+  problems,
+  onSubmit,
+  onHide,
+  splitErrors = (errors) => splitServerErrors(errors).form,
+  children,
+}) => {
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(null);
@@ -28,7 +39,7 @@ const ActModal = ({ title, submitLabel, variant = "primary", problems, onSubmit,
     try {
       await onSubmit();
     } catch (parsed) {
-      if (parsed.errors) setErrors(splitServerErrors(parsed.errors).form);
+      if (parsed.errors) setErrors(splitErrors(parsed.errors));
       else setMessage(parsed.message);
     } finally {
       setSaving(false);
@@ -36,7 +47,7 @@ const ActModal = ({ title, submitLabel, variant = "primary", problems, onSubmit,
   };
 
   return (
-    <Modal show onHide={saving ? undefined : onHide} centered backdrop="static" keyboard={false}>
+    <Modal show size={size} onHide={saving ? undefined : onHide} centered backdrop="static" keyboard={false}>
       <Modal.Header closeButton={!saving}>
         <Modal.Title as="h6">{title}</Modal.Title>
       </Modal.Header>

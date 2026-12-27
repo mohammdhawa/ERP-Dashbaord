@@ -27,6 +27,23 @@ export const EVALUATION_STATUS_LABELS = Object.freeze({
   6: "لم يصدر تقييم",
 });
 
+export const BAND_LABELS = Object.freeze({
+  1: "ممتاز",
+  2: "جيد جداً",
+  3: "جيد",
+  4: "مقبول",
+  5: "خطة تحسين",
+});
+
+// What waits on the reader (`step`, §23.11).
+export const STEP_LABELS = Object.freeze({
+  review: "مراجعة",
+  verification: "تحقق",
+  late_review: "مراجعة متأخرة",
+  review_request: "طلب مراجعة",
+  review_confirm: "تأكيد قرار المراجعة",
+});
+
 // A warning type's own criterion codes (§8.4), not the evaluation's numbers.
 export const WARNING_CRITERIA = Object.freeze([
   { value: 1, label: "الدوام" },

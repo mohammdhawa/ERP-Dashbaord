@@ -49,7 +49,12 @@ const toApprovalTarget = (notification) =>
 // carries whatever the recipient may do.
 const toTask = ({ reference }) => (reference?.type === "task" && reference.id ? `tasks/${reference.id}` : null);
 
-// type -> ({ reference }) => path | null. See API_DOCUMENTATION.md §6 "What a tap opens".
+// One about an evaluation opens it. `review_decided` goes to the employee and
+// their manager alike: the page sends the employee on to «تقييماتي».
+const toEvaluation = ({ reference }) =>
+  reference?.type === "performance_evaluation" && reference.id ? `performance/evaluations/${reference.id}` : null;
+
+// type -> ({ reference }, viewer) => path | null. See API_DOCUMENTATION.md §6 "What a tap opens".
 const BY_TYPE = Object.freeze({
   "approval.step_pending": toApprovalTarget,
   "approval.step_assigned": toApprovalTarget,
@@ -86,8 +91,7 @@ const BY_TYPE = Object.freeze({
   "task.series_stopped": ({ reference }) =>
     reference?.type === "task_series" && reference.id ? `tasks/series/${reference.id}` : null,
   // The evaluation's entry (API doc §23.10, §23.17; design §5.9). The list
-  // points HR's scorers on to their grid. Decisions, batches and plans open
-  // part 2b's pages, which do not exist yet: they keep the full text.
+  // points HR's scorers on to their grid.
   "performance.entry_started": () => "performance/to-enter",
   "performance.entry_due_soon": () => "performance/to-enter",
   "performance.entry_passed_up": () => "performance/to-enter",
@@ -97,6 +101,12 @@ const BY_TYPE = Object.freeze({
   "performance.returned": ({ reference }) =>
     reference?.type === "performance_evaluation" && reference.id ? `performance/entry/${reference.id}` : null,
   "performance.published": () => "performance/mine",
+  // The digest names nothing. المدير العام's counts the batches as well.
+  "performance.awaiting_decision": (_, viewer) => (viewer?.isGeneralManager ? "performance/batches" : "performance/awaiting"),
+  "performance.review_requested": toEvaluation,
+  "performance.review_decided": toEvaluation,
+  "performance.plan_opened": ({ reference }) =>
+    reference?.type === "performance_improvement_plan" && reference.id ? `performance/plans/${reference.id}` : null,
 });
 
 // reference.type (the server's morph alias) -> (id) => path.
@@ -112,14 +122,15 @@ const BY_REFERENCE = Object.freeze({
 
 /**
  * The resolution itself, with the tables passed in — so the precedence rule
- * is testable before any type has a screen.
+ * is testable before any type has a screen. `viewer` is what the reader is,
+ * `{ isGeneralManager }`, for the few that open by it.
  *
  * @returns {string|null} a BASE_URL-relative path, or null
  */
-export const resolveDestination = (notification, { byType, byReference }) => {
+export const resolveDestination = (notification, { byType, byReference }, viewer = {}) => {
   if (!notification) return null;
 
-  const fromType = byType[notification.type]?.(notification) ?? null;
+  const fromType = byType[notification.type]?.(notification, viewer) ?? null;
   if (fromType) return fromType;
 
   const reference = notification.reference;
@@ -128,5 +139,5 @@ export const resolveDestination = (notification, { byType, byReference }) => {
   return fromReference ? fromReference(reference.id) : null;
 };
 
-export const destinationOf = (notification) =>
-  resolveDestination(notification, { byType: BY_TYPE, byReference: BY_REFERENCE });
+export const destinationOf = (notification, viewer = {}) =>
+  resolveDestination(notification, { byType: BY_TYPE, byReference: BY_REFERENCE }, viewer);

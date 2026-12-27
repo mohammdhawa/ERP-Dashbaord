@@ -638,6 +638,31 @@ Accounts: `P-MGR`, an evaluator managing a unit with two people in entry; `P-MGR
 **Walked 2026-12-18** on a throwaway database (the seeded development tree, Q3 2026, a manager with two people, one without an account), at the branch `performance-dashboard-entry`, in part: E2E-065, E2E-066, E2E-067 (the sidebar link; closing the tab not tried), E2E-068, E2E-070, E2E-072 (without a file). The walk found and fixed: 03's note shown twice with «0 من 0»; «غير محفوظ» after an ordinary refusal; the notes' picker missing people without an account (now `/performance/notes/people`). Not walked: E2E-069, E2E-071, E2E-073, E2E-074 (no published result in this data), E2E-075.
 **Walked again 2026-12-22**, after the final review: Back and «استعادتها» (E2E-067); the fields locked while saving; a note from the page dated in the quarter, and its count going up (E2E-072); a refused submit re-reading the part; a part someone else submitted meanwhile turning read only with «رُفع هذا الجزء، فلا يُعدَّل.».
 
+### 18.6 Performance evaluation — the route (added 2026-12-27)
+
+Accounts: `P-MGR`, `P-MGR2`, `P-EMP` from §18.5; `P-HRM`, HR's manager; `P-GM`, المدير العام. Each row is **not executed** until walked.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-076 | As `P-MGR2`, «بانتظار قراري»: filter by cycle, إدارة and name; open a row; press Back. | Every step waiting on them, the longest waiting first, each with «المطلوب». Back returns to the same filters. An empty list says «لا شيء بانتظار قرارك.». |
+| E2E-077 | As `P-MGR2`, open an evaluation in review and «إعادة…» with no part or reason, then with both. | Only the parts it has are offered. Both are asked for in the window. After it, the reader is back on the list and the row is gone; the manager finds the part open with its scores. |
+| E2E-078 | The same, corrected and submitted: «اعتماد الخطوة». | It asks once, passes, and returns to «بانتظار قراري» with no error, though the page may no longer be opened. |
+| E2E-079 | As HR's manager (`P-HRM`), pass a review past its deadline. | «اعتماد الخطوة» asks for a reason and moves it to verification. |
+| E2E-080 | As `P-HRM`, verify one; another with too few weights scored. | The first waits in its إدارة's batch. For the second the question says it closes with no result, and its page reads «لم يصدر». |
+| E2E-081 | As المدير العام (`P-GM`), «الدفعات»; a batch with one still on its way; a ready one. | The ready come first. «اعتماد الدفعة» is disabled while «بقي n» shows. Bands stand beside the previous quarter's. |
+| E2E-082 | As `P-GM`, open one evaluation from the batch, return it, then approve the rest. | After returning, its page says who enters what; Back leads to the batch without it. The question counts what is published and what closes without a result. Approved, the batch leaves the list. |
+| E2E-083 | Two windows on one batch: change it in one, approve in the other. | It is refused with the server's words, read again, and approving asks anew with the new counts. |
+| E2E-084 | As `P-MGR2`, «قرار طلب المراجعة…»: «تغيير الدرجات» with no change; one score with no reason; a set that lowers the result; a sound one. | The first two are refused in the window, the reason under its own row. The third shows the server's refusal and keeps everything typed. The fourth is recorded. |
+| E2E-085 | As `P-HRM`, «إعادة الطلب…» with a note; decided again; «تأكيد القرار». | The decision window opens holding the earlier decision and the note. Confirming names the result, and the employee sees it. |
+| E2E-086 | As `P-HRM`, «إعادة فتح…» on a published evaluation. | The page shows «قيد العمل» and «النتيجة المعتمدة» together; the employee still sees the published one. |
+| E2E-087 | «تقييمات وحدتي» as `P-MGR`, then as a holder of `performance.evaluations.view` who manages nothing. | `P-MGR` sees their people, newest quarter first, never their own. The other sees what their grant reaches. An evaluation still being entered shows only which parts were submitted. |
+| E2E-088 | «خطط التحسين»: the three tabs, the search, a plan, «إضافة مهمة» due after the plan ends, then within it. | The tab and search stay in the address. The employee is fixed. The late date is refused under the field; the task then shows in the plan, as a link only for whoever may open it. |
+| E2E-089 | Click «طلب مراجعة», «قرار المراجعة» (as the manager and as the employee), «خطة تحسين» and the daily digest (as `P-MGR2` and as `P-GM`). | Each opens its page; the employee lands on «تقييماتي»; the digest opens «بانتظار قراري», and «الدفعات» for المدير العام. |
+| E2E-090 | By address: `/performance/batches` as `P-MGR`; one's own evaluation; one of another إدارة; `/performance/evaluations/abc`. | The server's refusal is shown, with no data; one's own leads to «تقييماتي». |
+
+**Walked 2026-12-27** on a throwaway database (a test company of 18 people, Q2 2026 published and Q3 in entry), at the branch `performance-dashboard-route`: E2E-076–E2E-090, all. The walk found and fixed: a filter that matched nothing said nothing was waiting; an evaluation closed without a result was titled «قيد العمل»; «أُعيد للقرار» stayed an alert after the request closed.
+Walked with it, from §18.5: E2E-069; E2E-071 for 03 only; E2E-072's file (its download not tried); E2E-073; E2E-074; E2E-075 for returned (both parts), passed up and published.
+
 ## 19. Release completion and traceability
 
 A release candidate is not manually approved until:
@@ -715,6 +740,11 @@ A release candidate is not manually approved until:
 | `/performance/to-enter`, `/performance/entry/:id` | Authenticated; the server lists and opens what the reader may enter (by position) | E2E-065–E2E-071, E2E-073 |
 | `/performance/notes` | Authenticated; a manager over the person | E2E-072 |
 | `/performance/mine` | Authenticated; the employee's own | E2E-074 |
+| `/performance/awaiting` | Authenticated; the server lists what waits on the reader (by position) | E2E-076–E2E-079, E2E-084 |
+| `/performance/evaluations/:id` | Authenticated; the server decides who may read it, and its `can` decides the buttons | E2E-077–E2E-080, E2E-084–E2E-086, E2E-090 |
+| `/performance/batches`, `/performance/batches/:cycle/:division` | المدير العام alone | E2E-081–E2E-083, E2E-090 |
+| `/performance/unit` | Authenticated; a unit's manager, or `performance.evaluations.view` | E2E-087 |
+| `/performance/plans`, `/performance/plans/:id`, `/performance/plans/:id/task` | Authenticated; a manager over the person, or `performance.evaluations.view`; the server says who may add a task | E2E-088 |
 
 ### Exact permission catalogue checklist
 
@@ -736,5 +766,5 @@ For each row, verify the role matrix label, whether the user can see the related
 | Tasks | `tasks.statistics.view` (giving, doing and reviewing tasks are not permissions: the org tree decides) |
 | Performance | `performance.cycles.manage`, `performance.templates.manage`, `performance.evaluations.score`, `performance.evaluations.view`, `performance.reports.view` (the manager's entry, review and approval follow position) |
 
-**Total:** 394 unique executable manual scenarios, all initiated and judged through the dashboard UI.
+**Total:** 409 unique executable manual scenarios, all initiated and judged through the dashboard UI.
 <!-- End of manual test pack. -->

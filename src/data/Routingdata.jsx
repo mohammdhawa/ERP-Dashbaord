@@ -31,6 +31,14 @@ const PerformanceToEnter = lazy(() => import("../sections/performance/ToEnterLis
 const PerformanceNotes = lazy(() => import("../sections/performance/PerformanceNotes"));
 const PerformanceManagerEntry = lazy(() => import("../sections/performance/ManagerEntryPage"));
 const PerformanceMine = lazy(() => import("../sections/performance/MyEvaluations"));
+const PerformanceAwaiting = lazy(() => import("../sections/performance/AwaitingList"));
+const PerformanceUnit = lazy(() => import("../sections/performance/UnitEvaluations"));
+const PerformanceEvaluation = lazy(() => import("../sections/performance/EvaluationPage"));
+const PerformanceBatches = lazy(() => import("../sections/performance/Batches"));
+const PerformanceBatch = lazy(() => import("../sections/performance/BatchPage"));
+const PerformancePlans = lazy(() => import("../sections/performance/Plans"));
+const PerformancePlan = lazy(() => import("../sections/performance/PlanPage"));
+const PerformancePlanTask = lazy(() => import("../sections/performance/PlanTask"));
 const EmployeeImport = lazy(() =>
   import("../sections/hr/import/EmployeeImport")
 );
@@ -512,6 +520,55 @@ export const RouteData = [
     id: 69,
     path: `${import.meta.env.BASE_URL}performance/mine`,
     element: <PerformanceMine />,
+    requiredPermissions: [],
+  },
+  // Part 2b, the route: by position too. Each page shows the server's refusal.
+  {
+    id: 70,
+    path: `${import.meta.env.BASE_URL}performance/awaiting`,
+    element: <PerformanceAwaiting />,
+    requiredPermissions: [],
+  },
+  {
+    id: 71,
+    path: `${import.meta.env.BASE_URL}performance/unit`,
+    element: <PerformanceUnit />,
+    requiredPermissions: [],
+  },
+  {
+    id: 72,
+    path: `${import.meta.env.BASE_URL}performance/evaluations/:id`,
+    element: <PerformanceEvaluation />,
+    requiredPermissions: [],
+  },
+  {
+    id: 73,
+    path: `${import.meta.env.BASE_URL}performance/batches`,
+    element: <PerformanceBatches />,
+    requiredPermissions: [],
+  },
+  {
+    id: 74,
+    path: `${import.meta.env.BASE_URL}performance/batches/:cycle/:division`,
+    element: <PerformanceBatch />,
+    requiredPermissions: [],
+  },
+  {
+    id: 75,
+    path: `${import.meta.env.BASE_URL}performance/plans`,
+    element: <PerformancePlans />,
+    requiredPermissions: [],
+  },
+  {
+    id: 76,
+    path: `${import.meta.env.BASE_URL}performance/plans/:id`,
+    element: <PerformancePlan />,
+    requiredPermissions: [],
+  },
+  {
+    id: 77,
+    path: `${import.meta.env.BASE_URL}performance/plans/:id/task`,
+    element: <PerformancePlanTask />,
     requiredPermissions: [],
   },
 ];
