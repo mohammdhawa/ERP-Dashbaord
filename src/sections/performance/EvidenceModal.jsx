@@ -9,7 +9,7 @@ import { CRITERIA, criterionCode } from "../../data/performanceEnums";
 // 01's days, 02's warnings, 06's documents. The grid's rows carry none of it.
 const KINDS = { absent: "غياب", late: "تأخر", early: "خروج مبكر", missing_checkout: "خروج غير مسجّل" };
 
-const Days = ({ days }) =>
+export const Days = ({ days }) =>
   days?.length ? (
     <Table size="sm" className="mb-0">
       <thead>

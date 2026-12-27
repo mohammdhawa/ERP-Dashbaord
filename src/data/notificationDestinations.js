@@ -85,6 +85,18 @@ const BY_TYPE = Object.freeze({
   "task.overdue_digest": () => "tasks/list/mine",
   "task.series_stopped": ({ reference }) =>
     reference?.type === "task_series" && reference.id ? `tasks/series/${reference.id}` : null,
+  // The evaluation's entry (API doc §23.10, §23.17; design §5.9). The list
+  // points HR's scorers on to their grid. Decisions, batches and plans open
+  // part 2b's pages, which do not exist yet: they keep the full text.
+  "performance.entry_started": () => "performance/to-enter",
+  "performance.entry_due_soon": () => "performance/to-enter",
+  "performance.entry_passed_up": () => "performance/to-enter",
+  "performance.hr_entry_late": ({ reference }) =>
+    reference?.type === "performance_cycle" && reference.id ? `performance/cycles/${reference.id}` : "performance/cycles",
+  // The page finds which part was returned: the manager's, or HR's grid.
+  "performance.returned": ({ reference }) =>
+    reference?.type === "performance_evaluation" && reference.id ? `performance/entry/${reference.id}` : null,
+  "performance.published": () => "performance/mine",
 });
 
 // reference.type (the server's morph alias) -> (id) => path.

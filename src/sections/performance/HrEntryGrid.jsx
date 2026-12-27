@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Card, Form, Nav, Spinner, Table } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import { PageHeader } from "../../components";
 import StatePanel from "../../components/StatePanel";
@@ -40,12 +40,20 @@ const askToLeave = async () =>
 
 const HrEntryGrid = () => {
   const navigate = useNavigate();
+  // A returned HR part opens the grid on its cycle and person (design §5.9).
+  const [searchParams] = useSearchParams();
   const grid = useGridRows();
   const { rows, replace, flush } = grid;
   const [options, setOptions] = useState({ cycles: [], divisions: [] });
   const [optionsLoaded, setOptionsLoaded] = useState(false);
-  const [query, setQuery] = useState({ cycle_id: "", division_id: "", search: "", state: "open", page: 1 });
-  const [searchText, setSearchText] = useState("");
+  const [query, setQuery] = useState(() => ({
+    cycle_id: searchParams.get("cycle_id") ?? "",
+    division_id: "",
+    search: searchParams.get("search") ?? "",
+    state: "open",
+    page: 1,
+  }));
+  const [searchText, setSearchText] = useState(() => searchParams.get("search") ?? "");
   const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -66,7 +74,7 @@ const HrEntryGrid = () => {
         const data = response.data.data;
         setOptions(data);
         const chosen = data.cycles.find((c) => c.status === CYCLE_STATUS.ENTRY) ?? data.cycles[0];
-        setQuery((q) => ({ ...q, cycle_id: chosen ? String(chosen.id) : "" }));
+        setQuery((q) => ({ ...q, cycle_id: q.cycle_id || (chosen ? String(chosen.id) : "") }));
         setOptionsLoaded(true);
       })
       .catch((err) => {

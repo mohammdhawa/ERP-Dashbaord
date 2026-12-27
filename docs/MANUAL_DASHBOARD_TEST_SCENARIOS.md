@@ -617,6 +617,27 @@ E2E-061 (refused with both errors and the tick kept; then submitted, and «مر�
 Not walked: E2E-062, E2E-063, E2E-064.
 After the final review, walked again: «تأكيد 1» saves the row at once («محفوظ», though focus falls to the page); a row a colleague had already submitted fails with «رُفع هذا الجزء، فلا يُعدَّل.», blocks moving on, and «تجاهل التعديل» frees the screen.
 
+### 18.5 Performance evaluation — entry (added 2026-12-18)
+
+Accounts: `P-MGR`, an evaluator managing a unit with two people in entry; `P-MGR2`, the manager above them; `P-SC1` from §18.4; `P-EMP`, one of `P-MGR`'s people, with a published result. Each row is **not executed** until walked.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-065 | As `P-MGR`, «عليّ إدخالها»; switch to «مرفوع»; as `P-EMP`, look for the item. | The cycle in entry is chosen; rows show the deadline, «متأخر», «مسودة»; «مرفوع» shows who submitted and when. `P-EMP` has no such item. |
+| E2E-066 | Open a person. Change no score and press «حفظ المسودة». Confirm 03's proposal; give 05 a 5 with no reason. | «حفظ المسودة» is disabled while nothing changed. «تأكيد 4» puts 4 in the field; the 5 opens a required reason box. «غير محفوظ» shows. |
+| E2E-067 | With changes unsaved, click a sidebar link; then close the tab. Then press the browser's Back and open the person again. | The link asks «لم تُحفظ التعديلات. هل تغادر؟»; the browser asks in its own words. After Back, the page offers «استعادتها», which brings the score and the reason back as unsaved. |
+| E2E-068 | «رفع التقييم» with 07 empty; fill it; «رفع التقييم» again. | It asks to confirm; saves first; the refusal shows under 07 and nothing else is lost; the second submit makes the page read only with «رفعه … في …». |
+| E2E-069 | Save a draft; change the person's attendance or tasks so 03's proposal moves; submit. | «صار المقترح (n)…» under 03; the page shows the new proposal and «غير محفوظ»; saving and submitting then passes. |
+| E2E-070 | 03 for someone with fewer than three tasks; 01 is not on this page. | 03 reads «غير متاح: أقل من ثلاث مهام» with no field. |
+| E2E-071 | «الأدلة» of 03, 04 and 02. | 03 lists the quarter's tasks, those awaiting a review first, with their outcome; 04 the tasks returned; 02 the warnings by type and date. |
+| E2E-072 | «+ ملاحظة» with no text; then with text, a date and a PDF. «ملاحظات الأداء»: pick the same person, download the file; write one dated tomorrow. | The empty one is refused in the window. The note appears under «ملاحظات الربع» without losing unsaved scores; the file downloads; tomorrow is refused under the date. |
+| E2E-073 | As `P-MGR2` after the deadline passed, open «عليّ إدخالها». | The person shows with «انتقل إليّ», and the page opened from it says so. |
+| E2E-074 | As `P-EMP`, «تقييماتي»: «اطّلعت»; «طلب مراجعة» with a short reason, then a proper one. A quarter not issued. | The row shows only the result and band and the date. «اطّلعت» asks first and then shows its date. The short reason is refused in the window; the request then reads «طلب المراجعة قيد النظر». The other quarter reads «لم يصدر تقييم عن هذا الربع.» and nothing else. |
+| E2E-075 | Click the entry notifications: started, due soon, passed up, HR late, returned (manager's part, and an HR part as `P-SC1`), published. | Each opens its page; the returned HR part opens HR's grid on that person. |
+
+**Walked 2026-12-18** on a throwaway database (the seeded development tree, Q3 2026, a manager with two people, one without an account), at the branch `performance-dashboard-entry`, in part: E2E-065, E2E-066, E2E-067 (the sidebar link; closing the tab not tried), E2E-068, E2E-070, E2E-072 (without a file). The walk found and fixed: 03's note shown twice with «0 من 0»; «غير محفوظ» after an ordinary refusal; the notes' picker missing people without an account (now `/performance/notes/people`). Not walked: E2E-069, E2E-071, E2E-073, E2E-074 (no published result in this data), E2E-075.
+**Walked again 2026-12-22**, after the final review: Back and «استعادتها» (E2E-067); the fields locked while saving; a note from the page dated in the quarter, and its count going up (E2E-072); a refused submit re-reading the part; a part someone else submitted meanwhile turning read only with «رُفع هذا الجزء، فلا يُعدَّل.».
+
 ## 19. Release completion and traceability
 
 A release candidate is not manually approved until:
@@ -690,7 +711,10 @@ A release candidate is not manually approved until:
 | `/hr/warning-types` | `hr.warning_types.manage` | E2E-052 |
 | `/performance/templates`, `/performance/rules` | `performance.templates.manage` | E2E-054, E2E-055 |
 | `/performance/cycles`, `/performance/cycles/:id` | `performance.cycles.manage` | E2E-056–E2E-058 |
-| `/performance/hr-entry` | `performance.evaluations.score` | E2E-059–E2E-063 |
+| `/performance/hr-entry` | `performance.evaluations.score` | E2E-059–E2E-063, E2E-075 |
+| `/performance/to-enter`, `/performance/entry/:id` | Authenticated; the server lists and opens what the reader may enter (by position) | E2E-065–E2E-071, E2E-073 |
+| `/performance/notes` | Authenticated; a manager over the person | E2E-072 |
+| `/performance/mine` | Authenticated; the employee's own | E2E-074 |
 
 ### Exact permission catalogue checklist
 
@@ -712,5 +736,5 @@ For each row, verify the role matrix label, whether the user can see the related
 | Tasks | `tasks.statistics.view` (giving, doing and reviewing tasks are not permissions: the org tree decides) |
 | Performance | `performance.cycles.manage`, `performance.templates.manage`, `performance.evaluations.score`, `performance.evaluations.view`, `performance.reports.view` (the manager's entry, review and approval follow position) |
 
-**Total:** 383 unique executable manual scenarios, all initiated and judged through the dashboard UI.
+**Total:** 394 unique executable manual scenarios, all initiated and judged through the dashboard UI.
 <!-- End of manual test pack. -->

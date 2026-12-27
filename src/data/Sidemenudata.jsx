@@ -298,6 +298,37 @@ export const MENUITEMS = [
     requiredPermissions: [],
     children: [
       {
+        // Managers by position (`creates_documents`, the tasks screens' rule).
+        path: `${import.meta.env.BASE_URL}performance/to-enter`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "عليّ إدخالها",
+        requiredPermissions: [],
+        requiresAbility: "creates_documents",
+      },
+      {
+        path: `${import.meta.env.BASE_URL}performance/notes`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "ملاحظات الأداء",
+        requiredPermissions: [],
+        requiresAbility: "creates_documents",
+      },
+      {
+        path: `${import.meta.env.BASE_URL}performance/mine`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "تقييماتي",
+        requiredPermissions: [],
+        requiresEmployee: true,
+      },
+      {
         path: `${import.meta.env.BASE_URL}performance/cycles`,
         type: "link",
         active: false,

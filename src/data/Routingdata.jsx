@@ -27,6 +27,10 @@ const PerformanceRules = lazy(() => import("../sections/performance/Rules"));
 const PerformanceCycles = lazy(() => import("../sections/performance/Cycles"));
 const PerformanceCyclePage = lazy(() => import("../sections/performance/CyclePage"));
 const PerformanceHrEntry = lazy(() => import("../sections/performance/HrEntryGrid"));
+const PerformanceToEnter = lazy(() => import("../sections/performance/ToEnterList"));
+const PerformanceNotes = lazy(() => import("../sections/performance/PerformanceNotes"));
+const PerformanceManagerEntry = lazy(() => import("../sections/performance/ManagerEntryPage"));
+const PerformanceMine = lazy(() => import("../sections/performance/MyEvaluations"));
 const EmployeeImport = lazy(() =>
   import("../sections/hr/import/EmployeeImport")
 );
@@ -482,5 +486,32 @@ export const RouteData = [
     path: `${import.meta.env.BASE_URL}performance/hr-entry`,
     element: <PerformanceHrEntry />,
     requiredPermissions: ["performance.evaluations.score"],
+  },
+  // Part 2a (design 2026-12-18): no permission — the server lists what the
+  // reader has, by position.
+  {
+    id: 66,
+    path: `${import.meta.env.BASE_URL}performance/to-enter`,
+    element: <PerformanceToEnter />,
+    requiredPermissions: [],
+  },
+  {
+    id: 67,
+    path: `${import.meta.env.BASE_URL}performance/notes`,
+    element: <PerformanceNotes />,
+    requiredPermissions: [],
+  },
+  {
+    // The part's own answer says whether the reader may enter it.
+    id: 68,
+    path: `${import.meta.env.BASE_URL}performance/entry/:id`,
+    element: <PerformanceManagerEntry />,
+    requiredPermissions: [],
+  },
+  {
+    id: 69,
+    path: `${import.meta.env.BASE_URL}performance/mine`,
+    element: <PerformanceMine />,
+    requiredPermissions: [],
   },
 ];

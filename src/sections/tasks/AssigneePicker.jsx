@@ -10,8 +10,10 @@ const toOption = (person) => ({
 // Whom the caller may give a task to (§22.2): the people of their unit and the
 // units under it. `value` is an employee id or "", and `onChange` hands back
 // the same shape.
-const AssigneePicker = ({ value, onChange, inputId, isDisabled = false, placeholder = "اختر المنفّذ" }) => {
-  const { options, loading, loaded, error, incomplete, reload } = useResourceOptions("/tasks/assignable", toOption);
+// `path` lets the evaluation's notes reuse it over their own people, who need
+// no account (design 2026-12-18 §5.3).
+const AssigneePicker = ({ value, onChange, inputId, isDisabled = false, placeholder = "اختر المنفّذ", path = "/tasks/assignable" }) => {
+  const { options, loading, loaded, error, incomplete, reload } = useResourceOptions(path, toOption);
 
   const selected = useMemo(() => {
     if (value === "" || value == null) return null;

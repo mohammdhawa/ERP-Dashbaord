@@ -149,3 +149,18 @@ test("a recurring task that stopped opens it", () => {
   assert.equal(destinationOf(n("task.series_stopped", { type: "task_series", id: 4 })), "tasks/series/4");
   assert.equal(destinationOf(n("task.series_stopped", null)), null);
 });
+
+test("the evaluation's entry notifications open their pages", () => {
+  const cycle = { type: "performance_cycle", id: 2 };
+  const evaluation = { type: "performance_evaluation", id: 31 };
+  for (const type of ["performance.entry_started", "performance.entry_due_soon", "performance.entry_passed_up"]) {
+    assert.equal(destinationOf(n(type, cycle)), "performance/to-enter", type);
+  }
+  assert.equal(destinationOf(n("performance.hr_entry_late", cycle)), "performance/cycles/2");
+  assert.equal(destinationOf(n("performance.hr_entry_late", null)), "performance/cycles");
+  assert.equal(destinationOf(n("performance.returned", evaluation)), "performance/entry/31");
+  assert.equal(destinationOf(n("performance.published", evaluation)), "performance/mine");
+  // Part 2b's pages are not there yet: the full text, not a 404.
+  assert.equal(destinationOf(n("performance.review_decided", evaluation)), null);
+  assert.equal(destinationOf(n("performance.awaiting_decision")), null);
+});
