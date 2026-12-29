@@ -18,6 +18,7 @@ import NotificationDetailModal from "../../components/NotificationDetailModal";
 const Notifications = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const isGeneralManager = useSelector((state) => state.documentAbilities.data?.is_general_manager === true);
   const { items, meta, fetchLoading, error, unreadCount } = useSelector(
     (state) => state.notifications
   );
@@ -40,7 +41,7 @@ const Notifications = () => {
       dispatch(markNotificationRead(notify.id, page, itemsPerPage));
     }
     // Where the recipient acts on it: type first, then reference.
-    const link = notificationLink(notify);
+    const link = notificationLink(notify, { isGeneralManager });
     if (link) {
       navigate(link);
     } else {
@@ -121,7 +122,7 @@ const Notifications = () => {
               ) : (
                 <ul className="list-group list-group-flush" aria-label="الإشعارات">
                   {items.map((notify) => {
-                    const link = notificationLink(notify);
+                    const link = notificationLink(notify, { isGeneralManager });
                     return (
                       <li
                         key={notify.id}

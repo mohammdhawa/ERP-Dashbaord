@@ -1,4 +1,4 @@
-// Permission catalogue (API doc §2) — 50 rows: 47 route-level + 3 field-level.
+// Permission catalogue (API doc §2) — 58 rows: 55 route-level + 3 field-level.
 // Format: {module}.{resource}.{action}
 //
 // Arabic labels come from the backend seeder. No endpoint serves permission
@@ -82,6 +82,7 @@ export const PERMISSIONS_CATALOG = [
       { name: "hr.warnings.create", label: "إصدار إنذار" },
       { name: "hr.warnings.update", label: "تعديل إنذار" },
       { name: "hr.warnings.delete", label: "حذف إنذار" },
+      { name: "hr.warning_types.manage", label: "إدارة أنواع الإنذارات" },
     ],
   },
   {
@@ -99,6 +100,8 @@ export const PERMISSIONS_CATALOG = [
     permissions: [
       { name: "scheduling.view", label: "عرض الورديات والجداول" },
       { name: "scheduling.manage", label: "إدارة الورديات والجداول" },
+      // The official holiday calendar (API doc §19.9): HR, company-wide.
+      { name: "holidays.manage", label: "إدارة العطل الرسمية" },
     ],
   },
   {
@@ -137,6 +140,28 @@ export const PERMISSIONS_CATALOG = [
     permissions: [
       { name: "documents.view", label: "عرض جميع المستندات" },
       { name: "documents.templates.manage", label: "إدارة قوالب المستندات" },
+    ],
+  },
+  {
+    // HR's counts and ratios (API doc §22.12). Everything else in tasks follows
+    // the org tree, not a permission.
+    module: "المهام",
+    key: "tasks",
+    note: "الإسناد والمراجعة لا يحتاجان صلاحية: يتبعان إدارة الوحدة.",
+    permissions: [{ name: "tasks.statistics.view", label: "عرض إحصائيات المهام" }],
+  },
+  {
+    // Evaluation design §10 and API doc §23. Entering the manager's part,
+    // reviewing and approving follow position, not a permission.
+    module: "تقييم الأداء",
+    key: "performance",
+    note: "إدخال المدير ومراجعته واعتماد المدير العام لا تحتاج صلاحية: تتبع المنصب.",
+    permissions: [
+      { name: "performance.cycles.manage", label: "إدارة دورات التقييم" },
+      { name: "performance.templates.manage", label: "إدارة قوالب التقييم وقواعده" },
+      { name: "performance.evaluations.score", label: "إدخال تقييم الموارد البشرية" },
+      { name: "performance.evaluations.view", label: "الاطلاع على تقييمات الأداء" },
+      { name: "performance.reports.view", label: "الاطلاع على تقارير الأداء" },
     ],
   },
   {
@@ -248,6 +273,13 @@ export const HONOURED_FROM_SCOPED_GRANT = Object.freeze([
   "leave.excuses.create",
   "leave.excuses.delete",
   "leave.requests.returnToWork",
+  "tasks.statistics.view",
+  // The evaluation's (server PermissionReach): HR's entry, reading evaluations
+  // and reports go by the grant's scope; cycles, templates and warning types
+  // are company-only, so they are absent.
+  "performance.evaluations.score",
+  "performance.evaluations.view",
+  "performance.reports.view",
   // Company catalogues, readable from any grant so a scoped user's pickers work.
   "departments.view",
   "hr.job_titles.view",

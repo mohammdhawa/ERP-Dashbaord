@@ -91,6 +91,9 @@ button.sched-cell {
 .sched-swap {
   background: rgba(var(--info-rgb), 0.28);
 }
+.sched-holiday {
+  background: rgba(var(--success-rgb), 0.22);
+}
 .sched-legend {
   display: flex;
   flex-wrap: wrap;
@@ -167,4 +170,40 @@ button.sched-cell {
   border-radius: 0.5rem;
   background: #fff linear-gradient(to top, transparent 24%, #ced4da 24%, #ced4da calc(24% + 1px), transparent calc(24% + 1px));
   cursor: crosshair;
+}
+
+// The spread of the evaluation's five bands (performance/reports): one hue, the
+// best band furthest from the surface, in light and in dark. The numbers and
+// names stand under the bar, so nothing is told by colour alone.
+.band-bar,
+.band-swatch {
+  --band-1: #0a3570;
+  --band-2: #15549f;
+  --band-3: #2370cd;
+  --band-4: #519ced;
+  --band-5: #7db4f2;
+}
+
+.band-bar {
+  display: flex;
+  gap: 2px;
+  height: 1rem;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.band-swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+
+[data-theme-mode="dark"] .band-bar,
+[data-theme-mode="dark"] .band-swatch {
+  --band-1: #cce3fd;
+  --band-2: #8fc0f4;
+  --band-3: #519ced;
+  --band-4: #257de0;
+  --band-5: #1b62ba;
 }

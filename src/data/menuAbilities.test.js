@@ -26,3 +26,15 @@ test("a list of keys passes when any is true", () => {
     false
   );
 });
+
+test("an evaluations' reader who manages nothing sees the unit's list", () => {
+  const item = { requiresAbility: ["creates_documents", "views_evaluations"] };
+  assert.equal(abilityAllows(item, { creates_documents: false, views_evaluations: true }), true);
+  assert.equal(abilityAllows(item, { creates_documents: false, views_evaluations: false }), false);
+});
+
+test("a reports' reader who manages nothing sees the reports", () => {
+  const item = { requiresAbility: ["creates_documents", "views_reports"] };
+  assert.equal(abilityAllows(item, { creates_documents: false, views_reports: true }), true);
+  assert.equal(abilityAllows(item, { creates_documents: false, views_reports: false }), false);
+});

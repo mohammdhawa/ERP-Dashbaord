@@ -21,6 +21,28 @@ const Departments = lazy(() => import("../sections/departments/Departments"));
 const Employees = lazy(() => import("../sections/hr/Employees"));
 const EmployeeProfile = lazy(() => import("../sections/hr/EmployeeProfile"));
 const JobTitles = lazy(() => import("../sections/hr/JobTitles"));
+const WarningTypes = lazy(() => import("../sections/hr/WarningTypes"));
+const PerformanceTemplates = lazy(() => import("../sections/performance/Templates"));
+const PerformanceRules = lazy(() => import("../sections/performance/Rules"));
+const PerformanceCycles = lazy(() => import("../sections/performance/Cycles"));
+const PerformanceCyclePage = lazy(() => import("../sections/performance/CyclePage"));
+const PerformanceHrEntry = lazy(() => import("../sections/performance/HrEntryGrid"));
+const PerformanceToEnter = lazy(() => import("../sections/performance/ToEnterList"));
+const PerformanceNotes = lazy(() => import("../sections/performance/PerformanceNotes"));
+const PerformanceManagerEntry = lazy(() => import("../sections/performance/ManagerEntryPage"));
+const PerformanceMine = lazy(() => import("../sections/performance/MyEvaluations"));
+const PerformanceAwaiting = lazy(() => import("../sections/performance/AwaitingList"));
+const PerformanceUnit = lazy(() => import("../sections/performance/UnitEvaluations"));
+const PerformanceEvaluation = lazy(() => import("../sections/performance/EvaluationPage"));
+const PerformanceBatches = lazy(() => import("../sections/performance/Batches"));
+const PerformanceBatch = lazy(() => import("../sections/performance/BatchPage"));
+const PerformancePlans = lazy(() => import("../sections/performance/Plans"));
+const PerformancePlan = lazy(() => import("../sections/performance/PlanPage"));
+const PerformancePlanTask = lazy(() => import("../sections/performance/PlanTask"));
+const PerformanceReports = lazy(() => import("../sections/performance/Reports"));
+const PerformanceReportUnit = lazy(() => import("../sections/performance/ReportUnitPage"));
+const PerformanceReportPerson = lazy(() => import("../sections/performance/ReportPersonPage"));
+const PerformanceMonthly = lazy(() => import("../sections/performance/MonthlyBoard"));
 const EmployeeImport = lazy(() =>
   import("../sections/hr/import/EmployeeImport")
 );
@@ -60,6 +82,7 @@ const ScheduleCalendar = lazy(() =>
   import("../sections/scheduling/ScheduleCalendar")
 );
 const ShiftSwaps = lazy(() => import("../sections/scheduling/ShiftSwaps"));
+const Holidays = lazy(() => import("../sections/scheduling/Holidays"));
 const DocumentBoxes = lazy(() => import("../sections/documents/DocumentBoxes"));
 const DocumentStatistics = lazy(() => import("../sections/documents/DocumentStatistics"));
 const DocumentPage = lazy(() => import("../sections/documents/DocumentPage"));
@@ -77,6 +100,14 @@ const SentAnnouncements = lazy(() => import("../sections/announcements/SentAnnou
 const SentAnnouncementView = lazy(() => import("../sections/announcements/SentAnnouncementView"));
 const ReceivedAnnouncements = lazy(() => import("../sections/announcements/ReceivedAnnouncements"));
 const ReceivedAnnouncementView = lazy(() => import("../sections/announcements/ReceivedAnnouncementView"));
+const TaskLists = lazy(() => import("../sections/tasks/TaskLists"));
+const TaskPage = lazy(() => import("../sections/tasks/TaskPage"));
+const CreateTask = lazy(() => import("../sections/tasks/CreateTask"));
+const TaskStatistics = lazy(() => import("../sections/tasks/TaskStatistics"));
+const SeriesList = lazy(() => import("../sections/tasks/SeriesList"));
+const SeriesPage = lazy(() => import("../sections/tasks/SeriesPage"));
+const CreateSeries = lazy(() => import("../sections/tasks/SeriesForm").then((m) => ({ default: m.CreateSeries })));
+const EditSeries = lazy(() => import("../sections/tasks/SeriesForm").then((m) => ({ default: m.EditSeries })));
 
 // Route-level gating uses the permission strings from the catalogue;
 // ProtectedRoute passes when ANY of the listed permissions is held
@@ -113,6 +144,12 @@ export const RouteData = [
     path: `${import.meta.env.BASE_URL}hr/job-titles`,
     element: <JobTitles />,
     requiredPermissions: ["hr.job_titles.view"],
+  },
+  {
+    id: 60,
+    path: `${import.meta.env.BASE_URL}hr/warning-types`,
+    element: <WarningTypes />,
+    requiredPermissions: ["hr.warning_types.manage"],
   },
   {
     id: 6,
@@ -261,6 +298,12 @@ export const RouteData = [
     requiredPermissions: ["scheduling.view"],
   },
   {
+    id: 46,
+    path: `${import.meta.env.BASE_URL}scheduling/holidays`,
+    element: <Holidays />,
+    requiredPermissions: ["holidays.manage"],
+  },
+  {
     id: 28,
     // `approvals/all` stays its own static route: react-router ranks it above
     // this dynamic one.
@@ -372,6 +415,190 @@ export const RouteData = [
     id: 45,
     path: `${import.meta.env.BASE_URL}announcements/received/:id`,
     element: <ReceivedAnnouncementView />,
+    requiredPermissions: [],
+  },
+  // Tasks (tasks design §12.2). No permission but HR's statistics: who may see
+  // or do what follows the org tree, which the server decides.
+  {
+    id: 47,
+    path: `${import.meta.env.BASE_URL}tasks/list/:view`,
+    element: <TaskLists />,
+    requiredPermissions: [],
+  },
+  {
+    // The static tasks/new, tasks/series and tasks/statistics outrank this.
+    id: 48,
+    path: `${import.meta.env.BASE_URL}tasks/:id`,
+    element: <TaskPage />,
+    requiredPermissions: [],
+  },
+  {
+    id: 49,
+    path: `${import.meta.env.BASE_URL}tasks/new`,
+    element: <CreateTask />,
+    requiredPermissions: [],
+  },
+  {
+    id: 50,
+    path: `${import.meta.env.BASE_URL}tasks/series`,
+    element: <SeriesList />,
+    requiredPermissions: [],
+  },
+  {
+    id: 51,
+    path: `${import.meta.env.BASE_URL}tasks/series/new`,
+    element: <CreateSeries />,
+    requiredPermissions: [],
+  },
+  {
+    id: 52,
+    path: `${import.meta.env.BASE_URL}tasks/series/:id`,
+    element: <SeriesPage />,
+    requiredPermissions: [],
+  },
+  {
+    id: 53,
+    path: `${import.meta.env.BASE_URL}tasks/series/:id/edit`,
+    element: <EditSeries />,
+    requiredPermissions: [],
+  },
+  {
+    id: 54,
+    path: `${import.meta.env.BASE_URL}tasks/statistics`,
+    element: <TaskStatistics />,
+    requiredPermissions: ["tasks.statistics.view"],
+  },
+  // The evaluation, part 1 (design 2026-12-18): setup and HR's entry.
+  {
+    id: 61,
+    path: `${import.meta.env.BASE_URL}performance/templates`,
+    element: <PerformanceTemplates />,
+    requiredPermissions: ["performance.templates.manage"],
+  },
+  {
+    id: 62,
+    path: `${import.meta.env.BASE_URL}performance/rules`,
+    element: <PerformanceRules />,
+    requiredPermissions: ["performance.templates.manage"],
+  },
+  {
+    id: 63,
+    path: `${import.meta.env.BASE_URL}performance/cycles`,
+    element: <PerformanceCycles />,
+    requiredPermissions: ["performance.cycles.manage"],
+  },
+  {
+    id: 64,
+    path: `${import.meta.env.BASE_URL}performance/cycles/:id`,
+    element: <PerformanceCyclePage />,
+    requiredPermissions: ["performance.cycles.manage"],
+  },
+  {
+    id: 65,
+    path: `${import.meta.env.BASE_URL}performance/hr-entry`,
+    element: <PerformanceHrEntry />,
+    requiredPermissions: ["performance.evaluations.score"],
+  },
+  // Part 2a (design 2026-12-18): no permission — the server lists what the
+  // reader has, by position.
+  {
+    id: 66,
+    path: `${import.meta.env.BASE_URL}performance/to-enter`,
+    element: <PerformanceToEnter />,
+    requiredPermissions: [],
+  },
+  {
+    id: 67,
+    path: `${import.meta.env.BASE_URL}performance/notes`,
+    element: <PerformanceNotes />,
+    requiredPermissions: [],
+  },
+  {
+    // The part's own answer says whether the reader may enter it.
+    id: 68,
+    path: `${import.meta.env.BASE_URL}performance/entry/:id`,
+    element: <PerformanceManagerEntry />,
+    requiredPermissions: [],
+  },
+  {
+    id: 69,
+    path: `${import.meta.env.BASE_URL}performance/mine`,
+    element: <PerformanceMine />,
+    requiredPermissions: [],
+  },
+  // Part 2b, the route: by position too. Each page shows the server's refusal.
+  {
+    id: 70,
+    path: `${import.meta.env.BASE_URL}performance/awaiting`,
+    element: <PerformanceAwaiting />,
+    requiredPermissions: [],
+  },
+  {
+    id: 71,
+    path: `${import.meta.env.BASE_URL}performance/unit`,
+    element: <PerformanceUnit />,
+    requiredPermissions: [],
+  },
+  {
+    id: 72,
+    path: `${import.meta.env.BASE_URL}performance/evaluations/:id`,
+    element: <PerformanceEvaluation />,
+    requiredPermissions: [],
+  },
+  {
+    id: 73,
+    path: `${import.meta.env.BASE_URL}performance/batches`,
+    element: <PerformanceBatches />,
+    requiredPermissions: [],
+  },
+  {
+    id: 74,
+    path: `${import.meta.env.BASE_URL}performance/batches/:cycle/:division`,
+    element: <PerformanceBatch />,
+    requiredPermissions: [],
+  },
+  {
+    id: 75,
+    path: `${import.meta.env.BASE_URL}performance/plans`,
+    element: <PerformancePlans />,
+    requiredPermissions: [],
+  },
+  {
+    id: 76,
+    path: `${import.meta.env.BASE_URL}performance/plans/:id`,
+    element: <PerformancePlan />,
+    requiredPermissions: [],
+  },
+  {
+    id: 77,
+    path: `${import.meta.env.BASE_URL}performance/plans/:id/task`,
+    element: <PerformancePlanTask />,
+    requiredPermissions: [],
+  },
+  {
+    // The reports and the monthly board answer by position (§23.18, §23.19):
+    // the server refuses whoever reads none.
+    id: 78,
+    path: `${import.meta.env.BASE_URL}performance/reports`,
+    element: <PerformanceReports />,
+    requiredPermissions: [],
+  },
+  {
+    id: 79,
+    path: `${import.meta.env.BASE_URL}performance/reports/units/:id`,
+    element: <PerformanceReportUnit />,
+    requiredPermissions: [],
+  },
+  {
+    id: 80,
+    path: `${import.meta.env.BASE_URL}performance/reports/people/:id`,
+    element: <PerformanceReportPerson />,
+    requiredPermissions: [],
+  },
+  {
+    id: 81,
+    path: `${import.meta.env.BASE_URL}performance/monthly`,
+    element: <PerformanceMonthly />,
     requiredPermissions: [],
   },
 ];

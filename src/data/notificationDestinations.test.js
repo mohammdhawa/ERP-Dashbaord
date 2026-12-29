@@ -120,3 +120,63 @@ test("a leave type without a leave reference has nowhere to go", () => {
   assert.equal(destinationOf(n("leave.approved")), null);
   assert.equal(destinationOf(n("leave.approved", { type: "leave_request", id: null })), null);
 });
+
+test("every notification about a task opens the task", () => {
+  const task = { type: "task", id: 31 };
+  for (const type of [
+    "task.assigned",
+    "task.collaborator_added",
+    "task.cancelled",
+    "task.submitted",
+    "task.accepted",
+    "task.returned",
+    "task.extension_requested",
+    "task.extension_decided",
+    "task.commented",
+    "task.due_tomorrow",
+    "task.review_passed",
+  ]) {
+    assert.equal(destinationOf(n(type, task)), "tasks/31", type);
+    assert.equal(destinationOf(n(type, null)), null, type);
+  }
+});
+
+test("the overdue digest names no task, so it opens one's own list", () => {
+  assert.equal(destinationOf(n("task.overdue_digest", null)), "tasks/list/mine");
+});
+
+test("a recurring task that stopped opens it", () => {
+  assert.equal(destinationOf(n("task.series_stopped", { type: "task_series", id: 4 })), "tasks/series/4");
+  assert.equal(destinationOf(n("task.series_stopped", null)), null);
+});
+
+test("the evaluation's entry notifications open their pages", () => {
+  const cycle = { type: "performance_cycle", id: 2 };
+  const evaluation = { type: "performance_evaluation", id: 31 };
+  for (const type of ["performance.entry_started", "performance.entry_due_soon", "performance.entry_passed_up"]) {
+    assert.equal(destinationOf(n(type, cycle)), "performance/to-enter", type);
+  }
+  assert.equal(destinationOf(n("performance.hr_entry_late", cycle)), "performance/cycles/2");
+  assert.equal(destinationOf(n("performance.hr_entry_late", null)), "performance/cycles");
+  assert.equal(destinationOf(n("performance.returned", evaluation)), "performance/entry/31");
+  assert.equal(destinationOf(n("performance.published", evaluation)), "performance/mine");
+});
+
+test("the evaluation's route notifications open their pages", () => {
+  const evaluation = { type: "performance_evaluation", id: 31 };
+  for (const type of ["performance.review_requested", "performance.review_decided"]) {
+    assert.equal(destinationOf(n(type, evaluation)), "performance/evaluations/31", type);
+    assert.equal(destinationOf(n(type, null)), null, type);
+  }
+  const plan = { type: "performance_improvement_plan", id: 4 };
+  assert.equal(destinationOf(n("performance.plan_opened", plan)), "performance/plans/4");
+  assert.equal(destinationOf(n("performance.plan_opened", evaluation)), null);
+});
+
+test("the decisions' digest opens the batches for the general manager alone", () => {
+  const digest = n("performance.awaiting_decision", null);
+  assert.equal(destinationOf(digest, { isGeneralManager: true }), "performance/batches");
+  assert.equal(destinationOf(digest, { isGeneralManager: false }), "performance/awaiting");
+  assert.equal(destinationOf(digest, {}), "performance/awaiting");
+  assert.equal(destinationOf(digest), "performance/awaiting");
+});

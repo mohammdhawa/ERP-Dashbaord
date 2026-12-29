@@ -29,6 +29,10 @@ const dayShift = (days, position) => {
 // opened): the server re-writes the days whenever the key is present, and
 // refuses that for the default schedule and any assigned one - even when
 // nothing changed - so a rename or a deactivation must not carry them.
+// The server's default for a new schedule (API doc §19.2): a weekly schedule
+// stops on official holidays, a cycle (the guards) keeps running.
+export const observesHolidaysByKind = (kind) => String(kind) === "1";
+
 export const toScheduleBody = (form, { editing, initialDays }) => {
   const cycleDays = Number(form.cycle_days);
   const days = Array.from({ length: cycleDays }, (_, position) => ({
@@ -38,6 +42,7 @@ export const toScheduleBody = (form, { editing, initialDays }) => {
   const body = {
     name: String(form.name ?? "").trim(),
     is_active: Boolean(form.is_active),
+    observes_holidays: Boolean(form.observes_holidays),
   };
   const changed =
     !editing ||

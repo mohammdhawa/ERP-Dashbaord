@@ -539,6 +539,9 @@ Accounts for these: an HR account holding `scheduling.view` and `scheduling.mana
 | E2E-018 | As `A-SHIFTS`, try to: change a day inside a recorded duty; change a shift's time while a schedule uses it; delete a shift in use; edit the default schedule's days; end or delete a schedule span the server will not accept. | Each shows the server's own Arabic message inside the open modal (or as a toast on a network failure), the modal keeps what was typed, nothing is written, and the screen reloads unchanged. A 403 on any of these screens for a user without the permission is the usual refusal panel, and write buttons are absent without `scheduling.manage`. |
 | E2E-019 | Per-shift rules (2026-11-11). As `A-SHIFTS`, add a shift with start 22:00 and end 06:00, late grace 5, overtime on with a minimum of 30, required hours 7 h. Open an existing shift, add «قواعد جديدة من تاريخ» from tomorrow with late grace 0, then delete it again before it starts. | The form shows «المدة: 8 س · ينتهي في اليوم التالي»; the new shift lists with an «عمل إضافي» badge; its rules list reads «منذ إنشاء الوردية» with the given values. The version from tomorrow appears first in the list with «حذف»; the one in force has none; deleting it leaves the old rules. A version dated before today is refused with «لا يمكن أن تبدأ القواعد قبل اليوم.». |
 | E2E-020 | With overtime on (minimum 30) and required hours 400 on the office shift, a person checks in 09:20 and out 16:40 on one day, and in 09:30 and out 16:10 on the next. Open the daily board, the monthly report and the person's days. | Day one: «عمل إضافي 40 د», no shortage. Day two: no overtime (10 minutes is below the minimum), «نقص ساعات 10 د». The monthly row and totals count 1 overtime day / 40 minutes and 1 short day / 10 minutes. Days before the rules' version date are judged by the earlier rules, unchanged. |
+| E2E-036 | Official holidays (2026-12-14). As an account holding `holidays.manage`, open «الورديات والجداول» → «العطل الرسمية», press «إضافة عطلة», name it, pick one date (the end follows the start) and save. Add a second holiday sharing that date. Then edit the first and delete it. | The list shows the holiday under its year with its span and «يوم واحد». The overlap is refused inside the form under «تاريخ البدء» with «تتداخل هذه العطلة مع عطلة «…».» and nothing is written. Deleting asks first, says the days count again as working days, and the list empties. Without `holidays.manage` the menu item is absent. |
+| E2E-037 | With a holiday on a weekday, open التقويم for its week and an office employee's «الحضور» tab over that week; also look at a guard on a cycle schedule. | Office staff (and any weekly schedule) show «عطلة» on the holiday in the legend's «عطلة رسمية» colour, the cell's title naming it; the grid's status reads «عطلة رسمية: {name}», never absent, and the summary does not count it as expected. A guard keeps his duty that day (no holiday mark). A Friday stays plain «عطلة». |
+| E2E-038 | As `A-SHIFTS`, open الجداول → OFFICE and switch «تُطبَّق عليه العطل الرسمية» off, save, reopen, switch it back on and save. Open «إضافة جدول» and change the type between weekly and cyclic. | Each save says «تم تعديل الجدول.» and reopening shows the saved value (the default schedule may change it). A new schedule's switch is on for weekly and off for cyclic, until the user sets it by hand. |
 
 ### 18.2 Documents and announcements (added 2026-11-30)
 
@@ -561,6 +564,126 @@ Accounts for these: three unit managers on one chain (a section's `A-SEC`, its d
 | E2E-033 | As `A-ADMIN`, «أختام الوحدات»: switch «الوحدات التي بلا ختم فقط», upload a stamp to `U-NOSTAMP`, view it, then replace it. As `A-DIV2`, approve the waiting document. | `U-NOSTAMP` leaves the filtered list. The earlier signed documents keep their old stamp on the PDF; `A-DIV2`'s new card carries the new one. |
 | E2E-034 | As `A-DIV`, «سجل الصادر»; as `A-VIEW`, switch between two divisions; search a number. | The register lists newest number first, a deleted document marked «محذوف», a closed one «لم يُستكمل». `A-VIEW` switches registers; `A-SEC` has no menu item and the typed URL says who may read registers. |
 | E2E-035 | As `A-HR`, «إرسال إعلان» to «وحدة» (a division) with a PDF and a PNG, typing `<b>x</b>` in the text; confirm. As an employee of a section in that division, open «إعلاناتي» and the announcement; go back. As `A-HR`, delete it; the employee opens the old link. | The confirmation says it cannot be edited. «الإعلانات المرسلة» shows the recipient count. The employee's row reads «جديد» until opened; the image shows, the PDF downloads, `<b>x</b>` shows literally. After the delete the link shows «حُذف هذا الإعلان.». The bell's «إعلان» opens the announcement under «إعلاناتي». |
+
+### 18.3 Tasks (added 2026-12-15)
+
+Accounts for these: المدير العام `T-GM`; a division's manager `T-DIV`; the manager of a section under it `T-SEC`; two employees of that section `T-EMP` and `T-EMP2`; another division's manager `T-DIV2`; and an HR account `T-HR` that manages no unit and holds `tasks.statistics.view` and `departments.view` company-wide. Data: one official holiday on a coming working day, entered from «العطل الرسمية». The daily steps (reminders, occurrences, a review that passes) run on the server at 08:00.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-039 | Sign in as each account and open «المهام» in the sidebar; then open `/tasks/new` by its address as `T-EMP`, and `/tasks/list/x`. | Every employee has «مهامي» and «مشترك فيها». «المهام المسندة», «بانتظار مراجعتي», «مهام وحدتي», «إسناد مهمة» and «المهام المتكررة» show to the unit managers only; «إحصائيات المهام» to `T-HR` only. The address shows `T-EMP` «لا يسند المهام إلا مدير وحدة تنظيمية.»; the unknown list, «طريقة العرض غير صالحة.». |
+| E2E-040 | As `T-SEC`, «إسناد مهمة»: press «إسناد المهمة» on the empty form; then fill it for `T-EMP`, with `T-DIV2` found by name as a collaborator, a PDF, «يتطلب إرفاق ملف عند الرفع» on, and yesterday as the date; then a coming date. | The empty form marks the title, the assignee and the date. The picker of the assignee offers only people under `T-SEC`; the collaborators' search answers from two letters and reaches `T-DIV2`. Yesterday is refused under the date, «لا يمكن أن يكون الموعد قبل اليوم.», and nothing typed is lost. The second sends, says «تم إسناد المهمة.» and opens the task with the file and the collaborator. |
+| E2E-041 | As `T-EMP`, open it from the bell; «بدء»; «رفع للمراجعة» with no file, then with one. As `T-SEC`, «إعادة» with no reason, then with one. `T-EMP` submits again; `T-SEC` presses «قبول». | The log gains «اطّلع المنفّذ» on opening. With no file the window says «هذه المهمة تتطلب إرفاق ملف عند الرفع.» and sends nothing. The return asks for its reason, which `T-EMP` reads beside that submission. The acceptance asks to confirm («لا تُفتح المهمة بعد اعتمادها.»); then the task is «منجزة» with its date and «في موعدها», and offers no act but comments. |
+| E2E-042 | As `T-EMP`, «طلب تمديد» to the same date, then to a later one with a reason, and submit while it waits. As `T-SEC`, open the task; approve the extension; accept. | The same date is refused, «الموعد المطلوب يجب أن يكون بعد الموعد الحالي.». `T-SEC` sees «قرّر طلب التمديد المعلّق أولاً.» and no «قبول» until the extension is decided. Once approved, the new date shows with «الموعد الأصلي» beneath. |
+| E2E-043 | As `T-SEC`, give `T-EMP` a task due on the official holiday. | Under the date, on the list, in the columns and on the page: «يُقبل حتى {the next working day} (عطلة رسمية: {its name})», the date written year first. |
+| E2E-044 | As `T-EMP`, open a new task and leave it open. As `T-SEC`, in another browser, cancel it with a reason. `T-EMP` presses «بدء». Repeat with another task, `T-EMP` having the «طلب تمديد» window open and filled. | The press says «لا يمكن بدء المهمة في حالتها الحالية.» and the page redraws as «ملغاة» with the reason. The window stays open with what was typed and says why it was refused; behind it the page is already «ملغاة». The same holds for `T-SEC` deciding an extension of a task `T-GM` has just cancelled: «تم البت في طلب التمديد من قبل.» stays in the window. |
+| E2E-045 | As `T-DIV`, open a task of `T-SEC`'s from «مهام وحدتي». As `T-GM`, open the same. As `T-DIV2`, open the one they collaborate on from «مشترك فيها». | `T-DIV` reads everything, downloads the files, and has no button and no comment box. `T-GM` has «إلغاء المهمة» only. `T-DIV2` comments, with a file, and has no other act. |
+| E2E-046 | Move `T-SEC`'s post to another employee while a submitted task waits on them; after the next 08:00 run, sign in as the new manager. | The new manager's bell has «انتقلت إليك مراجعة مهمة», which opens the task; it is in their «بانتظار مراجعتي», and they can accept or return it. The old manager no longer can. |
+| E2E-047 | As `T-SEC`, «المهام المتكررة» → «مهمة متكررة جديدة», weekly on الأحد for `T-EMP` from today; add a file on its page; open the task it made. Edit the day to الخميس. Then «إيقاف». Set up a monthly one on day 31. | The series' page says «كل أحد», its next date, and the task already made when one is due within six days. The file shows on that task, and the task names its series; `T-EMP` sees the name with no link. The edit shows the assignee and the start disabled; the task already made keeps its date. Stopping asks to confirm, then shows who stopped it and when, and the task it made stays. The monthly one reads «يوم 31 من كل شهر (أو آخر يوم فيه)». |
+| E2E-048 | As `T-SEC` with more than twenty new tasks given, «المهام المسندة» → «أعمدة». Try to drag a card. Block the request of one status in the browser's developer tools and reload the view. Press «عرض الكل». | Five columns by status, twenty cards at most in each with the true total above. Nothing drags; a card opens its task. The blocked column alone shows its error and «إعادة المحاولة»; the rest are readable. «عرض الكل» opens the list on that status. |
+| E2E-049 | On «المهام المسندة», search part of a title typed quickly, pick an assignee and dates, switch to «المنتهية», go to page 2, open a task and press the browser's back. Reload. Set «الموعد إلى» before «الموعد من». | The list follows the last thing typed. The address carries the filters, and back or a reload returns the same list. The finished ones come latest first. The reversed dates say «نهاية الفترة قبل بدايتها.». |
+| E2E-050 | As `T-HR`, «إحصائيات المهام»: this month; another month; «فترة» over a year; a unit; a name. | Totals, a row per unit and a row per employee who has tasks; whoever has fewer than three counted ones carries «غير متاح للتقييم». The long period says «الفترة لا يجب أن تتجاوز 92 يوماً.» and shows no numbers. No title, file or comment of any task appears, and nothing on the page leads to one. |
+| E2E-051 | Click every notification about tasks: assigned, added as a collaborator, cancelled, submitted, accepted, returned, extension asked and decided, comment, due tomorrow, review passed; the daily «مهام متأخرة»; «توقفت مهمة متكررة». | Each opens its task; the daily one opens «مهامي»; the last opens the series. Clicked while its task is already open, it brings the page up to date and keeps a comment being typed. |
+
+### 18.4 Performance evaluation — setup and HR's entry (added 2026-12-18)
+
+Accounts: `P-HR`, who holds `performance.cycles.manage`, `performance.templates.manage`, `hr.warning_types.manage` and the warnings permissions company-wide; `P-SC1`, holding `performance.evaluations.score` company-wide and managing no unit; `P-SC2`, holding it over one إدارة only; `P-EMP`, an employee with no permission. Data: a quarter that has ended, with attendance, and one warning issued before 2026-12-18 with free text. Each row is **not executed** until walked; the walk notes its date beside the ID.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-052 | As `P-HR`, «أنواع الإنذارات»: add «تأخر متكرر» on «الدوام»; add it again; stop it; start it; delete one never used, then one used. | The second add says «يوجد نوع إنذار بهذا الاسم.». Stopping shows «موقوف». The unused one goes; the used one stays «موقوف» with «نوع الإنذار مستخدم، فتم إيقافه بدلاً من حذفه.». |
+| E2E-053 | As `P-HR`, an employee's «الإنذارات» → «إصدار إنذار» with no type; then with «تأخر متكرر». Edit the old free-text warning: change only its notes; then pick a type. Edit a warning whose type was stopped. | No type: «نوع الإنذار مطلوب.» and nothing sent. The list shows the old warning as «<its text> (غير مصنّف)»; its edit shows «النوع المكتوب سابقاً: …» and saves the notes without a type, then classifies it, keeping its text. The stopped type shows «(موقوف)» and saves unchanged. |
+| E2E-054 | As `P-HR`, «الأوزان»: open «القالب العام»; edit its current version to total 99; to 100. Add a template with two job titles; add a version from a later quarter. | 99 shows the total in red and is refused before sending; 100 saves. The new template lists its titles and its versions newest first, «سارية الآن» on the one in force. A version used by a started cycle is read only, says why, and offers «نسخة من ربع لاحق». |
+| E2E-055 | As `P-HR`, «القواعد»: edit the current set so that درجة 3's absences are below درجة 4's; then fix it. | The server's «كل درجة أدنى تحتاج حداً أعلى من التي فوقها.» shows under the absences row; the fixed set saves whole. |
+| E2E-056 | As `P-HR`, «الدورات» → «فتح دورة» for the ended quarter with no units; again for the same quarter. | The cycle opens on its page, «الشركة كلها». The second says «توجد دورة لهذا الربع.» under the quarter. |
+| E2E-057 | On the cycle's page, open each readiness list and follow one link of each kind. Open a cycle of a quarter not ended. | Each list shows its count and its people; the links lead to the attendance records filtered to that person, their warnings tab, their profile, or the roles screen with the advice on scorers. The unended quarter's «بدء الإدخال» is disabled with «لا يبدأ التقييم قبل انتهاء الربع.». |
+| E2E-058 | «بدء الإدخال» on the ended quarter; confirm. Then «تمديد المهلة» for one إدارة to a past date; to a later date with a reason. | The question names how many will be evaluated. The button waits, then the page shows the deadline and progress: totals by status, each part's «رُفع X من Y», and a row per إدارة — counts only, no name. The past date is refused in the window; the later one adds a row under «التمديدات». |
+| E2E-059 | As `P-SC1`, «إدخال الموارد البشرية». Choose a score for one person's 02 and 06, then click into the next row. Close the tab while another row says «غير محفوظ». | The cycle in entry is chosen; the إدارات are the cycle's. 01 shows «مقترح n» and the counts, and is empty until «تأكيد n». Leaving the row shows «يُحفظ…» then «محفوظ». Closing asks first. |
+| E2E-060 | Type a score in a row and, before «محفوظ» shows, change it again; stop the network for one save and move on; then try the next page. | The second value is the one saved («محفوظ» after both). The failed row says «تعذّر الحفظ» with the reason and «إعادة»; the page does not change and says «تعذّر حفظ بعض الأسطر. أعد حفظها أولاً.» until it is saved. |
+| E2E-061 | Give 01 a score other than the proposal with no reason, 06 a 5 with no reason, and submit the ticked rows; add the reasons and submit again. | Each reason box appears as soon as it is needed. The first submit says «رُفع X من Y»; the refused rows stay ticked with the server's message under each criterion. The second submit moves them to «مرفوع», which shows the scores, «رفعه <name>» and the date. |
+| E2E-062 | As `P-SC1`, save a draft; then add attendance that moves that person's proposal; submit. | «صار المقترح (n)…» shows under 01 of that row, and the row now shows the new proposal. |
+| E2E-063 | As `P-SC2`, open the grid. As `P-EMP`, open `/performance/hr-entry` by its address. | `P-SC2`'s إدارة list holds their one إدارة and nobody outside it appears. `P-EMP` has no «تقييم الأداء» group; the address leads to «لا صلاحية». |
+| E2E-064 | As `P-HR`, «الأدوار»: open a role and find «تقييم الأداء». Assign that role over one unit. | The five evaluation permissions and «إدارة أنواع الإنذارات» show with the server's labels. The assign card warns that the cycles, templates and warning types do nothing over a unit. |
+
+**Walked 2026-12-18** on a throwaway database (the seeded development tree, Q3 2026, two test accounts), at the branch `performance-dashboard-setup`, in part:
+E2E-052 (add, the duplicate refused under the name, stop and start; delete not walked) ·
+E2E-053 (no type refused; issued with a type; the old free-text warning shown «(غير مصنّف)», its notes saved without a type; classifying and a stopped type not walked) ·
+E2E-054 (99 refused before sending, 100 saved; a new template not walked) · E2E-055 (all) ·
+E2E-056 (opened, «الشركة كلها»; the second opening not walked) ·
+E2E-057 (both non-empty lists and their links; an unended quarter not walked) · E2E-058 (all) ·
+E2E-059 (a row saves when left: «غير محفوظ» → «يُحفظ…» → «محفوظ»; no proposal in this data, so «تأكيد» and closing the tab not walked) ·
+E2E-060 (a change typed during the save is saved after it — this found and fixed a fault; a failed save not walked) ·
+E2E-061 (refused with both errors and the tick kept; then submitted, and «مرفوع» shows the scores, the reason, «رفعه …» and the date).
+Not walked: E2E-062, E2E-063, E2E-064.
+After the final review, walked again: «تأكيد 1» saves the row at once («محفوظ», though focus falls to the page); a row a colleague had already submitted fails with «رُفع هذا الجزء، فلا يُعدَّل.», blocks moving on, and «تجاهل التعديل» frees the screen.
+
+### 18.5 Performance evaluation — entry (added 2026-12-18)
+
+Accounts: `P-MGR`, an evaluator managing a unit with two people in entry; `P-MGR2`, the manager above them; `P-SC1` from §18.4; `P-EMP`, one of `P-MGR`'s people, with a published result. Each row is **not executed** until walked.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-065 | As `P-MGR`, «عليّ إدخالها»; switch to «مرفوع»; as `P-EMP`, look for the item. | The cycle in entry is chosen; rows show the deadline, «متأخر», «مسودة»; «مرفوع» shows who submitted and when. `P-EMP` has no such item. |
+| E2E-066 | Open a person. Change no score and press «حفظ المسودة». Confirm 03's proposal; give 05 a 5 with no reason. | «حفظ المسودة» is disabled while nothing changed. «تأكيد 4» puts 4 in the field; the 5 opens a required reason box. «غير محفوظ» shows. |
+| E2E-067 | With changes unsaved, click a sidebar link; then close the tab. Then press the browser's Back and open the person again. | The link asks «لم تُحفظ التعديلات. هل تغادر؟»; the browser asks in its own words. After Back, the page offers «استعادتها», which brings the score and the reason back as unsaved. |
+| E2E-068 | «رفع التقييم» with 07 empty; fill it; «رفع التقييم» again. | It asks to confirm; saves first; the refusal shows under 07 and nothing else is lost; the second submit makes the page read only with «رفعه … في …». |
+| E2E-069 | Save a draft; change the person's attendance or tasks so 03's proposal moves; submit. | «صار المقترح (n)…» under 03; the page shows the new proposal and «غير محفوظ»; saving and submitting then passes. |
+| E2E-070 | 03 for someone with fewer than three tasks; 01 is not on this page. | 03 reads «غير متاح: أقل من ثلاث مهام» with no field. |
+| E2E-071 | «الأدلة» of 03, 04 and 02. | 03 lists the quarter's tasks, those awaiting a review first, with their outcome; 04 the tasks returned; 02 the warnings by type and date. |
+| E2E-072 | «+ ملاحظة» with no text; then with text, a date and a PDF. «ملاحظات الأداء»: pick the same person, download the file; write one dated tomorrow. | The empty one is refused in the window. The note appears under «ملاحظات الربع» without losing unsaved scores; the file downloads; tomorrow is refused under the date. |
+| E2E-073 | As `P-MGR2` after the deadline passed, open «عليّ إدخالها». | The person shows with «انتقل إليّ», and the page opened from it says so. |
+| E2E-074 | As `P-EMP`, «تقييماتي»: «اطّلعت»; «طلب مراجعة» with a short reason, then a proper one. A quarter not issued. | The row shows only the result and band and the date. «اطّلعت» asks first and then shows its date. The short reason is refused in the window; the request then reads «طلب المراجعة قيد النظر». The other quarter reads «لم يصدر تقييم عن هذا الربع.» and nothing else. |
+| E2E-075 | Click the entry notifications: started, due soon, passed up, HR late, returned (manager's part, and an HR part as `P-SC1`), published. | Each opens its page; the returned HR part opens HR's grid on that person. |
+
+**Walked 2026-12-18** on a throwaway database (the seeded development tree, Q3 2026, a manager with two people, one without an account), at the branch `performance-dashboard-entry`, in part: E2E-065, E2E-066, E2E-067 (the sidebar link; closing the tab not tried), E2E-068, E2E-070, E2E-072 (without a file). The walk found and fixed: 03's note shown twice with «0 من 0»; «غير محفوظ» after an ordinary refusal; the notes' picker missing people without an account (now `/performance/notes/people`). Not walked: E2E-069, E2E-071, E2E-073, E2E-074 (no published result in this data), E2E-075.
+**Walked again 2026-12-22**, after the final review: Back and «استعادتها» (E2E-067); the fields locked while saving; a note from the page dated in the quarter, and its count going up (E2E-072); a refused submit re-reading the part; a part someone else submitted meanwhile turning read only with «رُفع هذا الجزء، فلا يُعدَّل.».
+
+### 18.6 Performance evaluation — the route (added 2026-12-27)
+
+Accounts: `P-MGR`, `P-MGR2`, `P-EMP` from §18.5; `P-HRM`, HR's manager; `P-GM`, المدير العام. Each row is **not executed** until walked.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-076 | As `P-MGR2`, «بانتظار قراري»: filter by cycle, إدارة and name; open a row; press Back. | Every step waiting on them, the longest waiting first, each with «المطلوب». Back returns to the same filters. An empty list says «لا شيء بانتظار قرارك.». |
+| E2E-077 | As `P-MGR2`, open an evaluation in review and «إعادة…» with no part or reason, then with both. | Only the parts it has are offered. Both are asked for in the window. After it, the reader is back on the list and the row is gone; the manager finds the part open with its scores. |
+| E2E-078 | The same, corrected and submitted: «اعتماد الخطوة». | It asks once, passes, and returns to «بانتظار قراري» with no error, though the page may no longer be opened. |
+| E2E-079 | As HR's manager (`P-HRM`), pass a review past its deadline. | «اعتماد الخطوة» asks for a reason and moves it to verification. |
+| E2E-080 | As `P-HRM`, verify one; another with too few weights scored. | The first waits in its إدارة's batch. For the second the question says it closes with no result, and its page reads «لم يصدر». |
+| E2E-081 | As المدير العام (`P-GM`), «الدفعات»; a batch with one still on its way; a ready one. | The ready come first. «اعتماد الدفعة» is disabled while «بقي n» shows. Bands stand beside the previous quarter's. |
+| E2E-082 | As `P-GM`, open one evaluation from the batch, return it, then approve the rest. | After returning, its page says who enters what; Back leads to the batch without it. The question counts what is published and what closes without a result. Approved, the batch leaves the list. |
+| E2E-083 | Two windows on one batch: change it in one, approve in the other. | It is refused with the server's words, read again, and approving asks anew with the new counts. |
+| E2E-084 | As `P-MGR2`, «قرار طلب المراجعة…»: «تغيير الدرجات» with no change; one score with no reason; a set that lowers the result; a sound one. | The first two are refused in the window, the reason under its own row. The third shows the server's refusal and keeps everything typed. The fourth is recorded. |
+| E2E-085 | As `P-HRM`, «إعادة الطلب…» with a note; decided again; «تأكيد القرار». | The decision window opens holding the earlier decision and the note. Confirming names the result, and the employee sees it. |
+| E2E-086 | As `P-HRM`, «إعادة فتح…» on a published evaluation. | The page shows «قيد العمل» and «النتيجة المعتمدة» together; the employee still sees the published one. |
+| E2E-087 | «تقييمات وحدتي» as `P-MGR`, then as a holder of `performance.evaluations.view` who manages nothing. | `P-MGR` sees their people, newest quarter first, never their own. The other sees what their grant reaches. An evaluation still being entered shows only which parts were submitted. |
+| E2E-088 | «خطط التحسين»: the three tabs, the search, a plan, «إضافة مهمة» due after the plan ends, then within it. | The tab and search stay in the address. The employee is fixed. The late date is refused under the field; the task then shows in the plan, as a link only for whoever may open it. |
+| E2E-089 | Click «طلب مراجعة», «قرار المراجعة» (as the manager and as the employee), «خطة تحسين» and the daily digest (as `P-MGR2` and as `P-GM`). | Each opens its page; the employee lands on «تقييماتي»; the digest opens «بانتظار قراري», and «الدفعات» for المدير العام. |
+| E2E-090 | By address: `/performance/batches` as `P-MGR`; one's own evaluation; one of another إدارة; `/performance/evaluations/abc`. | The server's refusal is shown, with no data; one's own leads to «تقييماتي». |
+
+**Walked 2026-12-27** on a throwaway database (a test company of 18 people, Q2 2026 published and Q3 in entry), at the branch `performance-dashboard-route`: E2E-076–E2E-090, all. The walk found and fixed: a filter that matched nothing said nothing was waiting; an evaluation closed without a result was titled «قيد العمل»; «أُعيد للقرار» stayed an alert after the request closed.
+Walked with it, from §18.5: E2E-069; E2E-071 for 03 only; E2E-072's file (its download not tried); E2E-073; E2E-074; E2E-075 for returned (both parts), passed up and published.
+
+### 18.7 Performance evaluation — the reports (added 2026-12-28)
+
+Accounts: as §18.6. At least two quarters published (one result not issued, one person moved between units, one unit dissolved, one training need) and a third in entry. Each row is **not executed** until walked.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-091 | As المدير العام (`P-GM`), «تقارير الأداء». | It opens on the newest quarter with something closed, not on the one in entry. «الإجمالي» shows the average, the four counts (covered = issued + not issued + on the way), the reasons nothing was issued, the five bands with their numbers, the criteria and the إدارات. The line about one's own evaluation shows. |
+| E2E-092 | Choose «السنة كاملة», then another unit, on each tab. | The line on what a year counts shows on «الإجمالي» and «الوحدات». Each tab answers for the year; «المتميزون» says how many quarters each result is of. |
+| E2E-093 | «الوحدات»: «مع ما تحتها» and «الوحدة وحدها»; choose one unit. | Each unit stands under its parent, a dissolved one marked «(ملغاة)». Narrowed to a unit, only it and those under it show, never a unit above holding its numbers. |
+| E2E-094 | «الحضور» and «المهام»: narrow by name and by number, sort a heading up, down and off. | The totals stay the whole list's and say so. Numbers sort as numbers, a missing rate last both ways. Off gives the server's order. |
+| E2E-095 | «الاحتياجات التدريبية» with a need of several lines holding `<b>`. | It shows as it was typed, by unit, with the quarter for a year. |
+| E2E-096 | Open a unit, then a person, each from a tab; press Back. | The same tab, period and unit return. |
+| E2E-097 | A unit's page; «الوحدات تحتها». | The period's figures and «عبر الفترات» below, no more than five years and none before 2026. The link opens «الوحدات» narrowed to it. |
+| E2E-098 | A person with one quarter not issued; one who moved between units; one with no quarter in the year. | The quarters stand side by side; the one not issued says why in place of a result. Each quarter names its own unit. The year's result says how many quarters it is of. With none: «لا نتائج في هذه السنة.». |
+| E2E-099 | «تقرير موظف»: search by name (once with «احمد» for «أحمد») and by number, choose one. | Their page opens on the chosen year. Oneself is not in the list, and a number finds employee numbers only. |
+| E2E-100 | With the network slowed, change the period twice quickly; then load with the server stopped, and retry. | The old numbers go at once and never show under the new period; the late answer is not drawn. The failure offers «إعادة المحاولة». |
+| E2E-101 | «لوحة الشهر»: this month, a past one, a unit; someone hired within the month; a month to come. | Figures only, no score or colour. «الحضور حتى» gives today or the month's end. The one hired shows their own days. The month to come says «لا تُعرض لوحة شهر لم يبدأ.». Changing the month keeps the name typed. |
+| E2E-102 | As `P-MGR`; as a holder of `performance.reports.view` over one unit who manages nothing; as a manager with nobody evaluated yet. | `P-MGR` finds only their people, and never themselves; if they manage a section, «الإجمالي» lists no إدارة. The second sees both menu items and that unit alone. The third reads «لا تقييمات في نطاقك بعد.», with no error. |
+| E2E-103 | As a plain employee, look for the menu items; then open `/performance/reports`, `/performance/monthly` by address. As a manager, a person of another إدارة by address. | No menu items. The server's refusal shows, with no data and no retry button. |
+
+**Walked 2026-12-28** on a throwaway database (a test company of 19 people, Q1 and Q2 2026 published and Q3 in entry), at the branch `performance-dashboard-reports`: E2E-091–E2E-103. The month to come of E2E-101 was walked with the browser's clock set to November, since the day itself was in December. The walk found and fixed: with a unit chosen, the units above it, and its إدارة, showed its numbers as their own. The review after it found, and a second walk that day confirmed fixed: a section head's «الإجمالي» listed the إدارة above them with the section's numbers; the searches missed «أحمد» typed «احمد».
 
 ## 19. Release completion and traceability
 
@@ -593,6 +716,7 @@ A release candidate is not manually approved until:
 | Cross-module release journeys | E2E-001–E2E-012 |
 | Work shifts and schedules | E2E-013–E2E-020 |
 | Documents and announcements | E2E-021–E2E-035 |
+| Tasks | E2E-039–E2E-051 |
 
 ### Exact route inventory
 
@@ -609,8 +733,9 @@ A release candidate is not manually approved until:
 | `/notifications` | Authenticated; owner-scoped | NOTIF-001–NOTIF-014 |
 | `/scheduling/calendar` | `scheduling.view` (writes: `scheduling.manage`) | E2E-013–E2E-015, E2E-018 |
 | `/scheduling/shifts` | `scheduling.view` (writes: `scheduling.manage`) | E2E-013, E2E-018, E2E-019 |
-| `/scheduling/schedules` | `scheduling.view` (writes: `scheduling.manage`) | E2E-013, E2E-018 |
+| `/scheduling/schedules` | `scheduling.view` (writes: `scheduling.manage`) | E2E-013, E2E-018, E2E-038 |
 | `/scheduling/swaps` | `scheduling.view` (cancel: `scheduling.manage`) | E2E-016 |
+| `/scheduling/holidays` | `holidays.manage` (the list itself is open to anyone signed in on the API) | E2E-036 |
 | `/approvals/:id` | Authenticated; the server decides who may read it (on the chain, or `approvals.view`) and the approval's `can_*` flags decide the actions | E2E-017 |
 | `/documents/new` | Authenticated; a unit's manager (`creates_documents`) | E2E-021, E2E-022, E2E-025 |
 | `/documents/send` | Authenticated; HR's managers (`sends_to_employees`) | E2E-026 |
@@ -624,6 +749,26 @@ A release candidate is not manually approved until:
 | `/documents/stamps` | The system administrator (`is_system_admin`) | E2E-024, E2E-033 |
 | `/announcements/new`, `/announcements/sent`, `/announcements/sent/:id` | The system administrator or the HR unit's manager (`sends_announcements`) | E2E-035 |
 | `/announcements/received`, `/announcements/received/:id` | Authenticated; recipients only | E2E-035 |
+| `/tasks/list/:view` | Authenticated; the server lists what the viewer may see | E2E-039, E2E-045, E2E-048, E2E-049 |
+| `/tasks/:id` | Authenticated; the server decides who may read it, and its `abilities` decide the buttons | E2E-041–E2E-046 |
+| `/tasks/new` | Authenticated; a unit's manager (`creates_documents`) | E2E-039, E2E-040 |
+| `/tasks/series`, `/tasks/series/:id` | Authenticated; the assigner and the managers above | E2E-047 |
+| `/tasks/series/new`, `/tasks/series/:id/edit` | A unit's manager; the series' assigner | E2E-047 |
+| `/tasks/statistics` | `tasks.statistics.view` | E2E-050 |
+| `/hr/warning-types` | `hr.warning_types.manage` | E2E-052 |
+| `/performance/templates`, `/performance/rules` | `performance.templates.manage` | E2E-054, E2E-055 |
+| `/performance/cycles`, `/performance/cycles/:id` | `performance.cycles.manage` | E2E-056–E2E-058 |
+| `/performance/hr-entry` | `performance.evaluations.score` | E2E-059–E2E-063, E2E-075 |
+| `/performance/to-enter`, `/performance/entry/:id` | Authenticated; the server lists and opens what the reader may enter (by position) | E2E-065–E2E-071, E2E-073 |
+| `/performance/notes` | Authenticated; a manager over the person | E2E-072 |
+| `/performance/mine` | Authenticated; the employee's own | E2E-074 |
+| `/performance/awaiting` | Authenticated; the server lists what waits on the reader (by position) | E2E-076–E2E-079, E2E-084 |
+| `/performance/evaluations/:id` | Authenticated; the server decides who may read it, and its `can` decides the buttons | E2E-077–E2E-080, E2E-084–E2E-086, E2E-090 |
+| `/performance/batches`, `/performance/batches/:cycle/:division` | المدير العام alone | E2E-081–E2E-083, E2E-090 |
+| `/performance/unit` | Authenticated; a unit's manager, or `performance.evaluations.view` | E2E-087 |
+| `/performance/plans`, `/performance/plans/:id`, `/performance/plans/:id/task` | Authenticated; a manager over the person, or `performance.evaluations.view`; the server says who may add a task | E2E-088 |
+| `/performance/reports`, `/performance/reports/units/:id`, `/performance/reports/people/:id` | Authenticated; the server decides whose results each reader reads (by position, or `performance.reports.view`) | E2E-091–E2E-100, E2E-102, E2E-103 |
+| `/performance/monthly` | The same | E2E-101–E2E-103 |
 
 ### Exact permission catalogue checklist
 
@@ -636,12 +781,14 @@ For each row, verify the role matrix label, whether the user can see the related
 | Employee fields | `hr.employees.viewSalary`, `hr.employees.viewIdentity` |
 | Job titles | `hr.job_titles.view`, `hr.job_titles.create`, `hr.job_titles.update`, `hr.job_titles.delete` |
 | Assignments | `hr.assignments.view`, `hr.assignments.create` |
-| Warnings | `hr.warnings.view`, `hr.warnings.create`, `hr.warnings.update`, `hr.warnings.delete` |
+| Warnings | `hr.warnings.view`, `hr.warnings.create`, `hr.warnings.update`, `hr.warnings.delete`, `hr.warning_types.manage` |
 | Users | `auth.users.view`, `auth.users.create`, `auth.users.update`, `auth.users.delete` |
 | Roles | `auth.roles.view`, `auth.roles.create`, `auth.roles.update`, `auth.roles.delete`, `auth.roles.assign` |
 | Audit | `auth.audit.view`, `auth.audit.viewValues` |
-| Scheduling | `scheduling.view`, `scheduling.manage` |
+| Scheduling | `scheduling.view`, `scheduling.manage`, `holidays.manage` |
 | Documents | `documents.view`, `documents.templates.manage` (the system administrator's stamps, signature deletion and stuck documents are not permissions) |
+| Tasks | `tasks.statistics.view` (giving, doing and reviewing tasks are not permissions: the org tree decides) |
+| Performance | `performance.cycles.manage`, `performance.templates.manage`, `performance.evaluations.score`, `performance.evaluations.view`, `performance.reports.view` (the manager's entry, review and approval follow position) |
 
-**Total:** 342 unique executable manual scenarios, all initiated and judged through the dashboard UI.
+**Total:** 422 unique executable manual scenarios, all initiated and judged through the dashboard UI.
 <!-- End of manual test pack. -->

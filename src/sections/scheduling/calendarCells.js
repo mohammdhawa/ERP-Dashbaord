@@ -1,7 +1,16 @@
 // Pure rules of the calendar's cells.
-const CLASSES = { default: "sched-default", change: "sched-change", swap: "sched-swap" };
+const CLASSES = {
+  default: "sched-default",
+  change: "sched-change",
+  swap: "sched-swap",
+  holiday: "sched-holiday",
+};
 
 export const sourceClass = (source) => CLASSES[source] ?? "";
+
+// An official holiday (API doc §19.9) took the day: «عطلة», its name in the title.
+export const cellLabel = (day) =>
+  day.shift?.code ?? (day.source === "holiday" ? "عطلة" : "راحة");
 
 export const MAX_CHANGE_DAYS = 31;
 

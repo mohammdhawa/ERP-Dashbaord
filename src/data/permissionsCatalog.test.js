@@ -12,9 +12,10 @@ test("auth.roles.assign is in the catalogue with the server's label", () => {
   // role matrix could not grant it, and the assign card would be unreachable.
   assert.ok(ALL_PERMISSION_NAMES.includes("auth.roles.assign"));
   assert.equal(permissionLabel("auth.roles.assign"), "إسناد الأدوار للمستخدمين");
-  assert.equal(ALL_PERMISSION_NAMES.length, 50);
+  assert.equal(ALL_PERMISSION_NAMES.length, 58);
   assert.equal(permissionLabel("scheduling.view"), "عرض الورديات والجداول");
   assert.equal(permissionLabel("scheduling.manage"), "إدارة الورديات والجداول");
+  assert.equal(permissionLabel("holidays.manage"), "إدارة العطل الرسمية");
 });
 
 test("the attendance, approvals and leave permissions are in the catalogue with their labels", () => {
@@ -70,13 +71,17 @@ test("the company-only set matches the server's, written out in full", () => {
     "departments.update",
     "documents.templates.manage",
     "documents.view",
+    "holidays.manage",
     "hr.employees.import",
     "hr.job_titles.create",
     "hr.job_titles.delete",
     "hr.job_titles.update",
+    "hr.warning_types.manage",
     "leave.types.create",
     "leave.types.delete",
     "leave.types.update",
+    "performance.cycles.manage",
+    "performance.templates.manage",
     "scheduling.manage",
     "scheduling.view",
   ]);
@@ -98,4 +103,34 @@ test("the documents permissions are in the catalogue with the seeder's labels", 
   assert.equal(permissionLabel("documents.templates.manage"), "إدارة قوالب المستندات");
   // Company-wide, as the server reads them (not on PermissionReach's allow-list).
   assert.deepEqual(companyOnlyPermissions(["documents.view"]), ["documents.view"]);
+});
+
+test("the tasks statistics permission has the seeder's label and works over a unit", () => {
+  assert.equal(permissionLabel("tasks.statistics.view"), "عرض إحصائيات المهام");
+  // PermissionReach::ROW_SCOPED carries it: a unit grant sees its subtree.
+  assert.deepEqual(companyOnlyPermissions(["tasks.statistics.view"]), []);
+});
+
+test("the evaluation's permissions and warning types, with the server's labels", () => {
+  // PermissionSeeder's labels; the role matrix shows them verbatim.
+  const expected = {
+    "hr.warning_types.manage": "إدارة أنواع الإنذارات",
+    "performance.cycles.manage": "إدارة دورات التقييم",
+    "performance.templates.manage": "إدارة قوالب التقييم وقواعده",
+    "performance.evaluations.score": "إدخال تقييم الموارد البشرية",
+    "performance.evaluations.view": "الاطلاع على تقييمات الأداء",
+    "performance.reports.view": "الاطلاع على تقارير الأداء",
+  };
+  for (const [name, label] of Object.entries(expected)) {
+    assert.ok(ALL_PERMISSION_NAMES.includes(name), name);
+    assert.equal(permissionLabel(name), label);
+  }
+  // The server's PermissionReach: the last three take a scope, the first three are company-only.
+  for (const name of ["performance.evaluations.score", "performance.evaluations.view", "performance.reports.view"]) {
+    assert.ok(HONOURED_FROM_SCOPED_GRANT.includes(name), name);
+  }
+  assert.deepEqual(
+    companyOnlyPermissions(["hr.warning_types.manage", "performance.cycles.manage", "performance.templates.manage"]),
+    ["hr.warning_types.manage", "performance.cycles.manage", "performance.templates.manage"]
+  );
 });

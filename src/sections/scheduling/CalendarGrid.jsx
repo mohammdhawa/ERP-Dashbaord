@@ -1,7 +1,7 @@
 import { Form } from "react-bootstrap";
 import { WEEKDAY_NAMES } from "../attendance/employeeGridFilters";
 import { calendarCellTitle } from "./shiftDisplay";
-import { sourceClass } from "./calendarCells";
+import { cellLabel, sourceClass } from "./calendarCells";
 
 // The calendar's table (API doc §19.5): one row per person, one column per
 // date. Presentational - the screen owns the data, the selection and the modals.
@@ -86,7 +86,7 @@ const CalendarGrid = ({
                   .join(" ");
                 const content = (
                   <>
-                    {day.shift?.code ?? "راحة"}
+                    {cellLabel(day)}
                     {endsNextDay(day) && <sup title="تنتهي في اليوم التالي">⁺¹</sup>}
                   </>
                 );
@@ -96,7 +96,7 @@ const CalendarGrid = ({
                       <button
                         type="button"
                         className={className}
-                        title={calendarCellTitle(day.shift)}
+                        title={day.holiday ? `عطلة رسمية: ${day.holiday}` : calendarCellTitle(day.shift)}
                         onClick={(event) =>
                           onCellClick(row.employee, day, event.shiftKey)
                         }
@@ -104,7 +104,7 @@ const CalendarGrid = ({
                         {content}
                       </button>
                     ) : (
-                      <span className={className} title={calendarCellTitle(day.shift)}>
+                      <span className={className} title={day.holiday ? `عطلة رسمية: ${day.holiday}` : calendarCellTitle(day.shift)}>
                         {content}
                       </span>
                     )}

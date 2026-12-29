@@ -20,6 +20,7 @@ const Header = () => {
   const navigate = useNavigate();
   const theme = useSelector((state) => state.theme);
   const { user, initialized } = useSelector((state) => state.auth);
+  const isGeneralManager = useSelector((state) => state.documentAbilities.data?.is_general_manager === true);
   const { unreadCount, items: notifications } = useSelector(
     (state) => state.notifications
   );
@@ -270,7 +271,7 @@ const Header = () => {
     }
     setNotificationsOpen(false);
 
-    const link = notificationLink(notify);
+    const link = notificationLink(notify, { isGeneralManager });
     if (link) {
       navigate(link);
     } else {
