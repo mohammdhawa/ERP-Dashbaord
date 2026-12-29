@@ -13,11 +13,13 @@ const Menuloop = ({ MENUITEMS, toggleSidemenu, level }) => {
   // A child shows when its permission, its ability (documents, §20.18) and
   // its need for a linked employee all allow it. `views_all` lets one item
   // say "the register's own manager or documents.view", and `views_evaluations`
-  // "a unit's manager or performance.evaluations.view".
+  // "a unit's manager or performance.evaluations.view"; `views_reports` the same
+  // of performance.reports.view.
   const menuAbilities = abilities && {
     ...abilities,
     views_all: hasPermission(permissions, "documents.view"),
     views_evaluations: hasPermission(permissions, "performance.evaluations.view"),
+    views_reports: hasPermission(permissions, "performance.reports.view"),
   };
   const shows = (child) =>
     hasPermission(permissions, child.requiredPermissions) &&

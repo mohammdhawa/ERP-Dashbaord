@@ -7,7 +7,8 @@
 // `requiresAbility` with one key of that object, or a list of keys of which
 // any one suffices. `views_all` is added by the caller from the `documents.view`
 // permission, so "the register's own manager or documents.view" is one list. The evaluation's
-// `views_evaluations` is added the same way, from `performance.evaluations.view`.
+// `views_evaluations` is added the same way, from `performance.evaluations.view`,
+// and `views_reports` from `performance.reports.view`.
 //
 // The tasks' manager screens use `creates_documents` too: both modules ask the
 // same question, whether the caller manages an active unit (`UnitManagers`).

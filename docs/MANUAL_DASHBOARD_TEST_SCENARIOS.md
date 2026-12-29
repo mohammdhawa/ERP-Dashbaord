@@ -663,6 +663,28 @@ Accounts: `P-MGR`, `P-MGR2`, `P-EMP` from §18.5; `P-HRM`, HR's manager; `P-GM`,
 **Walked 2026-12-27** on a throwaway database (a test company of 18 people, Q2 2026 published and Q3 in entry), at the branch `performance-dashboard-route`: E2E-076–E2E-090, all. The walk found and fixed: a filter that matched nothing said nothing was waiting; an evaluation closed without a result was titled «قيد العمل»; «أُعيد للقرار» stayed an alert after the request closed.
 Walked with it, from §18.5: E2E-069; E2E-071 for 03 only; E2E-072's file (its download not tried); E2E-073; E2E-074; E2E-075 for returned (both parts), passed up and published.
 
+### 18.7 Performance evaluation — the reports (added 2026-12-28)
+
+Accounts: as §18.6. At least two quarters published (one result not issued, one person moved between units, one unit dissolved, one training need) and a third in entry. Each row is **not executed** until walked.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-091 | As المدير العام (`P-GM`), «تقارير الأداء». | It opens on the newest quarter with something closed, not on the one in entry. «الإجمالي» shows the average, the four counts (covered = issued + not issued + on the way), the reasons nothing was issued, the five bands with their numbers, the criteria and the إدارات. The line about one's own evaluation shows. |
+| E2E-092 | Choose «السنة كاملة», then another unit, on each tab. | The line on what a year counts shows on «الإجمالي» and «الوحدات». Each tab answers for the year; «المتميزون» says how many quarters each result is of. |
+| E2E-093 | «الوحدات»: «مع ما تحتها» and «الوحدة وحدها»; choose one unit. | Each unit stands under its parent, a dissolved one marked «(ملغاة)». Narrowed to a unit, only it and those under it show, never a unit above holding its numbers. |
+| E2E-094 | «الحضور» and «المهام»: narrow by name and by number, sort a heading up, down and off. | The totals stay the whole list's and say so. Numbers sort as numbers, a missing rate last both ways. Off gives the server's order. |
+| E2E-095 | «الاحتياجات التدريبية» with a need of several lines holding `<b>`. | It shows as it was typed, by unit, with the quarter for a year. |
+| E2E-096 | Open a unit, then a person, each from a tab; press Back. | The same tab, period and unit return. |
+| E2E-097 | A unit's page; «الوحدات تحتها». | The period's figures and «عبر الفترات» below, no more than five years and none before 2026. The link opens «الوحدات» narrowed to it. |
+| E2E-098 | A person with one quarter not issued; one who moved between units; one with no quarter in the year. | The quarters stand side by side; the one not issued says why in place of a result. Each quarter names its own unit. The year's result says how many quarters it is of. With none: «لا نتائج في هذه السنة.». |
+| E2E-099 | «تقرير موظف»: search by name (once with «احمد» for «أحمد») and by number, choose one. | Their page opens on the chosen year. Oneself is not in the list, and a number finds employee numbers only. |
+| E2E-100 | With the network slowed, change the period twice quickly; then load with the server stopped, and retry. | The old numbers go at once and never show under the new period; the late answer is not drawn. The failure offers «إعادة المحاولة». |
+| E2E-101 | «لوحة الشهر»: this month, a past one, a unit; someone hired within the month; a month to come. | Figures only, no score or colour. «الحضور حتى» gives today or the month's end. The one hired shows their own days. The month to come says «لا تُعرض لوحة شهر لم يبدأ.». Changing the month keeps the name typed. |
+| E2E-102 | As `P-MGR`; as a holder of `performance.reports.view` over one unit who manages nothing; as a manager with nobody evaluated yet. | `P-MGR` finds only their people, and never themselves; if they manage a section, «الإجمالي» lists no إدارة. The second sees both menu items and that unit alone. The third reads «لا تقييمات في نطاقك بعد.», with no error. |
+| E2E-103 | As a plain employee, look for the menu items; then open `/performance/reports`, `/performance/monthly` by address. As a manager, a person of another إدارة by address. | No menu items. The server's refusal shows, with no data and no retry button. |
+
+**Walked 2026-12-28** on a throwaway database (a test company of 19 people, Q1 and Q2 2026 published and Q3 in entry), at the branch `performance-dashboard-reports`: E2E-091–E2E-103. The month to come of E2E-101 was walked with the browser's clock set to November, since the day itself was in December. The walk found and fixed: with a unit chosen, the units above it, and its إدارة, showed its numbers as their own. The review after it found, and a second walk that day confirmed fixed: a section head's «الإجمالي» listed the إدارة above them with the section's numbers; the searches missed «أحمد» typed «احمد».
+
 ## 19. Release completion and traceability
 
 A release candidate is not manually approved until:
@@ -745,6 +767,8 @@ A release candidate is not manually approved until:
 | `/performance/batches`, `/performance/batches/:cycle/:division` | المدير العام alone | E2E-081–E2E-083, E2E-090 |
 | `/performance/unit` | Authenticated; a unit's manager, or `performance.evaluations.view` | E2E-087 |
 | `/performance/plans`, `/performance/plans/:id`, `/performance/plans/:id/task` | Authenticated; a manager over the person, or `performance.evaluations.view`; the server says who may add a task | E2E-088 |
+| `/performance/reports`, `/performance/reports/units/:id`, `/performance/reports/people/:id` | Authenticated; the server decides whose results each reader reads (by position, or `performance.reports.view`) | E2E-091–E2E-100, E2E-102, E2E-103 |
+| `/performance/monthly` | The same | E2E-101–E2E-103 |
 
 ### Exact permission catalogue checklist
 
@@ -766,5 +790,5 @@ For each row, verify the role matrix label, whether the user can see the related
 | Tasks | `tasks.statistics.view` (giving, doing and reviewing tasks are not permissions: the org tree decides) |
 | Performance | `performance.cycles.manage`, `performance.templates.manage`, `performance.evaluations.score`, `performance.evaluations.view`, `performance.reports.view` (the manager's entry, review and approval follow position) |
 
-**Total:** 409 unique executable manual scenarios, all initiated and judged through the dashboard UI.
+**Total:** 422 unique executable manual scenarios, all initiated and judged through the dashboard UI.
 <!-- End of manual test pack. -->

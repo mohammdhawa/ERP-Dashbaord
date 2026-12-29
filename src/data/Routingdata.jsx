@@ -39,6 +39,10 @@ const PerformanceBatch = lazy(() => import("../sections/performance/BatchPage"))
 const PerformancePlans = lazy(() => import("../sections/performance/Plans"));
 const PerformancePlan = lazy(() => import("../sections/performance/PlanPage"));
 const PerformancePlanTask = lazy(() => import("../sections/performance/PlanTask"));
+const PerformanceReports = lazy(() => import("../sections/performance/Reports"));
+const PerformanceReportUnit = lazy(() => import("../sections/performance/ReportUnitPage"));
+const PerformanceReportPerson = lazy(() => import("../sections/performance/ReportPersonPage"));
+const PerformanceMonthly = lazy(() => import("../sections/performance/MonthlyBoard"));
 const EmployeeImport = lazy(() =>
   import("../sections/hr/import/EmployeeImport")
 );
@@ -569,6 +573,32 @@ export const RouteData = [
     id: 77,
     path: `${import.meta.env.BASE_URL}performance/plans/:id/task`,
     element: <PerformancePlanTask />,
+    requiredPermissions: [],
+  },
+  {
+    // The reports and the monthly board answer by position (§23.18, §23.19):
+    // the server refuses whoever reads none.
+    id: 78,
+    path: `${import.meta.env.BASE_URL}performance/reports`,
+    element: <PerformanceReports />,
+    requiredPermissions: [],
+  },
+  {
+    id: 79,
+    path: `${import.meta.env.BASE_URL}performance/reports/units/:id`,
+    element: <PerformanceReportUnit />,
+    requiredPermissions: [],
+  },
+  {
+    id: 80,
+    path: `${import.meta.env.BASE_URL}performance/reports/people/:id`,
+    element: <PerformanceReportPerson />,
+    requiredPermissions: [],
+  },
+  {
+    id: 81,
+    path: `${import.meta.env.BASE_URL}performance/monthly`,
+    element: <PerformanceMonthly />,
     requiredPermissions: [],
   },
 ];

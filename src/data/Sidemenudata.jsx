@@ -361,6 +361,27 @@ export const MENUITEMS = [
         requiresAbility: ["creates_documents", "views_evaluations"],
       },
       {
+        // Or whoever may read reports: Menuloop adds `views_reports`.
+        path: `${import.meta.env.BASE_URL}performance/reports`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "تقارير الأداء",
+        requiredPermissions: [],
+        requiresAbility: ["creates_documents", "views_reports"],
+      },
+      {
+        path: `${import.meta.env.BASE_URL}performance/monthly`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "لوحة الشهر",
+        requiredPermissions: [],
+        requiresAbility: ["creates_documents", "views_reports"],
+      },
+      {
         path: `${import.meta.env.BASE_URL}performance/mine`,
         type: "link",
         active: false,
