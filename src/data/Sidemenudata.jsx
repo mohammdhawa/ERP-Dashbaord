@@ -515,6 +515,15 @@ export const MENUITEMS = [
         requiredPermissions: ["hr.employees.view"],
       },
       {
+        path: `${import.meta.env.BASE_URL}hr/papers`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "أوراق الموظفين",
+        requiredPermissions: ["hr.papers.manage"],
+      },
+      {
         path: `${import.meta.env.BASE_URL}hr/job-titles`,
         type: "link",
         active: false,

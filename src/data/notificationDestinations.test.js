@@ -180,3 +180,12 @@ test("the decisions' digest opens the batches for the general manager alone", ()
   assert.equal(destinationOf(digest, {}), "performance/awaiting");
   assert.equal(destinationOf(digest), "performance/awaiting");
 });
+
+test("HR's papers open where they are acted on; the employee's are read in full", () => {
+  assert.equal(destinationOf(n("papers.waiting")), "hr/papers");
+  assert.equal(destinationOf(n("papers.expiring")), "hr/papers?tab=status");
+  for (const type of ["paper.accepted", "paper.rejected", "paper.expiring", "paper.expired"]) {
+    assert.equal(destinationOf(n(type, { type: "employee_paper_upload", id: 5 })), null, type);
+    assert.equal(destinationOf(n(type, { type: "employee_document", id: 5 })), null, type);
+  }
+});

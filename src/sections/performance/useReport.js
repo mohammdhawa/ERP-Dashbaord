@@ -34,11 +34,15 @@ export const useReport = (path, params, { enabled = true } = {}) => {
     setAttempt((n) => n + 1);
   }, []);
 
+  // Reads again and keeps what is shown until the answer comes.
+  const refresh = useCallback(() => setAttempt((n) => n + 1), []);
+
   const settled = enabled && answer?.key === key;
   return {
     data: enabled ? keptFor(answer, key) : null,
     loading: enabled && !settled,
     error: settled ? answer.error ?? null : null,
     onRetry: settled && answer.error && !answer.final ? retry : undefined,
+    refresh,
   };
 };

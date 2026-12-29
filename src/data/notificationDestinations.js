@@ -105,6 +105,10 @@ const BY_TYPE = Object.freeze({
   "performance.awaiting_decision": (_, viewer) => (viewer?.isGeneralManager ? "performance/batches" : "performance/awaiting"),
   "performance.review_requested": toEvaluation,
   "performance.review_decided": toEvaluation,
+  // The morning's counts for HR (API doc §8.8). The employee's own `paper.*`
+  // stay as the full text: «أوراقي» is the app's.
+  "papers.waiting": () => "hr/papers",
+  "papers.expiring": () => "hr/papers?tab=status",
   "performance.plan_opened": ({ reference }) =>
     reference?.type === "performance_improvement_plan" && reference.id ? `performance/plans/${reference.id}` : null,
 });
