@@ -22,6 +22,7 @@ const Employees = lazy(() => import("../sections/hr/Employees"));
 const EmployeeProfile = lazy(() => import("../sections/hr/EmployeeProfile"));
 const JobTitles = lazy(() => import("../sections/hr/JobTitles"));
 const WarningTypes = lazy(() => import("../sections/hr/WarningTypes"));
+const EmployeePapers = lazy(() => import("../sections/hr/papers/EmployeePapers"));
 const PerformanceTemplates = lazy(() => import("../sections/performance/Templates"));
 const PerformanceRules = lazy(() => import("../sections/performance/Rules"));
 const PerformanceCycles = lazy(() => import("../sections/performance/Cycles"));
@@ -600,5 +601,11 @@ export const RouteData = [
     path: `${import.meta.env.BASE_URL}performance/monthly`,
     element: <PerformanceMonthly />,
     requiredPermissions: [],
+  },
+  {
+    id: 82,
+    path: `${import.meta.env.BASE_URL}hr/papers`,
+    element: <EmployeePapers />,
+    requiredPermissions: ["hr.papers.manage"],
   },
 ];

@@ -188,9 +188,14 @@ export const AUDITABLE_META = Object.freeze({
   // inside an employee profile tab and the audit row carries only the
   // document's own id, so there is no URL that opens it.
   employee_document: { label: "وثيقة موظف", route: null },
+  employee_paper_upload: { label: "ورقة مرسلة", route: null },
+  employee_paper_requirement: { label: "ورقة مطلوبة", route: null },
 });
 
 export const AUDITABLE_TYPES = Object.freeze(Object.keys(AUDITABLE_META));
+
+// A paper's values name its type, dates and file: both reaches (2026-12-29).
+const PAPER_VALUES = Object.freeze(["hr.employees.view", "hr.employees.viewSalary", "hr.employees.viewIdentity"]);
 
 /**
  * THE SECOND PERMISSION the values blobs need (API doc §9.2).
@@ -226,7 +231,9 @@ export const AUDITABLE_TYPES = Object.freeze(Object.keys(AUDITABLE_META));
 const VALUES_PERMISSIONS_BY_TYPE = Object.freeze({
   employee: Object.freeze(["hr.employees.view", "hr.employees.viewSalary"]),
   employee_assignment: Object.freeze(["hr.assignments.view"]),
-  employee_document: Object.freeze(["hr.employees.view"]),
+  employee_document: PAPER_VALUES,
+  employee_paper_upload: PAPER_VALUES,
+  employee_paper_requirement: Object.freeze(["auth.audit.view"]),
   employee_warning: Object.freeze(["hr.warnings.view"]),
   job_title: Object.freeze(["hr.job_titles.view"]),
   department: Object.freeze(["departments.view"]),

@@ -685,6 +685,29 @@ Accounts: as §18.6. At least two quarters published (one result not issued, one
 
 **Walked 2026-12-28** on a throwaway database (a test company of 19 people, Q1 and Q2 2026 published and Q3 in entry), at the branch `performance-dashboard-reports`: E2E-091–E2E-103. The month to come of E2E-101 was walked with the browser's clock set to November, since the day itself was in December. The walk found and fixed: with a unit chosen, the units above it, and its إدارة, showed its numbers as their own. The review after it found, and a second walk that day confirmed fixed: a section head's «الإجمالي» listed the إدارة above them with the section's numbers; the searches missed «أحمد» typed «احمد».
 
+### 18.8 The employee file (added 2026-12-29)
+
+Accounts: HR over the whole company with `hr.papers.manage`, `hr.employees.viewSalary` and `hr.employees.viewIdentity` (`F-HR`); one who reads every record and manages papers for one unit only, without the last two (`F-UNIT`); one with `hr.employees.view` alone (`F-READ`). Data: papers expired and within 30 days of it, two papers of one type, more than one page waiting for review, a required line whose job title was deleted. Each row is **not executed** until walked.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-104 | As `F-HR`, open a record on «وثائق الموظف». | The required papers stand above with their states. Each paper HR manages has «عرض»، «تعديل»، «استبدال»، «حذف»; the personal photo and what the documents module filed have «عرض» alone. A title holding `<b>` shows as typed. |
+| E2E-105 | «إضافة ورقة»: send it empty; choose a `.docx`; an issue date of tomorrow; then a PDF that «تحلّ محل» an older paper of its type. | Each problem stands beside its field. The paper is added, the older one leaves the list and is under «النسخ السابقة», with «عرض» and «حذف» alone. |
+| E2E-106 | «استبدال» a passport with a photo; «تعديل» a paper that has a previous copy: another type, then an empty title, then the issuer. | The type is locked when replacing. The server's refusal of the type stands beside it; the title is asked for; the rest is saved. |
+| E2E-107 | «حذف» a paper that replaced another, first with no reason. | The reason is asked for. The paper goes, and the one it had replaced is current again. |
+| E2E-108 | As `F-HR`, open one's own record. | «أوراقك ترسلها من تطبيق الموظف، ويراجعها شخص آخر.», and «عرض» alone. |
+| E2E-109 | «أوراق الموظفين», «تنتظر المراجعة»: accept one (double click), correct the type of the next, reject the third. | The tab's count is of all that wait, without one's own. The file is beside the details. One decision a paper; a type that needs a title asks for it; the reason is asked for. The next opens by itself, and the last closes the review. |
+| E2E-110 | While `F-HR` has a paper open, decide it and the one after it from another account, then accept it. | «سبق البت في هذه الورقة.», and the next that still waits opens. |
+| E2E-111 | Decide the only paper on page 2; type a reason, then «التالي». | The first of page 1 opens. What was typed is not lost without asking. |
+| E2E-112 | «ناقصة ومنتهية»: filter by unit, type and state; click a row. | One row an employee, with dates on what expired or will. The record opens on its papers. With a filter that matches nothing: «لا أوراق تطابق هذا البحث.». |
+| E2E-113 | «الأوراق المطلوبة»: open it with a line whose title was deleted, then save with the line whose title was deleted, and a type twice; leave with unsaved lines; put them right and save. | Each problem stands under its line. Leaving asks. The saved list comes back as saved, and the status tab follows it. |
+| E2E-114 | As `F-UNIT`: the page, its three tabs, a record inside the unit and one outside. | The hidden types are named and not offered. The required list is read-only and says why. Inside, the buttons show; outside, the papers they may read and no buttons. |
+| E2E-115 | As `F-READ`: the menu, a record, then `/hr/papers` by address. | No menu item, no buttons, and the page is refused. |
+| E2E-116 | Each tab and the review at a phone's width, and in dark mode. | Readable, with no sideways page scroll. |
+| E2E-117 | Click «papers.waiting» and «papers.expiring» in the notifications; load the page with the server stopped, and retry. | They open the review and the status tab. The failure offers «إعادة المحاولة». |
+
+**Walked 2026-12-29** on a throwaway database (23 people, 23 papers sent), at the branch `employee-file-dashboard`: E2E-104–E2E-111 and E2E-113–E2E-115; E2E-112 but for the unit and state filters; E2E-116 at a phone's width for the review and the status tab, in the dark for the review and the record. **Not walked:** a paper the documents module filed (E2E-104), the rest of E2E-112 and E2E-116, and E2E-117, whose destinations are tested by `npm test`. The walk found and fixed: a file was sent as JSON, so adding and replacing always failed; a double click sent a decision twice; one's own record showed the buttons; the buttons of a row were out of sight at a laptop's width; «تأكيد الرفض» was green for a moment. The review after it found, and the walk was repeated for: a paper another reviewer had decided could open next; a line whose titles were deleted said nothing until something else changed; a type chosen on one tab hid the papers of another; a title spelled as its type was asked for again; an old required list could undo a colleague's change.
+
 ## 19. Release completion and traceability
 
 A release candidate is not manually approved until:
@@ -717,6 +740,7 @@ A release candidate is not manually approved until:
 | Work shifts and schedules | E2E-013–E2E-020 |
 | Documents and announcements | E2E-021–E2E-035 |
 | Tasks | E2E-039–E2E-051 |
+| The employee file | E2E-104–E2E-117 |
 
 ### Exact route inventory
 
@@ -769,6 +793,7 @@ A release candidate is not manually approved until:
 | `/performance/plans`, `/performance/plans/:id`, `/performance/plans/:id/task` | Authenticated; a manager over the person, or `performance.evaluations.view`; the server says who may add a task | E2E-088 |
 | `/performance/reports`, `/performance/reports/units/:id`, `/performance/reports/people/:id` | Authenticated; the server decides whose results each reader reads (by position, or `performance.reports.view`) | E2E-091–E2E-100, E2E-102, E2E-103 |
 | `/performance/monthly` | The same | E2E-101–E2E-103 |
+| `/hr/papers` | `hr.papers.manage` | E2E-109–E2E-117 |
 
 ### Exact permission catalogue checklist
 
@@ -780,6 +805,7 @@ For each row, verify the role matrix label, whether the user can see the related
 | Employees | `hr.employees.view`, `hr.employees.create`, `hr.employees.update`, `hr.employees.delete` |
 | Employee fields | `hr.employees.viewSalary`, `hr.employees.viewIdentity` |
 | Job titles | `hr.job_titles.view`, `hr.job_titles.create`, `hr.job_titles.update`, `hr.job_titles.delete` |
+| Employee papers | `hr.papers.manage` |
 | Assignments | `hr.assignments.view`, `hr.assignments.create` |
 | Warnings | `hr.warnings.view`, `hr.warnings.create`, `hr.warnings.update`, `hr.warnings.delete`, `hr.warning_types.manage` |
 | Users | `auth.users.view`, `auth.users.create`, `auth.users.update`, `auth.users.delete` |
@@ -790,5 +816,5 @@ For each row, verify the role matrix label, whether the user can see the related
 | Tasks | `tasks.statistics.view` (giving, doing and reviewing tasks are not permissions: the org tree decides) |
 | Performance | `performance.cycles.manage`, `performance.templates.manage`, `performance.evaluations.score`, `performance.evaluations.view`, `performance.reports.view` (the manager's entry, review and approval follow position) |
 
-**Total:** 422 unique executable manual scenarios, all initiated and judged through the dashboard UI.
+**Total:** 436 unique executable manual scenarios, all initiated and judged through the dashboard UI.
 <!-- End of manual test pack. -->
