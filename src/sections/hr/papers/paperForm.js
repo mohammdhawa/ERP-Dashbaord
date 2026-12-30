@@ -1,7 +1,7 @@
 // One paper's details as a form, whichever screen asks for them: adding,
 // correcting, replacing, and accepting what an employee sent (API doc §8.6,
 // §8.7). The words are the server's, so the two never differ. Pure.
-import { typeOf } from "./paperTypes.js";
+import { takesExpiry, typeOf } from "./paperTypes.js";
 
 export const MAX_BYTES = 10 * 1024 * 1024;
 export const ACCEPT = ".pdf,.jpg,.jpeg,.png";
@@ -30,18 +30,19 @@ export const formFrom = ({ type, title, issuer, issued_at, expires_at }, types) 
   title: title === type.label && !typeOf(types, type.value)?.needs_title ? "" : title ?? "",
   issuer: issuer ?? "",
   issued_at: issued_at ?? "",
-  expires_at: expires_at ?? "",
+  expires_at: takesExpiry(types, type.value) ? expires_at ?? "" : "",
 });
 
-/** Another type forgets the paper to renew, which is of the first, and a title that was only the first's name. */
+/** Another type forgets the paper to renew, which is of the first, a title that was only the first's name, and a last day it does not take. */
 export const withType = (form, value, types) => ({
   ...form,
   type: String(value),
   title: form.title === typeOf(types, form.type)?.label ? "" : form.title,
+  expires_at: takesExpiry(types, value) ? form.expires_at : "",
   replaces_id: "",
 });
 
-const fileProblem = (file) => {
+export const fileProblem = (file) => {
   if (!file) return "الملف مطلوب.";
   if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) return "الملف يجب أن يكون PDF أو صورة (JPG أو PNG).";
   if (file.size > MAX_BYTES) return "حجم الملف يجب ألا يتجاوز 10 ميغابايت.";

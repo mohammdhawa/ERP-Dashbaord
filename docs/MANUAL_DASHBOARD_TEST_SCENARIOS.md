@@ -708,6 +708,28 @@ Accounts: HR over the whole company with `hr.papers.manage`, `hr.employees.viewS
 
 **Walked 2026-12-29** on a throwaway database (23 people, 23 papers sent), at the branch `employee-file-dashboard`: E2E-104–E2E-111 and E2E-113–E2E-115; E2E-112 but for the unit and state filters; E2E-116 at a phone's width for the review and the status tab, in the dark for the review and the record. **Not walked:** a paper the documents module filed (E2E-104), the rest of E2E-112 and E2E-116, and E2E-117, whose destinations are tested by `npm test`. The walk found and fixed: a file was sent as JSON, so adding and replacing always failed; a double click sent a decision twice; one's own record showed the buttons; the buttons of a row were out of sight at a laptop's width; «تأكيد الرفض» was green for a moment. The review after it found, and the walk was repeated for: a paper another reviewer had decided could open next; a line whose titles were deleted said nothing until something else changed; a type chosen on one tab hid the papers of another; a title spelled as its type was asked for again; an old required list could undo a colleague's change.
 
+### 18.9 Contracts (added 2026-12-30)
+
+Accounts: HR over the whole company with `hr.contracts.manage`, `hr.papers.manage` and `hr.employees.viewSalary`, whose own contract ends soon (`C-HR`); a second in HR with the first and `hr.employees.view` (`C-HR2`); one over one unit without `hr.employees.viewSalary` (`C-UNIT`); that unit's manager, with no permission (`C-MGR`); one with `hr.employees.view` alone (`C-READ`). Data: contracts ending within 30 days and within 60, one ended with an opinion against renewing, an open one for someone متعاقد, more people without a contract than fit one page. Each row is **not executed** until walked.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-118 | As `C-HR`, «العقود»: each tab, with the unit, the kind, «بلا نسخة موقعة» and a name. | The counts follow every filter; «بلا عقد» shows none while a kind or «بلا نسخة موقعة» is chosen. The opinion reads «أنصح بالتجديد», «لم يُجب بعد», «يُطلب قبل 30 يوماً» or «لا مدير فوقه». One's own row says «عقدك يسجّله شخص آخر.» and nothing of an opinion. |
+| E2E-119 | «تجديد»: change the kind, then type 2037 for 2027. | It starts from the last contract: its kind, its last day as the first. The last day follows the kind until one is typed. The length and «بين هذا العقد والعقد السابق … بلا عقد.» stand in view. |
+| E2E-120 | Choose a scan, set a first day before the current contract ends, save; change the first day, save, confirm. | The server's sentence and «تأكيد وحفظ». Changing the date withdraws it, and it is asked again for the new one. The scan is still sent. |
+| E2E-121 | «بلا عقد»: save one, skip one with «التالي دون حفظ», while `C-HR2` records the one after, and another further on. | The next person opens each time. Whoever was recorded meanwhile shows «آخر عقد مسجَّل» and is not an empty form. Nobody is left out; at the end the form closes. |
+| E2E-122 | A first contract that starts after today; a first day before the hire date; an empty form; a kind of «مفتوح» for someone متعاقد. | «لم يبدأ بعد: يبقى الموظف بلا عقد حتى …»; «يبدأ قبل تاريخ التعيين»; each problem beside its field; «الموظف متعاقد، فلعقده تاريخ نهاية.» shows though the last day's field is hidden. |
+| E2E-123 | The record's «العقود»: view a copy, attach a file, change it for a paper of the record, then remove that paper on «وثائق الموظف». | The contract in force, those to come, the earlier ones. After the removal it says «بلا نسخة موقعة». A note holding `<b>` shows as typed. |
+| E2E-124 | «تعديل» with nothing changed, then with a change and «تراجع»; «حذف» a renewal that had shortened the one before. | Closes without a request; asks before losing the change. The reason is asked for, and the one before goes back to its last day. |
+| E2E-125 | A paper of type عقد العمل: add, correct, replace, and accept one sent with an expiry date. | «تاريخ نهاية العقد يُسجَّل في تبويب «العقود».» in place of the date, and it is accepted. |
+| E2E-126 | As `C-UNIT`: the page, a record inside the unit and one outside. | Only the unit's people. Inside, no copy is offered, and the form says who attaches it. Outside, the server's refusal. |
+| E2E-127 | As `C-READ`: the menu, a record, then `/hr/contracts` by address. | No menu item; the contracts with no buttons, note or opinion; the page is refused. |
+| E2E-128 | As `C-MGR`, «تجديد العقود»: answer with nothing chosen, against with no reason, then for; answer one HR renews meanwhile. | Each refusal beside its field. The answered one moves below, with «تعديل الرأي»; one another manager answered offers «إبداء الرأي» and an empty form. «جُدّد هذا العقد.», and it leaves the list. |
+| E2E-129 | Click «contracts.expiring» and «contract.opinion_wanted» in the notifications. | They open «العقود» and «تجديد العقود». |
+| E2E-130 | Each screen and the form at a phone's width, and in dark mode. | Readable, with no sideways page scroll. |
+
+**Walked 2026-12-30** on a throwaway database (30 people, 10 contracts), at the branch `contracts-dashboard`: E2E-118–E2E-130. **Not walked:** pressing «تراجع» while «التالي دون حفظ» is still looking through other pages; a browser other than Chromium. The walk found and fixed: someone who moved up a page because a colleague recorded another was never offered; the button on «بلا عقد» was off the screen beside two empty columns; the shortening sentence was faint and its dates read back to front.
+
 ## 19. Release completion and traceability
 
 A release candidate is not manually approved until:
@@ -741,6 +763,7 @@ A release candidate is not manually approved until:
 | Documents and announcements | E2E-021–E2E-035 |
 | Tasks | E2E-039–E2E-051 |
 | The employee file | E2E-104–E2E-117 |
+| Contracts | E2E-118–E2E-130 |
 
 ### Exact route inventory
 
@@ -794,6 +817,8 @@ A release candidate is not manually approved until:
 | `/performance/reports`, `/performance/reports/units/:id`, `/performance/reports/people/:id` | Authenticated; the server decides whose results each reader reads (by position, or `performance.reports.view`) | E2E-091–E2E-100, E2E-102, E2E-103 |
 | `/performance/monthly` | The same | E2E-101–E2E-103 |
 | `/hr/papers` | `hr.papers.manage` | E2E-109–E2E-117 |
+| `/hr/contracts` | `hr.contracts.manage` | E2E-118–E2E-122, E2E-126–E2E-130 |
+| `/hr/contract-renewals` | Authenticated; the server lists whose direct manager the reader is | E2E-128–E2E-130 |
 
 ### Exact permission catalogue checklist
 
@@ -806,6 +831,7 @@ For each row, verify the role matrix label, whether the user can see the related
 | Employee fields | `hr.employees.viewSalary`, `hr.employees.viewIdentity` |
 | Job titles | `hr.job_titles.view`, `hr.job_titles.create`, `hr.job_titles.update`, `hr.job_titles.delete` |
 | Employee papers | `hr.papers.manage` |
+| Employee contracts | `hr.contracts.manage` |
 | Assignments | `hr.assignments.view`, `hr.assignments.create` |
 | Warnings | `hr.warnings.view`, `hr.warnings.create`, `hr.warnings.update`, `hr.warnings.delete`, `hr.warning_types.manage` |
 | Users | `auth.users.view`, `auth.users.create`, `auth.users.update`, `auth.users.delete` |
@@ -816,5 +842,5 @@ For each row, verify the role matrix label, whether the user can see the related
 | Tasks | `tasks.statistics.view` (giving, doing and reviewing tasks are not permissions: the org tree decides) |
 | Performance | `performance.cycles.manage`, `performance.templates.manage`, `performance.evaluations.score`, `performance.evaluations.view`, `performance.reports.view` (the manager's entry, review and approval follow position) |
 
-**Total:** 436 unique executable manual scenarios, all initiated and judged through the dashboard UI.
+**Total:** 449 unique executable manual scenarios, all initiated and judged through the dashboard UI.
 <!-- End of manual test pack. -->

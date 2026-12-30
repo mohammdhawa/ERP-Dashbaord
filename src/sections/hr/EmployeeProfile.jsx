@@ -20,6 +20,7 @@ import {
   clearEmployee,
 } from "../../redux/actions/employeesActions";
 import EmployeeOverview from "./EmployeeOverview";
+import EmployeeContracts from "./EmployeeContracts";
 import EmployeeFiledDocuments from "./EmployeeFiledDocuments";
 import EmployeeAssignments from "./EmployeeAssignments";
 import EmployeeWarnings from "./EmployeeWarnings";
@@ -84,6 +85,8 @@ const EmployeeProfile = () => {
         // The record's files (§8.6). The page already needs hr.employees.view;
         // the server applies the scope and the salary rule.
         { key: "filed", title: "وثائق الموظف", show: true },
+        // §8.9, likewise. The contracts page links here.
+        { key: "contracts", title: "العقود", show: true },
         {
           key: "assignments",
           title: "سجل التعيين",
@@ -327,8 +330,13 @@ const EmployeeProfile = () => {
                   <Tab.Pane eventKey="overview">
                     <EmployeeOverview employee={current} />
                   </Tab.Pane>
-                  <Tab.Pane eventKey="filed" mountOnEnter>
+                  {/* Read again each time: a contract's signed copy is one of
+                      the papers, so an act in either tab changes the other. */}
+                  <Tab.Pane eventKey="filed" mountOnEnter unmountOnExit>
                     <EmployeeFiledDocuments employee={current} />
+                  </Tab.Pane>
+                  <Tab.Pane eventKey="contracts" mountOnEnter unmountOnExit>
+                    <EmployeeContracts employee={current} />
                   </Tab.Pane>
                   {canViewAssignments && (
                     // mountOnEnter so the nested list is not fetched until the

@@ -184,6 +184,7 @@ export const AUDITABLE_META = Object.freeze({
   job_title: { label: "مسمى وظيفي", route: () => "hr/job-titles" },
   employee_assignment: { label: "سجل تعيين", route: null },
   employee_warning: { label: "إنذار", route: null },
+  employee_contract: { label: "عقد عمل", route: null },
   // Same route: null and the same reason as the two above — a document lives
   // inside an employee profile tab and the audit row carries only the
   // document's own id, so there is no URL that opens it.
@@ -231,6 +232,7 @@ const PAPER_VALUES = Object.freeze(["hr.employees.view", "hr.employees.viewSalar
 const VALUES_PERMISSIONS_BY_TYPE = Object.freeze({
   employee: Object.freeze(["hr.employees.view", "hr.employees.viewSalary"]),
   employee_assignment: Object.freeze(["hr.assignments.view"]),
+  employee_contract: Object.freeze(["hr.employees.view"]),
   employee_document: PAPER_VALUES,
   employee_paper_upload: PAPER_VALUES,
   employee_paper_requirement: Object.freeze(["auth.audit.view"]),

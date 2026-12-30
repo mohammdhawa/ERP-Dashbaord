@@ -1,7 +1,7 @@
 import { Col, Form, Row } from "react-bootstrap";
 import { FieldError } from "../../tasks/ActModal";
 import { withType } from "./paperForm";
-import { typeOf } from "./paperTypes";
+import { takesExpiry, typeOf } from "./paperTypes";
 import { renewable } from "./recordAccess";
 
 // A paper's details, wherever HR writes them: adding, correcting, replacing,
@@ -67,15 +67,21 @@ const PaperFields = ({ form, onChange, types, errors, lockType = false, replacin
           ["expires_at", "تاريخ الانتهاء"],
         ].map(([key, label]) => (
           <Col sm={6} key={key}>
-            <Form.Label htmlFor={`paper-${key}`}>{label}</Form.Label>
-            <Form.Control
-              id={`paper-${key}`}
-              type="date"
-              value={form[key]}
-              onChange={(e) => set({ [key]: e.target.value })}
-              disabled={disabled}
-              isInvalid={Boolean(errors[key])}
-            />
+            {key === "expires_at" && !takesExpiry(types, form.type) ? (
+              <p className="small text-muted mb-0">تاريخ نهاية العقد يُسجَّل في تبويب «العقود».</p>
+            ) : (
+              <>
+                <Form.Label htmlFor={`paper-${key}`}>{label}</Form.Label>
+                <Form.Control
+                  id={`paper-${key}`}
+                  type="date"
+                  value={form[key]}
+                  onChange={(e) => set({ [key]: e.target.value })}
+                  disabled={disabled}
+                  isInvalid={Boolean(errors[key])}
+                />
+              </>
+            )}
             <FieldError>{errors[key]}</FieldError>
           </Col>
         ))}
