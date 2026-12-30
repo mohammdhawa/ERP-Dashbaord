@@ -186,7 +186,7 @@ test("auditable keys are the server's morph aliases, not shorter synonyms", () =
   assert.ok(!isKnownAuditableType("warning"));
 });
 
-test("all eleven morph aliases from API doc §9.1 are present, and only those", () => {
+test("all twelve morph aliases from API doc §9.1 are present, and only those", () => {
   // THE SERVER HAS A TEST FOR ITS OWN MAPS (AuditTargetStubTest); NOTHING
   // GUARDS THIS COPY. employee_document was missing here for the whole first
   // release — inherited from a work-order parameter table that omitted it —
@@ -199,6 +199,7 @@ test("all eleven morph aliases from API doc §9.1 are present, and only those", 
     "department",
     "employee",
     "employee_assignment",
+    "employee_contract",
     "employee_document",
     "employee_paper_requirement",
     "employee_paper_upload",
@@ -240,6 +241,7 @@ test("every target type names the module permission its values also need", () =>
     ]);
   }
   assert.deepEqual(valuesPermissionsFor("employee_paper_requirement"), ["auth.audit.view"]);
+  assert.deepEqual(valuesPermissionsFor("employee_contract"), ["hr.employees.view"]);
   assert.deepEqual(valuesPermissionsFor("employee_assignment"), ["hr.assignments.view"]);
   assert.deepEqual(valuesPermissionsFor("employee_warning"), ["hr.warnings.view"]);
   assert.deepEqual(valuesPermissionsFor("job_title"), ["hr.job_titles.view"]);

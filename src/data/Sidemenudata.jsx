@@ -524,6 +524,15 @@ export const MENUITEMS = [
         requiredPermissions: ["hr.papers.manage"],
       },
       {
+        path: `${import.meta.env.BASE_URL}hr/contracts`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "العقود",
+        requiredPermissions: ["hr.contracts.manage"],
+      },
+      {
         path: `${import.meta.env.BASE_URL}hr/job-titles`,
         type: "link",
         active: false,
@@ -549,6 +558,17 @@ export const MENUITEMS = [
         dirchange: false,
         title: "استيراد الموظفين",
         requiredPermissions: ["hr.employees.import"],
+      },
+      {
+        path: `${import.meta.env.BASE_URL}hr/contract-renewals`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "تجديد العقود",
+        // Managers by position (`creates_documents`, the tasks screens' rule).
+        requiredPermissions: [],
+        requiresAbility: "creates_documents",
       },
     ],
   },

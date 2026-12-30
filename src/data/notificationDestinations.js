@@ -109,6 +109,10 @@ const BY_TYPE = Object.freeze({
   // stay as the full text: «أوراقي» is the app's.
   "papers.waiting": () => "hr/papers",
   "papers.expiring": () => "hr/papers?tab=status",
+  // Contracts (API doc §8.9, §17.7). Likewise `contract.expiring` and
+  // `contract.renewed`, the employee's: «عقدي» is the app's.
+  "contracts.expiring": () => "hr/contracts",
+  "contract.opinion_wanted": () => "hr/contract-renewals",
   "performance.plan_opened": ({ reference }) =>
     reference?.type === "performance_improvement_plan" && reference.id ? `performance/plans/${reference.id}` : null,
 });

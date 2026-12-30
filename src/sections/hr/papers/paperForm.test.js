@@ -58,3 +58,13 @@ test("a sent file carries only what was filled in", () => {
   assert.deepEqual([...body.keys()], ["type", "title", "file"]);
   assert.equal(body.get("title"), "رخصة");
 });
+
+const CONTRACT = { value: 7, label: "عقد العمل", needs_title: false, one_copy: false, has_expiry: false, hr_adds: true, needs: null };
+
+test("عقد العمل carries no last day, stored or typed", () => {
+  const types = [...TYPES, CONTRACT];
+  const stored = formFrom({ type: CONTRACT, title: "عقد العمل", issuer: null, issued_at: "2026-01-01", expires_at: "2026-12-31" }, types);
+  assert.deepEqual([stored.issued_at, stored.expires_at, toJson(stored).expires_at], ["2026-01-01", "", null]);
+  assert.equal(withType({ ...emptyForm(6), expires_at: "2027-01-01" }, 7, types).expires_at, "");
+  assert.equal(withType({ ...emptyForm(6), expires_at: "2027-01-01" }, 8, types).expires_at, "2027-01-01");
+});

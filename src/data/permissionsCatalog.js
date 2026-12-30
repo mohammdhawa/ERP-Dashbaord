@@ -91,6 +91,11 @@ export const PERMISSIONS_CATALOG = [
     permissions: [{ name: "hr.papers.manage", label: "إدارة أوراق الموظفين" }],
   },
   {
+    module: "عقود الموظفين",
+    key: "hr.contracts",
+    permissions: [{ name: "hr.contracts.manage", label: "إدارة عقود الموظفين" }],
+  },
+  {
     module: "الحضور والانصراف",
     key: "attendance.records",
     permissions: [
@@ -265,6 +270,7 @@ export const HONOURED_FROM_SCOPED_GRANT = Object.freeze([
   "hr.warnings.update",
   "hr.warnings.delete",
   "hr.papers.manage",
+  "hr.contracts.manage",
   "auth.roles.assign",
   // Row-scoped too (PermissionReach::ROW_SCOPED): the server filters and refuses
   // rows by the grant's scope. leave.types.* is not row-scoped, so it is absent.

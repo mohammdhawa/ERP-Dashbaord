@@ -23,6 +23,8 @@ const EmployeeProfile = lazy(() => import("../sections/hr/EmployeeProfile"));
 const JobTitles = lazy(() => import("../sections/hr/JobTitles"));
 const WarningTypes = lazy(() => import("../sections/hr/WarningTypes"));
 const EmployeePapers = lazy(() => import("../sections/hr/papers/EmployeePapers"));
+const Contracts = lazy(() => import("../sections/hr/contracts/Contracts"));
+const ContractRenewals = lazy(() => import("../sections/hr/contracts/ContractRenewals"));
 const PerformanceTemplates = lazy(() => import("../sections/performance/Templates"));
 const PerformanceRules = lazy(() => import("../sections/performance/Rules"));
 const PerformanceCycles = lazy(() => import("../sections/performance/Cycles"));
@@ -607,5 +609,18 @@ export const RouteData = [
     path: `${import.meta.env.BASE_URL}hr/papers`,
     element: <EmployeePapers />,
     requiredPermissions: ["hr.papers.manage"],
+  },
+  {
+    id: 83,
+    path: `${import.meta.env.BASE_URL}hr/contracts`,
+    element: <Contracts />,
+    requiredPermissions: ["hr.contracts.manage"],
+  },
+  {
+    // The direct manager's (§17.7): the server lists whose manager the reader is.
+    id: 84,
+    path: `${import.meta.env.BASE_URL}hr/contract-renewals`,
+    element: <ContractRenewals />,
+    requiredPermissions: [],
   },
 ];

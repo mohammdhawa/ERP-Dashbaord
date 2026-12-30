@@ -19,3 +19,6 @@ export const withOffered = (query, offered) => (offered.some(({ value }) => Stri
 export const hiddenLabels = (types, has) => types.filter(({ needs }) => needs && !has(needs)).map(({ label }) => label);
 
 export const typeOf = (types, value) => types.find((type) => type.value === Number(value));
+
+/** False for one that takes no last day: when a contract ends is said on the contract itself (API doc §8.9). */
+export const takesExpiry = (types, value) => typeOf(types, value)?.has_expiry !== false;

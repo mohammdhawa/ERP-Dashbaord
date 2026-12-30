@@ -8,10 +8,11 @@ const FINAL = [403, 404, 422];
 
 // One page of a server list. Only the latest answer draws. A page an act
 // emptied gives way to the one before it, through `onPage`. `reload` reads
-// again and gives the rows, or null when they did not come.
+// again and gives the rows, or null when they did not come. `extra` is what the
+// answer says beside them, kept while another page is read.
 export const usePagedList = (path, params, onPage) => {
   const key = requestKey(path, params);
-  const [state, setState] = useState({ rows: [], meta: null, loading: true, error: null });
+  const [state, setState] = useState({ rows: [], meta: null, extra: null, loading: true, error: null });
 
   const toPage = useRef(onPage);
   toPage.current = onPage;
@@ -24,20 +25,21 @@ export const usePagedList = (path, params, onPage) => {
       try {
         const { data } = await api.get(key);
         if (mine !== seq.current) return null;
-        const rows = data.data || [];
+        const { data: list, meta, ...extra } = data;
+        const rows = list || [];
         const page = Number(new URLSearchParams(key.split("?")[1]).get("page"));
-        const instead = pageInstead({ page, rows, meta: data.meta });
+        const instead = pageInstead({ page, rows, meta });
         if (instead !== null) {
           toPage.current(instead);
           return null;
         }
-        setState({ rows, meta: data.meta || null, loading: false, error: null });
+        setState({ rows, meta: meta || null, extra, loading: false, error: null });
         return rows;
       } catch (err) {
         if (mine !== seq.current) return null;
         const { status, message, errors } = parseApiError(err);
         const error = Object.values(errors ?? {}).flat()[0] ?? message;
-        setState({ rows: [], meta: null, loading: false, error, final: FINAL.includes(status) });
+        setState((s) => ({ rows: [], meta: null, extra: s.extra, loading: false, error, final: FINAL.includes(status) }));
         return null;
       }
     },

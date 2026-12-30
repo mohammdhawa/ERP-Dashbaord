@@ -189,3 +189,11 @@ test("HR's papers open where they are acted on; the employee's are read in full"
     assert.equal(destinationOf(n(type, { type: "employee_document", id: 5 })), null, type);
   }
 });
+
+test("HR's contracts and a manager's renewals open their pages; the employee's are read in full", () => {
+  assert.equal(destinationOf(n("contracts.expiring")), "hr/contracts");
+  assert.equal(destinationOf(n("contract.opinion_wanted", { type: "employee_contract", id: 5 })), "hr/contract-renewals");
+  for (const type of ["contract.expiring", "contract.renewed"]) {
+    assert.equal(destinationOf(n(type, { type: "employee_contract", id: 5 })), null, type);
+  }
+});
