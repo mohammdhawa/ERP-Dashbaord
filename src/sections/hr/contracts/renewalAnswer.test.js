@@ -3,8 +3,18 @@ import assert from "node:assert/strict";
 import { answerProblems, startAnswer, splitRenewals, toAnswer } from "./renewalAnswer.js";
 
 test("what waits stands apart from what was answered", () => {
-  const { waiting, answered } = splitRenewals([{ id: 1, opinion: null }, { id: 2, opinion: { advice: { value: 1 } } }, { id: 3, opinion: null }]);
-  assert.deepEqual([waiting.map((r) => r.id), answered.map((r) => r.id)], [[1, 3], [2]]);
+  const rows = [
+    { id: 1, opinion: null },
+    { id: 2, opinion: { advice: { value: 1 }, by: { id: 7 } } },
+    { id: 3, opinion: null },
+    { id: 4, opinion: { advice: { value: 1 }, by: { id: 9 } } }, // the manager before's
+    { id: 5, opinion: { advice: { value: 1 }, by: null } },
+  ];
+  const split = (readerId) => Object.values(splitRenewals(rows, readerId)).map((group) => group.map((r) => r.id));
+
+  assert.deepEqual(split(7), [[1, 3, 4, 5], [2]]);
+  // Whose an opinion is cannot be told without the reader.
+  assert.deepEqual(split(undefined), [[1, 3], [2, 4, 5]]);
 });
 
 test("a reason is asked of one answer only", () => {

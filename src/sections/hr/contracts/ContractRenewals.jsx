@@ -20,9 +20,9 @@ const ContractRenewals = () => {
   const { data, loading, error, onRetry, refresh } = useReport("/me/contract-renewals", {});
   const [open, setOpen] = useState(null);
   const readerId = useSelector((state) => state.auth.user?.employee_id);
-  const { waiting, answered } = splitRenewals(data ?? []);
+  const { waiting, answered } = splitRenewals(data ?? [], readerId);
 
-  const group = (title, rows) =>
+  const group = (title, rows, waits) =>
     rows.length > 0 && (
       <Card className="custom-card">
         <Card.Header>
@@ -46,11 +46,11 @@ const ContractRenewals = () => {
                     {row.kind.label}: من <bdi dir="ltr">{row.starts_on}</bdi> إلى <bdi dir="ltr">{row.ends_on}</bdi>
                   </div>
                 </div>
-                {row.opinion && <OpinionView opinion={row.opinion} />}
+                {row.opinion && <OpinionView opinion={row.opinion} earlier={waits} />}
                 <div>
                   <button
                     type="button"
-                    className={`btn btn-sm ${row.opinion ? "btn-light" : "btn-primary"}`}
+                    className={`btn btn-sm ${waits ? "btn-primary" : "btn-light"}`}
                     onClick={() => setOpen(row)}
                     aria-label={`${act} في تجديد عقد ${row.employee.full_name}`}
                   >
@@ -76,8 +76,8 @@ const ContractRenewals = () => {
             <Card.Body className="text-muted text-center py-4">لا عقود تنتظر رأيك.</Card.Body>
           </Card>
         )}
-        {group("تنتظر رأيك", waiting)}
-        {group("أُبدي الرأي فيها", answered)}
+        {group("تنتظر رأيك", waiting, true)}
+        {group("أُبدي الرأي فيها", answered, false)}
       </StatePanel>
       {open && (
         <RenewalAnswerModal

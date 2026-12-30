@@ -4,11 +4,15 @@ export const ADVICE = { RENEW: 1, DO_NOT_RENEW: 2 };
 
 export const ADVICE_LABELS = { [ADVICE.RENEW]: "أنصح بالتجديد", [ADVICE.DO_NOT_RENEW]: "لا أنصح بالتجديد" };
 
-/** In the server's order, the soonest to end first. */
-export const splitRenewals = (rows) => ({
-  waiting: rows.filter((row) => row.opinion === null),
-  answered: rows.filter((row) => row.opinion !== null),
-});
+/**
+ * In the server's order, the soonest to end first. One only the manager before
+ * answered waits for the reader, as the server counts it; with no reader known,
+ * any opinion is taken as theirs.
+ */
+export const splitRenewals = (rows, readerId) => {
+  const waits = ({ opinion }) => opinion === null || (readerId != null && opinion.by?.id !== readerId);
+  return { waiting: rows.filter(waits), answered: rows.filter((row) => !waits(row)) };
+};
 
 /** What the form starts from: the reader's own answer, never another manager's. */
 export const startAnswer = (opinion, readerId) =>
