@@ -17,8 +17,9 @@ const COPY = {
 // The note on an approve / reject (API doc §15.4: optional, up to 500). The
 // parent performs the call and decides when to close; this modal only collects
 // the note, shows the saving state and the server's field error. `onSubmit`
-// rejects with the parsed API error ({ message, errors }).
-const DecisionModal = ({ show, mode, onHide, onSubmit }) => {
+// rejects with the parsed API error ({ message, errors }). `noteRequired` is for
+// a refusal that must say why; `warning` says what deciding brings about.
+const DecisionModal = ({ show, mode, onHide, onSubmit, noteRequired = false, warning = null }) => {
   const copy = COPY[mode] || COPY.approve;
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
@@ -34,6 +35,10 @@ const DecisionModal = ({ show, mode, onHide, onSubmit }) => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (saving) return;
+    if (noteRequired && !note.trim()) {
+      setErrors({ note: ["اكتب سبب الرفض."] });
+      return;
+    }
     setSaving(true);
     setErrors({});
     try {
@@ -62,8 +67,13 @@ const DecisionModal = ({ show, mode, onHide, onSubmit }) => {
       </Modal.Header>
       <Modal.Body>
         <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
+          {warning && (
+            <div className="alert alert-danger text-default mb-0">{warning}</div>
+          )}
           <div>
-            <Form.Label htmlFor="decision-note">ملاحظة (اختياري)</Form.Label>
+            <Form.Label htmlFor="decision-note">
+              {noteRequired ? "سبب الرفض *" : "ملاحظة (اختياري)"}
+            </Form.Label>
             <Form.Control
               id="decision-note"
               as="textarea"

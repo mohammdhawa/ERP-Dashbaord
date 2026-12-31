@@ -10,6 +10,7 @@ import React, {
 import { Helmet } from "react-helmet-async";
 import { Card, Col, Row, Spinner } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import { PageHeader, ModalFallback } from "../../components";
 import DataTableServer from "../../components/DataTableServer";
 import ProtectedElement from "../../pages/layout/ProtectedElement";
@@ -46,7 +47,9 @@ const Users = () => {
     allLoaded,
   } = useSelector((state) => state.users);
   const { user: currentUser, permissions } = useSelector((state) => state.auth);
-  const [searchQuery, setSearchQuery] = useState("");
+  // `?search=` finds one account: a return to work links here.
+  const [searchParams] = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get("search") ?? "");
   const [page, setPage] = useState(1);
   // Must be one of TablePagination's ROW_COUNT_OPTIONS (10/50/100).
   // 15 is the SERVER default, not an offered option: bound to the select

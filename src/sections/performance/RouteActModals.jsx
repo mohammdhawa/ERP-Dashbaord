@@ -5,14 +5,14 @@ import { reasonProblem, returnable } from "./evaluationView";
 
 const LIMITS = { min: 5, max: 1000 };
 
-const Reason = ({ label = "السبب", value, onChange, error, disabled }) => (
+const Reason = ({ label = "السبب", value, onChange, error, disabled, max = LIMITS.max }) => (
   <div>
     <Form.Label htmlFor="route-reason">{label} *</Form.Label>
     <Form.Control
       id="route-reason"
       as="textarea"
       rows={4}
-      maxLength={LIMITS.max}
+      maxLength={max}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       isInvalid={!!error}
@@ -25,14 +25,15 @@ const Reason = ({ label = "السبب", value, onChange, error, disabled }) => (
 // The windows of the evaluation's page. Each is mounted while open, and
 // `onSubmit` is the page's act (ActModal). This one asks for a reason alone:
 // an overdue review moved on, a reopening, a request sent back (`field="note"`).
-export const ReasonActModal = ({ title, submitLabel, text, label, field = "reason", onSubmit, onHide }) => {
+// `limits` are the server's for that reason.
+export const ReasonActModal = ({ title, submitLabel, text, label, field = "reason", limits = LIMITS, onSubmit, onHide }) => {
   const [reason, setReason] = useState("");
   return (
     <ActModal
       title={title}
       submitLabel={submitLabel}
       problems={() => {
-        const problem = reasonProblem(reason, LIMITS);
+        const problem = reasonProblem(reason, limits);
         return problem ? { [field]: problem } : {};
       }}
       onSubmit={() => onSubmit({ [field]: reason.trim() })}
@@ -41,7 +42,7 @@ export const ReasonActModal = ({ title, submitLabel, text, label, field = "reaso
       {({ errors, saving }) => (
         <>
           {text && <p className="text-muted mb-0">{text}</p>}
-          <Reason label={label} value={reason} onChange={setReason} error={errors[field]} disabled={saving} />
+          <Reason label={label} value={reason} onChange={setReason} error={errors[field]} disabled={saving} max={limits.max} />
         </>
       )}
     </ActModal>

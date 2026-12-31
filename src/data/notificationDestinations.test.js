@@ -197,3 +197,14 @@ test("HR's contracts and a manager's renewals open their pages; the employee's a
     assert.equal(destinationOf(n(type, { type: "employee_contract", id: 5 })), null, type);
   }
 });
+
+test("the end of a service opens its record, for whoever may read it", () => {
+  const record = { type: "employee_separation", id: 7 };
+  for (const type of ["approval.step_pending", "approval.step_assigned", "separation.decided", "separation.cancelled", "separations.attention"]) {
+    assert.equal(destinationOf(n(type, record)), "hr/separations/7", type);
+  }
+  // Told to someone who may not read it: no reference, the full text.
+  assert.equal(destinationOf(n("separation.cancelled", null)), null);
+  assert.equal(destinationOf(n("separation.approved", null)), null);
+  assert.equal(destinationOf(n("unit.manager_assigned", null)), null);
+});

@@ -12,6 +12,9 @@ export const employeeToOption = (e) => {
 
 // The list an employee picker walks. `accountsOnly` keeps only the people who
 // can sign in (the employee list's `has_account`): a document's recipient and a reassigned
-// approver must be able to act, and the server refuses anyone else.
-export const employeesPath = ({ accountsOnly = false } = {}) =>
-  accountsOnly ? "/hr/employees?has_account=1" : "/hr/employees";
+// approver must be able to act, and the server refuses anyone else. `activeOnly`
+// keeps those at work, for whoever is to take a post.
+export const employeesPath = ({ accountsOnly = false, activeOnly = false } = {}) => {
+  const asked = [accountsOnly && "has_account=1", activeOnly && "status=1"].filter(Boolean);
+  return asked.length ? `/hr/employees?${asked.join("&")}` : "/hr/employees";
+};

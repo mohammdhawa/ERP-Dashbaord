@@ -7,6 +7,7 @@ import {
   leaveStatusText,
   skipNote,
   reassignableSteps,
+  refusalNeedsNote,
   refreshAfterRefusal,
   requesterRoleLine,
   stagesOf,
@@ -227,4 +228,16 @@ test("approverBalanceView words one and two days", () => {
 test("approverBalanceView is nothing without a balance or a view", () => {
   assert.equal(approverBalanceView(view()), null);
   assert.equal(approverBalanceView(undefined), null);
+});
+
+test("subjectPath opens the end of a service on its own record", () => {
+  assert.equal(subjectPath({ type: "employee_separation", id: 7 }, 88), "hr/separations/7");
+  assert.equal(subjectPath({ type: "employee_separation" }, 88), null);
+});
+
+test("only the end of a service is refused with a reason", () => {
+  assert.equal(refusalNeedsNote({ type: "employee_separation", id: 7 }), true);
+  assert.equal(refusalNeedsNote({ type: "leave_request", id: 7 }), false);
+  assert.equal(refusalNeedsNote({ type: "shift_swap", id: 7 }), false);
+  assert.equal(refusalNeedsNote(null), false);
 });

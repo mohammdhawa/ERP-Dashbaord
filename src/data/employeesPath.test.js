@@ -10,3 +10,8 @@ test("the employee pickers walk the whole list by default", () => {
 test("a picker for people who must act asks for those who can sign in", () => {
   assert.equal(employeesPath({ accountsOnly: true }), "/hr/employees?has_account=1");
 });
+
+test("a picker for someone who takes a post asks for those at work", () => {
+  assert.equal(employeesPath({ activeOnly: true }), "/hr/employees?status=1");
+  assert.equal(employeesPath({ accountsOnly: true, activeOnly: true }), "/hr/employees?has_account=1&status=1");
+});

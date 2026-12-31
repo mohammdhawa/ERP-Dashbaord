@@ -186,7 +186,7 @@ test("auditable keys are the server's morph aliases, not shorter synonyms", () =
   assert.ok(!isKnownAuditableType("warning"));
 });
 
-test("all twelve morph aliases from API doc §9.1 are present, and only those", () => {
+test("all thirteen morph aliases from API doc §9.1 are present, and only those", () => {
   // THE SERVER HAS A TEST FOR ITS OWN MAPS (AuditTargetStubTest); NOTHING
   // GUARDS THIS COPY. employee_document was missing here for the whole first
   // release — inherited from a work-order parameter table that omitted it —
@@ -203,6 +203,7 @@ test("all twelve morph aliases from API doc §9.1 are present, and only those", 
     "employee_document",
     "employee_paper_requirement",
     "employee_paper_upload",
+    "employee_separation",
     "employee_warning",
     "job_title",
     "permission",
@@ -216,6 +217,10 @@ test("a document has nowhere truthful to link, like an assignment or warning", (
   // It lives inside an employee profile tab and the audit row carries only the
   // document's own id, so there is no URL that opens it.
   assert.equal(auditableRoute("employee_document", 5), null);
+});
+
+test("the end of a service opens its own record", () => {
+  assert.equal(auditableRoute("employee_separation", 7), "hr/separations/7");
 });
 
 // ── The second permission on the values (API doc §9.2) ──────────────────────
@@ -242,6 +247,7 @@ test("every target type names the module permission its values also need", () =>
   }
   assert.deepEqual(valuesPermissionsFor("employee_paper_requirement"), ["auth.audit.view"]);
   assert.deepEqual(valuesPermissionsFor("employee_contract"), ["hr.employees.view"]);
+  assert.deepEqual(valuesPermissionsFor("employee_separation"), ["hr.separations.manage"]);
   assert.deepEqual(valuesPermissionsFor("employee_assignment"), ["hr.assignments.view"]);
   assert.deepEqual(valuesPermissionsFor("employee_warning"), ["hr.warnings.view"]);
   assert.deepEqual(valuesPermissionsFor("job_title"), ["hr.job_titles.view"]);

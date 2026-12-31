@@ -25,6 +25,8 @@ const WarningTypes = lazy(() => import("../sections/hr/WarningTypes"));
 const EmployeePapers = lazy(() => import("../sections/hr/papers/EmployeePapers"));
 const Contracts = lazy(() => import("../sections/hr/contracts/Contracts"));
 const ContractRenewals = lazy(() => import("../sections/hr/contracts/ContractRenewals"));
+const Separations = lazy(() => import("../sections/hr/separations/Separations"));
+const SeparationRecord = lazy(() => import("../sections/hr/separations/SeparationRecord"));
 const PerformanceTemplates = lazy(() => import("../sections/performance/Templates"));
 const PerformanceRules = lazy(() => import("../sections/performance/Rules"));
 const PerformanceCycles = lazy(() => import("../sections/performance/Cycles"));
@@ -622,5 +624,18 @@ export const RouteData = [
     path: `${import.meta.env.BASE_URL}hr/contract-renewals`,
     element: <ContractRenewals />,
     requiredPermissions: [],
+  },
+  {
+    // HR's and المدير العام's alike (§8.10): the server says who may read it.
+    id: 85,
+    path: `${import.meta.env.BASE_URL}hr/separations/:id`,
+    element: <SeparationRecord />,
+    requiredPermissions: [],
+  },
+  {
+    id: 86,
+    path: `${import.meta.env.BASE_URL}hr/separations`,
+    element: <Separations />,
+    requiredPermissions: ["hr.separations.manage"],
   },
 ];
