@@ -35,12 +35,18 @@ const toLeaveRequest = ({ reference }) =>
 const toDocument = ({ reference }) =>
   reference?.type === "document" && reference.id ? `documents/${reference.id}` : null;
 
+// The end of someone's service opens its record (backend API doc §8.10), which
+// carries the decision. Whoever may not read it is sent no reference.
+const toSeparation = ({ reference }) =>
+  reference?.type === "employee_separation" && reference.id ? `hr/separations/${reference.id}` : null;
+
 // An approval step on an exchange opens the inbox filtered to exchanges: the
 // notification carries the exchange's id, not the approval's, so the approver
 // picks the row from the list. A leave reference still opens its own screen.
 const toApprovalTarget = (notification) =>
   toLeaveRequest(notification) ??
   toDocument(notification) ??
+  toSeparation(notification) ??
   (notification.reference?.type === "shift_swap"
     ? "approvals?subject_type=shift_swap"
     : null);
@@ -113,6 +119,11 @@ const BY_TYPE = Object.freeze({
   // `contract.renewed`, the employee's: «عقدي» is the app's.
   "contracts.expiring": () => "hr/contracts",
   "contract.opinion_wanted": () => "hr/contract-renewals",
+  // The end of a service. `separation.approved` and `unit.manager_assigned` tell
+  // people who may not read the record: the full text.
+  "separation.decided": toSeparation,
+  "separation.cancelled": toSeparation,
+  "separations.attention": toSeparation,
   "performance.plan_opened": ({ reference }) =>
     reference?.type === "performance_improvement_plan" && reference.id ? `performance/plans/${reference.id}` : null,
 });

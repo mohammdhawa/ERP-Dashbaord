@@ -11,7 +11,7 @@ import { formatAbsolute } from "../system/auditFormat";
 import ApprovalChain from "./ApprovalChain";
 import DecisionModal from "./DecisionModal";
 import ReassignModal from "./ReassignModal";
-import { reassignableSteps, refreshAfterRefusal } from "./approvalView";
+import { reassignableSteps, refreshAfterRefusal, refusalNeedsNote } from "./approvalView";
 
 // طلب للاعتماد — the general approval screen (API doc §15.3–15.5): any
 // approval by its own id, today a guard's duty exchange. The approver decides
@@ -296,6 +296,7 @@ const ApprovalRequest = () => {
       <DecisionModal
         show={Boolean(decision) && canAct}
         mode={decision || "approve"}
+        noteRequired={decision === "reject" && refusalNeedsNote(approval?.subject)}
         onHide={() => setDecision(null)}
         onSubmit={(note) => decide(decision, note)}
       />

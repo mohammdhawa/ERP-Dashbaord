@@ -18,7 +18,6 @@ import {
 import {
   GENDER_OPTIONS,
   MARITAL_STATUS_OPTIONS,
-  STATUS_OPTIONS,
   EMPLOYMENT_TYPE_OPTIONS,
   SALARY_MODE_OPTIONS,
   ACTIVITY_TYPE_OPTIONS,
@@ -28,10 +27,12 @@ import {
   GRADE_OPTIONS,
 } from "../../data/hrEnums";
 import {
+  STATUS_LEFT,
   buildEmployeePayload,
   derivedChildrenCount,
   emptyEmployeeForm,
   getEmployeeFormValues,
+  statusChoices,
   recordFieldAccess,
   untouchedSuggestionRejections,
   validateEmployeeForm,
@@ -253,6 +254,9 @@ const EmployeeFormModal = ({
   // save refreshes the single record instead of re-fetching a page nobody is
   // looking at.
   standalone = false,
+  // The end of their service is approved (§8.10), so their last day is no
+  // leftover. Known only to whoever may see it: the label allows for both.
+  leaving = false,
   onSaved,
 }) => {
   const dispatch = useDispatch();
@@ -277,6 +281,9 @@ const EmployeeFormModal = ({
     identity: hasPermission(permissions, "hr.employees.viewIdentity"),
   });
   const isEdit = Boolean(employee);
+
+  // Ending a service and bringing someone back are done on their file.
+  const hasLeft = isEdit && employee.status === STATUS_LEFT;
 
   const canReadDepartments = hasPermission(permissions, "departments.view");
   const canReadJobTitles = hasPermission(permissions, "hr.job_titles.view");
@@ -330,6 +337,13 @@ const EmployeeFormModal = ({
     }
     if (await confirmDiscardChanges()) close();
   };
+
+  const addsLeaver = !isEdit && Number(form.status) === STATUS_LEFT;
+  const statusHint = isEdit
+    ? "لإنهاء الخدمة: «إنهاء الخدمة» في سجل الموظف."
+    : addsLeaver
+      ? "بعد الحفظ، سجّل سبب انتهاء خدمته وآخر يوم عمل من سجله."
+      : undefined;
 
   const setField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -1028,22 +1042,49 @@ const EmployeeFormModal = ({
                     <Text field="workplace" label="مكان العمل" maxLength={255} />
                   </Col>
                   <Col sm={12} md={6}>
-                    <Enum
-                      field="status"
-                      label="الحالة"
-                      options={STATUS_OPTIONS}
-                    />
+                    {hasLeft ? (
+                      <>
+                        <div className="form-label">الحالة</div>
+                        <div>{employee.status_label}</div>
+                        <div className="text-muted small mt-1">
+                          يُعاد إلى العمل من سجله.
+                        </div>
+                        <Err field="status" />
+                      </>
+                    ) : (
+                      <Enum
+                        field="status"
+                        label="الحالة"
+                        options={statusChoices({ isEdit })}
+                        hint={statusHint}
+                      />
+                    )}
                   </Col>
                   <Col sm={12} md={6}>
                     <Text field="hire_date" label="تاريخ التعيين" type="date" />
                   </Col>
-                  <Col sm={12} md={6}>
-                    <Text
-                      field="termination_date"
-                      label="تاريخ انتهاء العمل"
-                      type="date"
-                    />
-                  </Col>
+                  {isEdit && !hasLeft && employee.termination_date && (
+                    <Col sm={12} md={6}>
+                      <div className="form-label">آخر يوم عمل</div>
+                      <bdi dir="ltr">{employee.termination_date}</bdi>
+                      {leaving ? (
+                        <Form.Text className="d-block">
+                          من إنهاء خدمة معتمد.
+                        </Form.Text>
+                      ) : (
+                        <Form.Check
+                          id="emp-termination_date"
+                          className="mt-1"
+                          label="مسحه، إن بقي من تعديل قديم ولم يكن من إنهاء خدمة معتمد"
+                          checked={form.clear_termination_date}
+                          onChange={(e) =>
+                            setField("clear_termination_date", e.target.checked)
+                          }
+                        />
+                      )}
+                      <Err field="termination_date" />
+                    </Col>
+                  )}
                 </Row>
               </Tab.Pane>
 

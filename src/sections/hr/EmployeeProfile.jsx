@@ -19,11 +19,18 @@ import {
   fetchEmployee,
   clearEmployee,
 } from "../../redux/actions/employeesActions";
+import { useReport } from "../performance/useReport";
 import EmployeeOverview from "./EmployeeOverview";
 import EmployeeContracts from "./EmployeeContracts";
 import EmployeeFiledDocuments from "./EmployeeFiledDocuments";
 import EmployeeAssignments from "./EmployeeAssignments";
+import EmployeeService from "./EmployeeService";
 import EmployeeWarnings from "./EmployeeWarnings";
+import ReturnToWorkModal from "./separations/ReturnToWorkModal";
+import SeparationBadge from "./separations/SeparationBadge";
+import SeparationFormModal from "./separations/SeparationFormModal";
+import { lastDayText } from "./separations/separationText";
+import { mayAsk, serviceActs, showsService } from "./separations/serviceAccess";
 import AuditTrail from "../system/AuditTrail";
 import EmployeeAttendance from "../attendance/EmployeeAttendance";
 import EmployeeSchedule from "../scheduling/EmployeeSchedule";
@@ -49,7 +56,7 @@ const EmployeeProfile = () => {
   const { current, currentLoading, currentError } = useSelector(
     (state) => state.employees
   );
-  const { permissions } = useSelector((state) => state.auth);
+  const { permissions, user } = useSelector((state) => state.auth);
 
   // Each tab gates INDEPENDENTLY. A user without a tab's permission sees the
   // profile without that tab — not an error page, and not a tab that 403s when
@@ -62,6 +69,19 @@ const EmployeeProfile = () => {
 
   const [searchParams] = useSearchParams();
   const [editOpen, setEditOpen] = useState(false);
+  // The end of their service and their return (§8.10): which window is open,
+  // and how often one of them changed something the open tab shows.
+  const [serviceOpen, setServiceOpen] = useState(null); // record | return
+  const [acted, setActed] = useState(0);
+  const asks = mayAsk({
+    held: hasPermission(permissions, "hr.separations.manage"),
+    ownEmployeeId: user?.employee_id ?? null,
+    employeeId: Number(id),
+  });
+  const service = useReport(`/hr/employees/${id}/separations`, {}, { enabled: asks });
+  const worked = useReport(`/hr/employees/${id}/periods`, {});
+  const serviceTab = showsService({ periods: worked.data?.periods, record: service.data });
+  const serviceKnown = !worked.loading && !service.loading;
 
   const load = useCallback(() => {
     dispatch(fetchEmployee(id)).catch(() => {
@@ -87,6 +107,7 @@ const EmployeeProfile = () => {
         { key: "filed", title: "وثائق الموظف", show: true },
         // §8.9, likewise. The contracts page links here.
         { key: "contracts", title: "العقود", show: true },
+        { key: "service", title: "فترات العمل", show: serviceTab },
         {
           key: "assignments",
           title: "سجل التعيين",
@@ -105,6 +126,7 @@ const EmployeeProfile = () => {
         },
       ].filter((t) => t.show),
     [
+      serviceTab,
       canViewAssignments,
       canViewWarnings,
       canViewAudit,
@@ -118,7 +140,8 @@ const EmployeeProfile = () => {
   const [activeTab, setActiveTab] = useState(() =>
     initialTabFromQuery(
       searchParams.get("tab"),
-      tabs.map((t) => t.key)
+      // Whether there is a «فترات العمل» is known only once it is read.
+      [...tabs.map((t) => t.key), "service"]
     )
   );
   // The window of that link (`?from` / `?to`), or null when it is not usable.
@@ -131,8 +154,23 @@ const EmployeeProfile = () => {
   // If the active tab disappears (permissions reloaded), fall back to overview
   // rather than rendering nothing.
   useEffect(() => {
+    if (activeTab === "service" && !serviceKnown) return;
     if (!tabs.some((t) => t.key === activeTab)) setActiveTab("overview");
-  }, [tabs, activeTab]);
+  }, [tabs, activeTab, serviceKnown]);
+
+  const acts = serviceActs({ status: current?.status, record: service.data });
+  const reread = () => {
+    load();
+    service.refresh();
+    worked.refresh();
+  };
+  // A refusal is silent: most readers may not know. A failure is not.
+  const unread = [service, worked].filter((report) => report.onRetry);
+  const serviceDone = () => {
+    setServiceOpen(null);
+    setActed((n) => n + 1);
+    reread();
+  };
 
   const header = (
     <PageHeader
@@ -140,7 +178,7 @@ const EmployeeProfile = () => {
       activepage="الموارد البشرية"
       page="ملف الموظف"
     >
-      <div className="d-flex gap-2">
+      <div className="d-flex flex-wrap gap-2">
         <button
           type="button"
           className="btn btn-light btn-wave"
@@ -162,6 +200,16 @@ const EmployeeProfile = () => {
             }
             requiredPermissions={["hr.employees.update"]}
           />
+        )}
+        {current && (acts.end || acts.complete) && (
+          <button type="button" className="btn btn-danger-light btn-wave" onClick={() => setServiceOpen("record")}>
+            {acts.complete ? "تسجيل سبب انتهاء الخدمة" : "إنهاء الخدمة"}
+          </button>
+        )}
+        {current && acts.comeBack && (
+          <button type="button" className="btn btn-success btn-wave" onClick={() => setServiceOpen("return")}>
+            إعادة إلى العمل
+          </button>
         )}
       </div>
     </PageHeader>
@@ -230,6 +278,27 @@ const EmployeeProfile = () => {
         </title>
       </Helmet>
       {header}
+
+      {/* To whoever manages the end of service alone: the server answers no
+          one else, and the employee is told by a person (design §8). */}
+      {acts.open && (
+        <div className="alert alert-warning text-default d-flex flex-wrap align-items-center gap-2">
+          <SeparationBadge state={acts.open.state} />
+          <span>
+            إنهاء الخدمة: آخر يوم عمل <bdi dir="ltr">{acts.open.last_day}</bdi> ({lastDayText(acts.open.days_left)})
+          </span>
+          <Link className="link-primary" to={`${import.meta.env.BASE_URL}hr/separations/${acts.open.id}`}>عرض</Link>
+        </div>
+      )}
+
+      {unread.length > 0 && (
+        <div className="alert alert-light d-flex flex-wrap align-items-center gap-2">
+          <span>تعذّرت قراءة فترات العمل وإنهاء الخدمة: {unread[0].error}</span>
+          <button type="button" className="btn btn-sm btn-light" onClick={() => unread.forEach((report) => report.onRetry())}>
+            إعادة المحاولة
+          </button>
+        </div>
+      )}
 
       <Row>
         <Col xl={12}>
@@ -326,7 +395,8 @@ const EmployeeProfile = () => {
                     </Nav.Item>
                   ))}
                 </Nav>
-                <Tab.Content>
+                {/* Drawn anew after an act: it moves postings and contracts too. */}
+                <Tab.Content key={acted}>
                   <Tab.Pane eventKey="overview">
                     <EmployeeOverview employee={current} />
                   </Tab.Pane>
@@ -338,6 +408,15 @@ const EmployeeProfile = () => {
                   <Tab.Pane eventKey="contracts" mountOnEnter unmountOnExit>
                     <EmployeeContracts employee={current} />
                   </Tab.Pane>
+                  {serviceTab && (
+                    <Tab.Pane eventKey="service">
+                      <EmployeeService
+                        firstHiredOn={worked.data?.first_hired_on}
+                        periods={worked.data?.periods ?? []}
+                        records={service.data?.records ?? null}
+                      />
+                    </Tab.Pane>
+                  )}
                   {canViewAssignments && (
                     // mountOnEnter so the nested list is not fetched until the
                     // tab is actually opened.
@@ -403,9 +482,22 @@ const EmployeeProfile = () => {
           close={() => setEditOpen(false)}
           employee={current}
           standalone
-          onSaved={load}
+          leaving={acts.leaving}
+          onSaved={reread}
         />
       </Suspense>
+      {serviceOpen === "record" && (
+        <SeparationFormModal
+          employee={current}
+          // The old form may have left one on someone still here: not theirs to start from.
+          lastDay={acts.complete ? current.termination_date : ""}
+          onDone={serviceDone}
+          onHide={() => setServiceOpen(null)}
+        />
+      )}
+      {serviceOpen === "return" && service.data?.return && (
+        <ReturnToWorkModal employee={current} from={service.data.return} onDone={serviceDone} onHide={() => setServiceOpen(null)} />
+      )}
     </Fragment>
   );
 };

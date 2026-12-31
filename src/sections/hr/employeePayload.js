@@ -39,6 +39,7 @@
 // The extension is required: employeePayload.test.js runs this module under
 // plain Node ESM.
 import { hasKey } from "../../utils/hasKey.js";
+import { STATUS_OPTIONS } from "../../data/hrEnums.js";
 
 const ACTIVITY_ENGINEERING = 1;
 const ACTIVITY_INDUSTRIAL = 2;
@@ -61,6 +62,8 @@ const num = (value) => (isBlank(value) ? null : Number(value));
 
 // Every input the form owns, with "" as the empty value for all of them so a
 // controlled input never flips to uncontrolled.
+export const STATUS_LEFT = 3;
+
 export const emptyEmployeeForm = Object.freeze({
   // الهوية
   employee_number: "",
@@ -102,8 +105,9 @@ export const emptyEmployeeForm = Object.freeze({
   employment_type: "",
   workplace: "",
   hire_date: "",
-  termination_date: "",
   status: "",
+  // The last day itself is not the form's to write (API doc §8.1).
+  clear_termination_date: false,
   // التصنيف والرواتب
   activity_type: "",
   organizational_grade: "",
@@ -124,6 +128,13 @@ export const emptyEmployeeForm = Object.freeze({
 // is not silently submitted as false.
 const boolToForm = (value) =>
   value === true ? "true" : value === false ? "false" : "";
+
+/**
+ * The statuses the form offers. منتهي الخدمة only when adding someone who had
+ * already left (end-of-service design §11): ending a service is not an edit.
+ */
+export const statusChoices = ({ isEdit }) =>
+  isEdit ? STATUS_OPTIONS.filter(({ value }) => value !== STATUS_LEFT) : STATUS_OPTIONS;
 
 /**
  * Seeds form state from a server record.
@@ -185,7 +196,6 @@ export const getEmployeeFormValues = (employee) => {
     employment_type: pick("employment_type"),
     workplace: pick("workplace"),
     hire_date: pick("hire_date"),
-    termination_date: pick("termination_date"),
     status: pick("status"),
 
     activity_type: pick("activity_type"),
@@ -396,9 +406,13 @@ export const buildEmployeePayload = (values, options = {}) => {
   setNullableNum("employment_type", values.employment_type);
   setNullableStr("workplace", values.workplace);
   setNullable("hire_date", values.hire_date || "");
-  setNullable("termination_date", values.termination_date || "");
-  // status is optional but NOT nullable.
-  setOmittableNum("status", values.status);
+  // A service is ended, and someone brought back, from their file (API doc
+  // §8.10). Here a last day the old form left on someone still at work can only
+  // be cleared; and the status goes only when it was changed: the service may
+  // have ended since the form was opened, and the server refuses to undo that.
+  if (isEdit && values.clear_termination_date) payload.termination_date = null;
+  if (!isEdit || !original || num(values.status) !== num(original.status))
+    setOmittableNum("status", values.status);
 
   // ---- التصنيف والرواتب (hr.employees.viewSalary) --------------------------
   // Without the permission NOT ONE of these twelve keys is sent. The editor
@@ -532,15 +546,6 @@ export const validateEmployeeForm = (values, options = {}) => {
 
   if (values.birth_date && values.birth_date >= todayStr)
     errors.birth_date = ["تاريخ الميلاد يجب أن يسبق تاريخ اليوم."];
-
-  if (
-    values.hire_date &&
-    values.termination_date &&
-    values.termination_date < values.hire_date
-  )
-    errors.termination_date = [
-      "تاريخ انتهاء العمل لا يمكن أن يسبق تاريخ التعيين.",
-    ];
 
   // Only a POSITIVE count breaks the rule. 0 does not: it is precisely what
   // buildEmployeePayload sends for a non-married employee, and what the server

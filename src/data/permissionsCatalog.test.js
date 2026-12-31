@@ -12,7 +12,7 @@ test("auth.roles.assign is in the catalogue with the server's label", () => {
   // role matrix could not grant it, and the assign card would be unreachable.
   assert.ok(ALL_PERMISSION_NAMES.includes("auth.roles.assign"));
   assert.equal(permissionLabel("auth.roles.assign"), "إسناد الأدوار للمستخدمين");
-  assert.equal(ALL_PERMISSION_NAMES.length, 60);
+  assert.equal(ALL_PERMISSION_NAMES.length, 61);
   assert.equal(permissionLabel("scheduling.view"), "عرض الورديات والجداول");
   assert.equal(permissionLabel("scheduling.manage"), "إدارة الورديات والجداول");
   assert.equal(permissionLabel("holidays.manage"), "إدارة العطل الرسمية");
@@ -104,6 +104,11 @@ test("the papers permission has the seeder's label and works over a unit", () =>
 test("the contracts permission has the seeder's label and works over a unit", () => {
   assert.equal(permissionLabel("hr.contracts.manage"), "إدارة عقود الموظفين");
   assert.deepEqual(companyOnlyPermissions(["hr.contracts.manage"]), []);
+});
+
+test("the end of service's permission has the seeder's label and works over a unit", () => {
+  assert.equal(permissionLabel("hr.separations.manage"), "إدارة إنهاء الخدمة");
+  assert.deepEqual(companyOnlyPermissions(["hr.separations.manage"]), []);
 });
 
 test("the documents permissions are in the catalogue with the seeder's labels", () => {

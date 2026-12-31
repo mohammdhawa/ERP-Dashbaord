@@ -533,6 +533,15 @@ export const MENUITEMS = [
         requiredPermissions: ["hr.contracts.manage"],
       },
       {
+        path: `${import.meta.env.BASE_URL}hr/separations`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "إنهاء الخدمة",
+        requiredPermissions: ["hr.separations.manage"],
+      },
+      {
         path: `${import.meta.env.BASE_URL}hr/job-titles`,
         type: "link",
         active: false,

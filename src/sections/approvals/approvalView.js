@@ -21,10 +21,17 @@ export const subjectPath = (subject, approvalId) => {
   if (subject?.type === "leave_request") return `leave/requests/${subject.id}`;
   // A document is decided on its own page (§20.13), never on the approval screen.
   if (subject?.type === "document" && subject.id) return `documents/${subject.id}`;
+  // So is the end of someone's service: the record holds what is still open.
+  if (subject?.type === "employee_separation" && subject.id)
+    return `hr/separations/${subject.id}`;
   if (subject?.type === "shift_swap" && approvalId)
     return `approvals/${approvalId}`;
   return null;
 };
+
+// Refusing to end a service must say why (§15.4); any other refusal may.
+export const refusalNeedsNote = (subject) =>
+  subject?.type === "employee_separation";
 
 // Steps grouped by step_order, ascending. Steps that share an order run in
 // parallel, so they belong to one stage.

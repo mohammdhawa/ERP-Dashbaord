@@ -17,11 +17,13 @@ export const addMonths = (date, n) => {
   return text(Date.UTC(year, month - 1 + n, Math.min(day, last)));
 };
 
+export const addDays = (date, n) => text(at(date) + n * DAY);
+
 export const daysBetween = (from, to) => Math.round((at(to) - at(from)) / DAY);
 
 // Arabic number agreement: one, two, 3-10, then the rest. After a hundred it
 // goes by what is over it.
-const counted = (n, [one, two, few, many, hundred]) => {
+export const counted = (n, [one, two, few, many, hundred]) => {
   if (n === 1) return one;
   if (n === 2) return two;
   const over = n % 100;
@@ -30,7 +32,7 @@ const counted = (n, [one, two, few, many, hundred]) => {
 };
 
 export const daysText = (n) => counted(n, ["يوم واحد", "يومان", "أيام", "يوماً", "يوم"]);
-const daysAfter = (n) => counted(n, ["يوم", "يومين", "أيام", "يوماً", "يوم"]);
+export const daysAfter = (n) => counted(n, ["يوم", "يومين", "أيام", "يوماً", "يوم"]);
 const monthsText = (n) => counted(n, ["شهر واحد", "شهران", "أشهر", "شهراً", "شهر"]);
 
 const wholeMonths = (from, to) => {

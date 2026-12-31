@@ -226,7 +226,7 @@ const EmployeeOverview = ({ employee }) => {
         <Field label="مكان العمل" value={employee.workplace} />
         <Field label="تاريخ التعيين" value={employee.hire_date} dir="ltr" />
         <Field
-          label="تاريخ انتهاء العمل"
+          label="آخر يوم عمل"
           value={employee.termination_date}
           dir="ltr"
         />

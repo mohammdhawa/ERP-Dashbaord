@@ -37,6 +37,7 @@ const STATUS_OPTIONS = [
 const SUBJECT_OPTIONS = [
   { value: "leave_request", label: "إجازة" },
   { value: "shift_swap", label: "تبديل مناوبة" },
+  { value: "employee_separation", label: "إنهاء خدمة" },
 ];
 
 const csv = (value) =>

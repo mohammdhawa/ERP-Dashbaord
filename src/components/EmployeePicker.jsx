@@ -12,7 +12,8 @@ import { useResourceOptions } from "../sections/departments/useResourceOptions";
 // hiding the field: a required-employee form must not lose its input silently.
 // `value` is an employee id or "" and `onChange` hands back the same shape.
 // Callers pair `inputId` with a <label htmlFor>. `accountsOnly` lists only the
-// employees who can sign in, for a choice the server refuses otherwise.
+// employees who can sign in, and `activeOnly` those at work, for a choice the
+// server refuses otherwise.
 const EmployeePicker = ({
   value,
   onChange,
@@ -20,11 +21,12 @@ const EmployeePicker = ({
   placeholder = "اختر الموظف",
   isDisabled = false,
   accountsOnly = false,
+  activeOnly = false,
 }) => {
   const { permissions } = useSelector((state) => state.auth);
   const canView = hasPermission(permissions, "hr.employees.view");
   const { options, loading, loaded, error, incomplete, reload } =
-    useResourceOptions(employeesPath({ accountsOnly }), employeeToOption, canView);
+    useResourceOptions(employeesPath({ accountsOnly, activeOnly }), employeeToOption, canView);
 
   const selected = useMemo(() => {
     if (value === "" || value === null || value === undefined) return null;

@@ -24,7 +24,8 @@ export const MARITAL_STATUS_OPTIONS = [
   { value: 4, label: "أرمل" },
 ];
 
-// 2 موقوف is SUSPENDED — it is not the old "inactive". 3 ends the service.
+// 2 موقوف is SUSPENDED — it is not the old "inactive". 3 is
+// written by the end of a service, never by an edit (API doc §8.10).
 export const STATUS_OPTIONS = [
   { value: 1, label: "نشط" },
   { value: 2, label: "موقوف" },

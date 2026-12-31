@@ -6,6 +6,7 @@ import {
   emptyEmployeeForm,
   getEmployeeFormValues,
   recordFieldAccess,
+  statusChoices,
   untouchedSuggestionRejections,
   validateEmployeeForm,
 } from "./employeePayload.js";
@@ -272,4 +273,25 @@ test("editing never sends the number, even when the form holds one", () => {
   const payload = editPayload(fullRecord(), { employee_number: "582974644", phone: "0933111222" });
   assert.equal("employee_number" in payload, false);
   assert.equal(validateEmployeeForm(getEmployeeFormValues(fullRecord()), { isEdit: true }).employee_number, undefined);
+});
+
+test("an edit sends the status only when it was changed", () => {
+  const record = { ...fullRecord(), status: 1 };
+  assert.equal("status" in editPayload(record), false);
+  assert.equal(editPayload(record, { status: 2 }).status, 2);
+  assert.equal("status" in editPayload({ ...record, status: 3 }, { phone: "0991" }), false);
+});
+
+test("the last day is never written, only cleared where the old form left one", () => {
+  const record = { ...fullRecord(), status: 1, termination_date: "2026-01-31" };
+  assert.equal("termination_date" in editPayload(record), false);
+  assert.equal(editPayload(record, { clear_termination_date: true }).termination_date, null);
+  const added = buildEmployeePayload({ ...emptyEmployeeForm, status: 3, clear_termination_date: true }, { isEdit: false });
+  assert.equal(added.status, 3);
+  assert.equal("termination_date" in added, false);
+});
+
+test("a service is not ended from the form", () => {
+  assert.deepEqual(statusChoices({ isEdit: true }).map((o) => o.value), [1, 2]);
+  assert.deepEqual(statusChoices({ isEdit: false }).map((o) => o.value), [1, 2, 3]);
 });

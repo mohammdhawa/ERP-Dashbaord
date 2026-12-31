@@ -258,7 +258,7 @@ Run these checks on at least Departments, Employees, Job Titles, Users, Roles, N
 | EFORM-021 | Enter activity/grade first, then choose a title with defaults. | Explicit user values are not overwritten by later title selection. |
 | EFORM-022 | Under a scoped salary account, choose a title whose suggested classification is not writable. | The form handles the suggestion safely; if the server rejects untouched suggestions, it retries/recovers as designed without losing the employee or inventing authorization. |
 | EFORM-023 | Select each employment type and status value, set workplace, and clear optional work fields. | Values map to their correct labels and persist without enum drift. |
-| EFORM-024 | Test hire date with blank/valid values; set termination before, equal to, and after hire date; clear it. | Termination earlier than hire is rejected; equal/later behavior follows the contract; cleared termination does not remain stale. |
+| EFORM-024 | Test hire date with blank/valid values. The last day is no longer the form's (2026-12-31): see E2E-144. | A blank or valid hire date follows the contract; no last day can be typed. |
 | EFORM-025 | Edit only department, only title, and only organizational grade on separate employees. | Each effective organizational change automatically records an internal-transfer assignment dated today, without duplicate assignment entries. |
 | EFORM-026 | Edit non-organizational fields only. | No spurious assignment is created. |
 
@@ -730,6 +730,36 @@ Accounts: HR over the whole company with `hr.contracts.manage`, `hr.papers.manag
 
 **Walked 2026-12-30** on a throwaway database (30 people, 10 contracts), at the branch `contracts-dashboard`: E2E-118–E2E-130. **Not walked:** pressing «تراجع» while «التالي دون حفظ» is still looking through other pages; a browser other than Chromium. The walk found and fixed: someone who moved up a page because a colleague recorded another was never offered; the button on «بلا عقد» was off the screen beside two empty columns; the shortening sentence was faint and its dates read back to front. **Later the same day,** on the branch `contracts-new-manager`, E2E-128's row for a new manager was moved to «تنتظر رأيك» and looked at with made-up answers from the server, not walked against a real one.
 
+### 18.10 End of service (added 2026-12-31)
+
+Accounts: HR over the whole company with `hr.separations.manage`, `hr.employees.viewSalary`, the employees' and the accounts' permissions (`S-HR`); one with `hr.separations.manage` and `hr.employees.view` over one unit (`S-UNIT`); المدير العام with no permission (`S-GM`); one with `hr.employees.view` alone (`S-READ`); the system administrator (`S-ADM`). Data: two managers of units; someone with an open task, a series, a request waiting for them, an evaluation, their own leave and exchange undecided, and leave approved for later; three people منتهي الخدمة with no record, one with no last day, one with no account, one whose unit was dissolved; someone at work with a last day left by the old form. Each row is **not executed** until walked.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-131 | As `S-HR`, a record, «إنهاء الخدمة»: save it empty; try each reason, with a last day to come and one gone. | Each problem beside its field. «نقل إلى شركة شقيقة» asks for the company and «أخرى» for an explanation. Before saving it says what will happen: sent to المدير العام, approved at once, or ended now, with «إنهاء الخدمة الآن» and that the account goes. |
+| E2E-132 | Answer the company, then change the reason, and save. | Only what is on screen is sent. The file says the state and the last day at its top; the button is gone. |
+| E2E-133 | As `S-GM`, open it from «الموافقات», then from the notification; refuse with no reason, then with one. | The record, with what is still open. «اكتب سبب الرفض.»; then «مرفوض» with the reason, and `S-HR`'s notification opens it. HR may record it again. |
+| E2E-134 | Approve one whose last day has passed. | The window says the service ends at once and the account is disabled; so it does. |
+| E2E-135 | Approve one to come, let its day pass and run `hr:separations-close`. | «مغلق», with what was open on that day. The account is disabled. |
+| E2E-136 | A unit's manager: save with nobody chosen; name the next one; «تغيير من يتسلّم الوحدة» to «تبقى شاغرة» before the last day. | It asks. The unit moves only when the service ends, to whom was chosen last; the page says who took it, or that it is empty. |
+| E2E-137 | Cancel one that waits, and one approved, with a reason of one letter and then a whole one. | «اكتب 3 أحرف على الأقل.»; then «ملغى» with the reason and by whom. |
+| E2E-138 | Open the cancel window; `S-GM` refuses meanwhile; confirm. | «لم يعد إنهاء الخدمة مفتوحاً: مرفوض.», and the page shows the refusal. |
+| E2E-139 | «تصحيح» on a closed one: a reason that asks for more, a day to come, then a day gone. | Asks for the explanation; refuses the day to come; then the record and the employee's last day change, and nothing else. |
+| E2E-140 | «إنهاء الخدمة»: each tab, then from «بلا سبب مسجَّل» straight to «مغلق»; the unit, the reason, the dates and a name. | The page stays up. The counts follow the filters. Back from a record returns to the same list. |
+| E2E-141 | «تسجيل السبب» for someone with a last day and someone without. | The day is there, or asked for. It says that the reason alone is recorded. They leave the tab. |
+| E2E-142 | «إعادة إلى العمل»: with no date, one too early, today; then someone with no account, and one whose unit was dissolved. | It starts from what they left. For a day gone it says the days count as absence. The window then says the account is still disabled, with a link to that one account, or that there is none. A dissolved unit is asked for. |
+| E2E-143 | «فترات العمل» after a return, as `S-HR` and as `S-READ`. | The first hiring and both periods, the last day counted. The reason and the records are for `S-HR` alone. Someone with one period and no record has no such tab. |
+| E2E-144 | The employee form: add someone منتهي الخدمة; edit someone who left; clear a last day left on someone at work. | Adding says to record the reason after saving. Editing offers no منتهي الخدمة; whoever left shows the state as text. The leftover day can only be cleared. |
+| E2E-145 | Open the form, change the phone; another in HR ends the service; save. | The phone is saved, the service stays ended, and the file offers «إعادة إلى العمل». |
+| E2E-146 | Someone who is leaving: make them a unit's manager, name them as the next one, delete their record. | The server's sentence each time. |
+| E2E-147 | As `S-HR` and `S-ADM`, one's own file and one's own record by address. | No button, no line, no tab; «العنصر المطلوب غير موجود.» |
+| E2E-148 | As `S-UNIT`: the page, a record outside the unit, a return. As `S-READ`: the menu and `/hr/separations` by address. | Only the unit's people; refused outside. The return shows the unit and title as text, and no grade. No menu item, and the page is refused. |
+| E2E-149 | Someone with everything open; change the last day past the approved leave. | A line for each with what happens to it, titles as typed (`<b>` shows). The leave line goes. |
+| E2E-150 | The audit log's row for a record; the notifications «موظف لديك تنتهي خدمته» and «أصبحت مديراً لوحدة». | The first opens the record. The other two open their text, not a record. |
+| E2E-151 | Each screen and window at a phone's width, and in dark mode. | Readable, with no sideways page scroll. |
+
+**Walked 2026-12-31** on a throwaway database (21 people), at the branch `end-of-service-dashboard`: E2E-131–E2E-151, except as follows. E2E-146 was asked of the server, not pressed in the screens. In E2E-149 a document waiting for a signature was not made. No browser other than Chromium. The walk found and fixed: going from «بلا سبب مسجَّل» to another tab emptied the whole page; a period's length was a day short; links looked like plain text; after E2E-145 the file did not offer the return. **After the review, the same day,** these were added and looked at again: the employee form no longer offers to clear an approved last day; a decision on a request HR has just cancelled says so; a file whose end of service could not be read says so, with «إعادة المحاولة»; a refused or cancelled record names nobody for the unit. Not looked at: the sentence shown while it is not known whether the reader is المدير العام; the account's state behind «فتح الحساب» after the users had been searched; a refusal about the unit for someone made a manager while the form was open.
+
 ## 19. Release completion and traceability
 
 A release candidate is not manually approved until:
@@ -764,6 +794,7 @@ A release candidate is not manually approved until:
 | Tasks | E2E-039–E2E-051 |
 | The employee file | E2E-104–E2E-117 |
 | Contracts | E2E-118–E2E-130 |
+| End of service | E2E-131–E2E-151 |
 
 ### Exact route inventory
 
@@ -819,6 +850,8 @@ A release candidate is not manually approved until:
 | `/hr/papers` | `hr.papers.manage` | E2E-109–E2E-117 |
 | `/hr/contracts` | `hr.contracts.manage` | E2E-118–E2E-122, E2E-126–E2E-130 |
 | `/hr/contract-renewals` | Authenticated; the server lists whose direct manager the reader is | E2E-128–E2E-130 |
+| `/hr/separations` | `hr.separations.manage` | E2E-140, E2E-141, E2E-148 |
+| `/hr/separations/:id` | Authenticated; the server decides: HR over the person, or whoever decides the request; never one's own | E2E-133–E2E-139, E2E-147, E2E-148 |
 
 ### Exact permission catalogue checklist
 
@@ -832,6 +865,7 @@ For each row, verify the role matrix label, whether the user can see the related
 | Job titles | `hr.job_titles.view`, `hr.job_titles.create`, `hr.job_titles.update`, `hr.job_titles.delete` |
 | Employee papers | `hr.papers.manage` |
 | Employee contracts | `hr.contracts.manage` |
+| End of service | `hr.separations.manage` |
 | Assignments | `hr.assignments.view`, `hr.assignments.create` |
 | Warnings | `hr.warnings.view`, `hr.warnings.create`, `hr.warnings.update`, `hr.warnings.delete`, `hr.warning_types.manage` |
 | Users | `auth.users.view`, `auth.users.create`, `auth.users.update`, `auth.users.delete` |
@@ -842,5 +876,5 @@ For each row, verify the role matrix label, whether the user can see the related
 | Tasks | `tasks.statistics.view` (giving, doing and reviewing tasks are not permissions: the org tree decides) |
 | Performance | `performance.cycles.manage`, `performance.templates.manage`, `performance.evaluations.score`, `performance.evaluations.view`, `performance.reports.view` (the manager's entry, review and approval follow position) |
 
-**Total:** 449 unique executable manual scenarios, all initiated and judged through the dashboard UI.
+**Total:** 470 unique executable manual scenarios, all initiated and judged through the dashboard UI.
 <!-- End of manual test pack. -->
