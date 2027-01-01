@@ -27,6 +27,9 @@ const Contracts = lazy(() => import("../sections/hr/contracts/Contracts"));
 const ContractRenewals = lazy(() => import("../sections/hr/contracts/ContractRenewals"));
 const Separations = lazy(() => import("../sections/hr/separations/Separations"));
 const SeparationRecord = lazy(() => import("../sections/hr/separations/SeparationRecord"));
+const AdministrativeRequests = lazy(() => import("../sections/hr/requests/AdministrativeRequests"));
+const RequestTypes = lazy(() => import("../sections/hr/requests/RequestTypes"));
+const AdministrativeRequest = lazy(() => import("../sections/hr/requests/AdministrativeRequest"));
 const PerformanceTemplates = lazy(() => import("../sections/performance/Templates"));
 const PerformanceRules = lazy(() => import("../sections/performance/Rules"));
 const PerformanceCycles = lazy(() => import("../sections/performance/Cycles"));
@@ -637,5 +640,25 @@ export const RouteData = [
     path: `${import.meta.env.BASE_URL}hr/separations`,
     element: <Separations />,
     requiredPermissions: ["hr.separations.manage"],
+  },
+  {
+    // HR's, the approver's and the sender's alike (§24): the server says who may read it.
+    id: 87,
+    path: `${import.meta.env.BASE_URL}hr/requests/:id`,
+    element: <AdministrativeRequest />,
+    requiredPermissions: [],
+  },
+  {
+    id: 88,
+    path: `${import.meta.env.BASE_URL}hr/requests`,
+    element: <AdministrativeRequests />,
+    requiredPermissions: ["hr.requests.view"],
+  },
+  {
+    // A static segment, so it wins over hr/requests/:id.
+    id: 89,
+    path: `${import.meta.env.BASE_URL}hr/requests/types`,
+    element: <RequestTypes />,
+    requiredPermissions: ["hr.requests.types.manage"],
   },
 ];

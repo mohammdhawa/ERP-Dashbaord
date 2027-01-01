@@ -12,7 +12,7 @@ test("auth.roles.assign is in the catalogue with the server's label", () => {
   // role matrix could not grant it, and the assign card would be unreachable.
   assert.ok(ALL_PERMISSION_NAMES.includes("auth.roles.assign"));
   assert.equal(permissionLabel("auth.roles.assign"), "إسناد الأدوار للمستخدمين");
-  assert.equal(ALL_PERMISSION_NAMES.length, 61);
+  assert.equal(ALL_PERMISSION_NAMES.length, 63);
   assert.equal(permissionLabel("scheduling.view"), "عرض الورديات والجداول");
   assert.equal(permissionLabel("scheduling.manage"), "إدارة الورديات والجداول");
   assert.equal(permissionLabel("holidays.manage"), "إدارة العطل الرسمية");
@@ -76,6 +76,7 @@ test("the company-only set matches the server's, written out in full", () => {
     "hr.job_titles.create",
     "hr.job_titles.delete",
     "hr.job_titles.update",
+    "hr.requests.types.manage",
     "hr.warning_types.manage",
     "leave.types.create",
     "leave.types.delete",
@@ -148,4 +149,10 @@ test("the evaluation's permissions and warning types, with the server's labels",
     companyOnlyPermissions(["hr.warning_types.manage", "performance.cycles.manage", "performance.templates.manage"]),
     ["hr.warning_types.manage", "performance.cycles.manage", "performance.templates.manage"]
   );
+});
+
+test("the administrative requests: read by unit, their types company-wide", () => {
+  assert.equal(permissionLabel("hr.requests.view"), "عرض الطلبات الإدارية");
+  assert.equal(permissionLabel("hr.requests.types.manage"), "إدارة أنواع الطلبات");
+  assert.deepEqual(companyOnlyPermissions(["hr.requests.view", "hr.requests.types.manage"]), ["hr.requests.types.manage"]);
 });

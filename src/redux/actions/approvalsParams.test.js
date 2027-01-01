@@ -149,3 +149,9 @@ test("the HR list narrows by status and sorts by decision date", () => {
 test("the inbox is filtered by the end of a service", () => {
   assert.equal(buildInboxParams("pending", 1, 15, { subject_type: "employee_separation" }).subject_type, "employee_separation");
 });
+
+test("both lists are filtered by administrative requests", () => {
+  const f = { subject_type: "administrative_request" };
+  assert.equal(buildInboxParams("pending", 1, 15, f).subject_type, "administrative_request");
+  assert.equal(buildApprovalListParams(1, 15, f).subject_type, "administrative_request");
+});

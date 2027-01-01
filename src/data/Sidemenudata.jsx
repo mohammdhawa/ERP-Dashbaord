@@ -542,6 +542,15 @@ export const MENUITEMS = [
         requiredPermissions: ["hr.separations.manage"],
       },
       {
+        path: `${import.meta.env.BASE_URL}hr/requests`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "الطلبات الإدارية",
+        requiredPermissions: ["hr.requests.view"],
+      },
+      {
         path: `${import.meta.env.BASE_URL}hr/job-titles`,
         type: "link",
         active: false,
@@ -558,6 +567,15 @@ export const MENUITEMS = [
         dirchange: false,
         title: "أنواع الإنذارات",
         requiredPermissions: ["hr.warning_types.manage"],
+      },
+      {
+        path: `${import.meta.env.BASE_URL}hr/requests/types`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "أنواع الطلبات",
+        requiredPermissions: ["hr.requests.types.manage"],
       },
       {
         path: `${import.meta.env.BASE_URL}hr/employees/import`,

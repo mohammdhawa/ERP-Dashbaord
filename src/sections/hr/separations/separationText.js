@@ -47,6 +47,7 @@ export const handoverLines = ({ tasks, series, approvals, documents, evaluations
     { key: "series", n: series, words: TASKS, label: "مهام متكررة مسندة إليه", todo: "تتوقف وحدها." },
     { key: "leaves", n: own_requests.leaves, words: REQUESTS, label: "طلبات إجازة له بلا قرار", todo: CLOSES },
     { key: "swaps", n: own_requests.swaps, words: REQUESTS, label: "طلبات تبديل له بلا قرار", todo: CLOSES },
+    { key: "requests", n: own_requests.requests, words: REQUESTS, label: "طلبات إدارية له بلا قرار", todo: CLOSES },
     { key: "leave_after", n: leave_after.length, label: "إجازات معتمدة بعد آخر يوم", todo: "لا شيء مطلوب.", dates: leave_after },
     { key: "leave_left", n: leave_left, label: "بقي من إجازات السنة", todo: "تسوّيه الموارد البشرية." },
   ]

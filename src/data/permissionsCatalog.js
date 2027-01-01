@@ -1,4 +1,4 @@
-// Permission catalogue (API doc §2) — 58 rows: 55 route-level + 3 field-level.
+// Permission catalogue (API doc §2) — 63 rows, 3 of them field-level.
 // Format: {module}.{resource}.{action}
 //
 // Arabic labels come from the backend seeder. No endpoint serves permission
@@ -99,6 +99,16 @@ export const PERMISSIONS_CATALOG = [
     module: "إنهاء الخدمة",
     key: "hr.separations",
     permissions: [{ name: "hr.separations.manage", label: "إدارة إنهاء الخدمة" }],
+  },
+  {
+    module: "الطلبات الإدارية",
+    key: "hr.requests",
+    note: "الموافقة والرفض لا يحتاجان صلاحية: يقرّر صاحب الخطوة في مسار الاعتماد.",
+    permissions: [
+      { name: "hr.requests.view", label: "عرض الطلبات الإدارية" },
+      // Company-only: the types are everybody's.
+      { name: "hr.requests.types.manage", label: "إدارة أنواع الطلبات" },
+    ],
   },
   {
     module: "الحضور والانصراف",
@@ -277,6 +287,7 @@ export const HONOURED_FROM_SCOPED_GRANT = Object.freeze([
   "hr.papers.manage",
   "hr.contracts.manage",
   "hr.separations.manage",
+  "hr.requests.view",
   "auth.roles.assign",
   // Row-scoped too (PermissionReach::ROW_SCOPED): the server filters and refuses
   // rows by the grant's scope. leave.types.* is not row-scoped, so it is absent.

@@ -24,14 +24,20 @@ export const subjectPath = (subject, approvalId) => {
   // So is the end of someone's service: the record holds what is still open.
   if (subject?.type === "employee_separation" && subject.id)
     return `hr/separations/${subject.id}`;
+  // And an administrative request: the fields before and after, and its files.
+  if (subject?.type === "administrative_request" && subject.id)
+    return `hr/requests/${subject.id}`;
   if (subject?.type === "shift_swap" && approvalId)
     return `approvals/${approvalId}`;
   return null;
 };
 
-// Refusing to end a service must say why (§15.4); any other refusal may.
+// Refusing to end a service, or an administrative request, must say why (§15.4);
+// any other refusal may.
+const REFUSED_WITH_REASON = ["employee_separation", "administrative_request"];
+
 export const refusalNeedsNote = (subject) =>
-  subject?.type === "employee_separation";
+  REFUSED_WITH_REASON.includes(subject?.type);
 
 // Steps grouped by step_order, ascending. Steps that share an order run in
 // parallel, so they belong to one stage.

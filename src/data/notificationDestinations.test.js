@@ -208,3 +208,11 @@ test("the end of a service opens its record, for whoever may read it", () => {
   assert.equal(destinationOf(n("separation.approved", null)), null);
   assert.equal(destinationOf(n("unit.manager_assigned", null)), null);
 });
+
+test("an administrative request opens its page, for its approver and whoever sent it", () => {
+  const request = { type: "administrative_request", id: 7 };
+  for (const type of ["approval.step_pending", "approval.step_assigned", "request.approved", "request.rejected"]) {
+    assert.equal(destinationOf(n(type, request)), "hr/requests/7", type);
+    assert.equal(destinationOf(n(type, null)), null, type);
+  }
+});

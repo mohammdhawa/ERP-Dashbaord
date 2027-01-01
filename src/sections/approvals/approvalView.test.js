@@ -235,9 +235,15 @@ test("subjectPath opens the end of a service on its own record", () => {
   assert.equal(subjectPath({ type: "employee_separation" }, 88), null);
 });
 
-test("only the end of a service is refused with a reason", () => {
+test("the end of a service and an administrative request are refused with a reason", () => {
   assert.equal(refusalNeedsNote({ type: "employee_separation", id: 7 }), true);
+  assert.equal(refusalNeedsNote({ type: "administrative_request", id: 7 }), true);
   assert.equal(refusalNeedsNote({ type: "leave_request", id: 7 }), false);
   assert.equal(refusalNeedsNote({ type: "shift_swap", id: 7 }), false);
   assert.equal(refusalNeedsNote(null), false);
+});
+
+test("subjectPath opens an administrative request on its own page", () => {
+  assert.equal(subjectPath({ type: "administrative_request", id: 7 }, 88), "hr/requests/7");
+  assert.equal(subjectPath({ type: "administrative_request" }, 88), null);
 });

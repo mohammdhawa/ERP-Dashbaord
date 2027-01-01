@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Col, Form, Row } from "react-bootstrap";
 import Select from "react-select";
 import { useSelector } from "react-redux";
@@ -38,6 +38,7 @@ const SUBJECT_OPTIONS = [
   { value: "leave_request", label: "إجازة" },
   { value: "shift_swap", label: "تبديل مناوبة" },
   { value: "employee_separation", label: "إنهاء خدمة" },
+  { value: "administrative_request", label: "طلب إداري" },
 ];
 
 const csv = (value) =>
