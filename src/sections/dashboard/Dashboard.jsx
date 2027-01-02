@@ -3,7 +3,7 @@ import { Card, Col, Row } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { useSelector } from "react-redux";
-import { hasPermission } from "../../data/permissionsCatalog";
+import { HR_HOME_PERMISSIONS, hasPermission } from "../../data/permissionsCatalog";
 
 // Phase-1 landing page: a permission-aware launcher into the ERP modules.
 // (No aggregate/statistics endpoints exist yet in the Phase-1 API.)
@@ -23,6 +23,14 @@ const MODULES = [
     color: "success",
     path: "/hr/employees",
     permission: "hr.employees.view",
+  },
+  {
+    title: "لوحة الموارد البشرية",
+    description: "أرقام اليوم، وما ينتظر الموارد البشرية",
+    icon: "ri-dashboard-3-line",
+    color: "danger",
+    path: "/hr/home",
+    permission: HR_HOME_PERMISSIONS,
   },
   {
     title: "المستخدمين",

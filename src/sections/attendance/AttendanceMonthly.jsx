@@ -1,4 +1,4 @@
-import React, {
+import {
   Fragment,
   useCallback,
   useEffect,
@@ -11,6 +11,7 @@ import { Card, Col, Row } from "react-bootstrap";
 import { useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageHeader } from "../../components";
+import ExportButton from "../../components/ExportButton";
 import SortableTh from "../../components/SortableTh";
 import StatePanel from "../../components/StatePanel";
 import api from "../../redux/api";
@@ -18,6 +19,7 @@ import { buildMonthlyParams } from "../../redux/actions/attendanceParams";
 import { hasPermission } from "../../data/permissionsCatalog";
 import { parseApiError } from "../../utils/apiHelpers";
 import { toastNotify } from "../../utils";
+import { canExport } from "../../utils/listExport";
 import CountedNote from "./CountedNote";
 import { formatMinutes } from "./minutesText.js";
 import MonthlyFilterBar from "./MonthlyFilterBar";
@@ -198,6 +200,17 @@ const AttendanceMonthly = () => {
         activepage="الحضور والانصراف"
         page="التقرير الشهري"
       >
+        <ExportButton
+          path="/attendance/report/monthly"
+          params={buildMonthlyParams(query)}
+          title="التقرير الشهري"
+          ready={canExport({
+            loading: loading || refreshing,
+            error,
+            total: report?.rows.length,
+            problem,
+          })}
+        />
         <button
           type="button"
           className="btn btn-light btn-wave"

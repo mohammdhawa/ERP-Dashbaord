@@ -5,7 +5,9 @@ import { useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageHeader } from "../../../components";
 import DataTableServer from "../../../components/DataTableServer";
+import ExportButton from "../../../components/ExportButton";
 import { hasPermission } from "../../../data/permissionsCatalog";
+import { canExport } from "../../../utils/listExport";
 import EmployeeCell from "../papers/EmployeeCell";
 import { usePagedList } from "../papers/usePagedList";
 import SeparationFormModal from "./SeparationFormModal";
@@ -82,7 +84,9 @@ const Separations = () => {
       <Helmet>
         <title>{TITLE}</title>
       </Helmet>
-      <PageHeader homepage={TITLE} activepage="الموارد البشرية" page={TITLE} />
+      <PageHeader homepage={TITLE} activepage="الموارد البشرية" page={TITLE}>
+        <ExportButton path="/hr/separations" params={separationsParams(query)} title={TITLE} ready={canExport({ loading, error, total: meta?.total })} />
+      </PageHeader>
       <Card className="custom-card">
         <Card.Body>
           <Nav variant="tabs" className="mb-3" activeKey={query.tab} onSelect={(tab) => tab !== query.tab && go({ tab })}>

@@ -1,4 +1,5 @@
 import { lazy } from "react";
+import { HR_HOME_PERMISSIONS } from "./permissionsCatalog";
 
 // ROUTES ARE CODE-SPLIT, ONE CHUNK PER SCREEN.
 //
@@ -23,6 +24,7 @@ const EmployeeProfile = lazy(() => import("../sections/hr/EmployeeProfile"));
 const JobTitles = lazy(() => import("../sections/hr/JobTitles"));
 const WarningTypes = lazy(() => import("../sections/hr/WarningTypes"));
 const EmployeePapers = lazy(() => import("../sections/hr/papers/EmployeePapers"));
+const HrHome = lazy(() => import("../sections/hr/home/HrHome"));
 const Contracts = lazy(() => import("../sections/hr/contracts/Contracts"));
 const ContractRenewals = lazy(() => import("../sections/hr/contracts/ContractRenewals"));
 const Separations = lazy(() => import("../sections/hr/separations/Separations"));
@@ -660,5 +662,11 @@ export const RouteData = [
     path: `${import.meta.env.BASE_URL}hr/requests/types`,
     element: <RequestTypes />,
     requiredPermissions: ["hr.requests.types.manage"],
+  },
+  {
+    id: 90,
+    path: `${import.meta.env.BASE_URL}hr/home`,
+    element: <HrHome />,
+    requiredPermissions: HR_HOME_PERMISSIONS,
   },
 ];

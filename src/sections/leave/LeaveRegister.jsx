@@ -1,4 +1,4 @@
-import React, {
+import {
   Fragment,
   Suspense,
   lazy,
@@ -13,11 +13,14 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageHeader, ModalFallback } from "../../components";
 import DataTableServer from "../../components/DataTableServer";
+import ExportButton from "../../components/ExportButton";
 import ProtectedElement from "../../pages/layout/ProtectedElement";
 import {
   fetchRegister,
   registerViewKey,
 } from "../../redux/actions/leaveRegisterActions";
+import { buildRegisterParams } from "../../redux/actions/leaveParams";
+import { canExport } from "../../utils/listExport";
 import { formatAbsolute } from "../system/auditFormat";
 import { leaveActions, leaveStatusText } from "../approvals/approvalView";
 import LeaveRegisterFilters from "./LeaveRegisterFilters";
@@ -217,7 +220,19 @@ const LeaveRegister = () => {
         homepage="سجل الإجازات"
         activepage="الإجازات"
         page="سجل الإجازات"
-      />
+      >
+        <ExportButton
+          path="/leave/requests"
+          params={buildRegisterParams(page, itemsPerPage, queryFilters)}
+          title="سجل الإجازات"
+          ready={canExport({
+            loading: fetchLoading || !settled,
+            error,
+            total: meta?.total,
+            problem,
+          })}
+        />
+      </PageHeader>
 
       <Row>
         <Col xl={12}>

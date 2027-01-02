@@ -155,3 +155,9 @@ test("both lists are filtered by administrative requests", () => {
   assert.equal(buildInboxParams("pending", 1, 15, f).subject_type, "administrative_request");
   assert.equal(buildApprovalListParams(1, 15, f).subject_type, "administrative_request");
 });
+
+test("with_hr is sent by the HR list alone, and only when asked", () => {
+  assert.equal(buildApprovalListParams(1, 15, { with_hr: "1" }).with_hr, 1);
+  assert.equal("with_hr" in buildApprovalListParams(1, 15, { with_hr: "" }), false);
+  assert.equal("with_hr" in buildInboxParams("pending", 1, 15, { with_hr: "1" }), false);
+});

@@ -1,4 +1,4 @@
-import React, {
+import {
   Fragment,
   useCallback,
   useEffect,
@@ -13,13 +13,21 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageHeader, ModalFallback } from "../../components";
 import DataTableServer from "../../components/DataTableServer";
+import ExportButton from "../../components/ExportButton";
 import ProtectedElement from "../../pages/layout/ProtectedElement";
 import EmployeeFilters from "./EmployeeFilters";
 import { hasKey } from "../../utils/hasKey";
+import { canExport } from "../../utils/listExport";
 import {
   fetchEmployees,
   deleteEmployee,
 } from "../../redux/actions/employeesActions";
+import {
+  EMPTY_EMPLOYEE_FILTERS,
+  buildEmployeesParams,
+  employeeFiltersFromSearch,
+  employeeFiltersProblem,
+} from "../../redux/actions/employeesParams";
 
 const EmployeeFormModal = lazy(() => import("./EmployeeFormModal"));
 
@@ -131,15 +139,6 @@ const buildColumns = ({ canViewIdentity }) =>
     },
   ].filter(Boolean);
 
-const EMPTY_FILTERS = {
-  status: "",
-  department_id: "",
-  job_title_id: "",
-  activity_type: "",
-  search: "",
-  sort: "",
-};
-
 const Employees = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -158,18 +157,18 @@ const Employees = () => {
 
   // The job-titles catalogue links here with ?job_title_id=N to answer "which
   // units use this title?", since that catalogue holds no unit of its own.
-  // Seeding from the query string is what makes that link actually filter.
+  // HR's home opens it on each of its numbers. Seeding from the query string is
+  // what makes those links actually filter.
   const [searchParams, setSearchParams] = useSearchParams();
   const [page, setPage] = useState(() => Number(searchParams.get("page")) || 1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [filters, setFilters] = useState(() => {
-    const seeded = { ...EMPTY_FILTERS };
-    Object.keys(EMPTY_FILTERS).forEach((key) => {
-      const value = searchParams.get(key);
-      if (value != null && value !== "") seeded[key] = value;
-    });
-    return seeded;
-  });
+  const [filters, setFilters] = useState(() =>
+    employeeFiltersFromSearch((key) => searchParams.get(key), {
+      salary: permissions.includes("hr.employees.viewSalary"),
+    })
+  );
+  // Dates the wrong way round are a 422: shown, never requested.
+  const problem = employeeFiltersProblem(filters);
 
   // The URL is written back as well as read. Seeding on mount alone meant a
   // filtered view could be arrived at but never returned to: refreshing, using
@@ -192,8 +191,9 @@ const Employees = () => {
   const [editingEmployee, setEditingEmployee] = useState(null);
 
   const load = useCallback(() => {
+    if (problem) return;
     dispatch(fetchEmployees(page, itemsPerPage, filters));
-  }, [dispatch, page, itemsPerPage, filters]);
+  }, [dispatch, page, itemsPerPage, filters, problem]);
 
   useEffect(() => {
     load();
@@ -207,7 +207,7 @@ const Employees = () => {
   };
   const handleFilterReset = () => {
     setPage(1);
-    setFilters(EMPTY_FILTERS);
+    setFilters({ ...EMPTY_EMPLOYEE_FILTERS });
   };
 
   // If a soft delete shrinks the list so the current page no longer exists,
@@ -258,6 +258,17 @@ const Employees = () => {
         activepage="الموارد البشرية"
         page="الموظفين"
       >
+        <ExportButton
+          path="/hr/employees"
+          params={buildEmployeesParams(page, itemsPerPage, filters)}
+          title="الموظفون"
+          ready={canExport({
+            loading: fetchLoading,
+            error,
+            total: meta?.total,
+            problem,
+          })}
+        />
         <ProtectedElement
           element={
             <button onClick={openCreate} className="btn btn-secondary btn-wave">
@@ -274,48 +285,51 @@ const Employees = () => {
             <Card.Body>
               <EmployeeFilters
                 filters={filters}
+                problem={problem}
                 onChange={handleFilterChange}
                 onReset={handleFilterReset}
               />
-              <DataTableServer
-                columns={columns}
-                data={items}
-                loading={fetchLoading}
-                error={error}
-                onRetry={load}
-                emptyMessage="لا يوجد موظفون مطابقون لهذا البحث"
-                currentPage={meta?.current_page || page}
-                totalPages={meta?.last_page || 1}
-                dataCount={meta?.total || 0}
-                onPageChange={setPage}
-                itemsPerPage={appliedPerPage}
-                onItemsPerPageChange={setItemsPerPage}
-                onRowClick={openProfile}
-                // Headers and the "الترتيب" dropdown write the SAME filter
-                // field, so the two controls can never disagree and the chosen
-                // sort lands in the URL with everything else. Sorting resets to
-                // page 1: keeping the offset while reordering shows an
-                // arbitrary slice of a list the user has just re-ranked.
-                sort={filters.sort}
-                onSortChange={(next) => handleFilterChange({ sort: next })}
-                updatePermission="hr.employees.update"
-                deletePermission="hr.employees.delete"
-                functions={{
-                  // A real <button>, not just the row click: a click handler on
-                  // a <tr> is unreachable by keyboard and is not announced as
-                  // actionable. This is the accessible path to the profile, so
-                  // it carries a name that says whose profile it opens.
-                  handleDetail: openProfile,
-                  detailLabel: (employee) =>
-                    `عرض ملف ${employee.full_name || "الموظف"}`,
-                  // Names the edit/delete buttons too, which otherwise announce
-                  // as a page of identical "تعديل"/"حذف".
-                  rowLabel: (employee) =>
-                    employee.full_name || `موظف #${employee.id}`,
-                  handleUpdate: openEdit,
-                  handleDelete: handleDelete,
-                }}
-              />
+              {!problem && (
+                <DataTableServer
+                  columns={columns}
+                  data={items}
+                  loading={fetchLoading}
+                  error={error}
+                  onRetry={load}
+                  emptyMessage="لا يوجد موظفون مطابقون لهذا البحث"
+                  currentPage={meta?.current_page || page}
+                  totalPages={meta?.last_page || 1}
+                  dataCount={meta?.total || 0}
+                  onPageChange={setPage}
+                  itemsPerPage={appliedPerPage}
+                  onItemsPerPageChange={setItemsPerPage}
+                  onRowClick={openProfile}
+                  // Headers and the "الترتيب" dropdown write the SAME filter
+                  // field, so the two controls can never disagree and the chosen
+                  // sort lands in the URL with everything else. Sorting resets to
+                  // page 1: keeping the offset while reordering shows an
+                  // arbitrary slice of a list the user has just re-ranked.
+                  sort={filters.sort}
+                  onSortChange={(next) => handleFilterChange({ sort: next })}
+                  updatePermission="hr.employees.update"
+                  deletePermission="hr.employees.delete"
+                  functions={{
+                    // A real <button>, not just the row click: a click handler on
+                    // a <tr> is unreachable by keyboard and is not announced as
+                    // actionable. This is the accessible path to the profile, so
+                    // it carries a name that says whose profile it opens.
+                    handleDetail: openProfile,
+                    detailLabel: (employee) =>
+                      `عرض ملف ${employee.full_name || "الموظف"}`,
+                    // Names the edit/delete buttons too, which otherwise announce
+                    // as a page of identical "تعديل"/"حذف".
+                    rowLabel: (employee) =>
+                      employee.full_name || `موظف #${employee.id}`,
+                    handleUpdate: openEdit,
+                    handleDelete: handleDelete,
+                  }}
+                />
+              )}
             </Card.Body>
           </Card>
         </Col>

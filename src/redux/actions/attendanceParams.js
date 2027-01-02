@@ -46,6 +46,8 @@ export const MONTHLY_SORT_KEYS = Object.freeze([
 ]);
 export const GRID_SORT_KEYS = Object.freeze(["date", "status", "work_hours"]);
 export const ABSENT_SORT_KEYS = Object.freeze(["employee_name", "employee_number"]);
+// Those whose shift is still running, with no check-in yet (§14.4).
+export const NOT_YET_STATE = "not_yet";
 
 const MAX_NOTE = 500;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -209,6 +211,7 @@ export const buildAbsentParams = (page, perPage, f = {}) => {
   const date = textParam(f.date);
   if (date) params.date = date;
   addPeople(params, f);
+  if (f.state === NOT_YET_STATE) params.state = NOT_YET_STATE;
   addSort(params, f, ABSENT_SORT_KEYS);
   return params;
 };

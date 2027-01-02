@@ -57,6 +57,8 @@ export const EVENT_META = Object.freeze({
   employees_import_checked: M("hr", "muted"),
   employees_import_excluded: M("hr", "muted"),
   employees_import_executed: M("hr", "primary"),
+  // A list saved as an Excel file (2027-01-02, API doc §8.12).
+  hr_report_exported: M("hr", "info"),
 });
 
 // The groups the `event_group` filter accepts, CSV-joined. THE SINGLE
@@ -97,6 +99,7 @@ export const EVENT_FALLBACK_LABELS = Object.freeze({
   employees_import_checked: "فحص ملف استيراد الموظفين",
   employees_import_excluded: "استبعاد سطور من استيراد الموظفين",
   employees_import_executed: "استيراد الموظفين من ملف",
+  hr_report_exported: "تصدير تقرير إلى Excel",
 });
 
 /**

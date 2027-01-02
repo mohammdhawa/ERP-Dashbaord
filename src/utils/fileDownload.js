@@ -6,8 +6,10 @@
 // `Content-Disposition` carries the server's own filename, often Arabic. The
 // RFC 5987 `filename*=UTF-8''…` form is the one that survives non-ASCII, so it
 // wins over the plain `filename="…"` (which is usually an ASCII stand-in).
+// Only an `attachment` is named for saving: what is sent `inline` carries the
+// name it has in storage ("original.pdf"), so the page's own name stands.
 export const filenameFromDisposition = (header, fallback) => {
-  if (!header) return fallback;
+  if (!header || /^\s*inline\b/i.test(header)) return fallback;
 
   const encoded = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(header);
   if (encoded) {

@@ -100,3 +100,10 @@ test("any changed field counts as a filter", () => {
   assert.equal(hasAnyApprovalFilter(d, d), false);
   assert.equal(hasAnyApprovalFilter({ ...d, statuses: "1" }, d), true);
 });
+
+test("what waits for HR's manager is the HR list's to ask, not the inbox's", () => {
+  assert.equal(approvalFiltersFromSearch(from("with_hr=1"), defaultListFilters(), LIST_SORT_KEYS).with_hr, "1");
+  assert.equal(approvalFiltersFromSearch(from("with_hr=2"), defaultListFilters(), LIST_SORT_KEYS).with_hr, "");
+  assert.equal("with_hr" in approvalFiltersFromSearch(from("with_hr=1"), defaultApprovalFilters()), false);
+  assert.equal(hasAnyApprovalFilter({ ...defaultListFilters(), with_hr: "1" }, defaultListFilters()), true);
+});

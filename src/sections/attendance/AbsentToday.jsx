@@ -1,4 +1,4 @@
-import React, {
+import {
   Fragment,
   Suspense,
   lazy,
@@ -25,18 +25,20 @@ import { toastNotify } from "../../utils";
 import DailyFilterBar from "./DailyFilterBar";
 import { Employee } from "./DailySection";
 import {
-  dailyFiltersFromSearch,
-  dateIsValid,
-  defaultDailyFilters,
-  toDailyQuery,
-} from "./dailyFilters";
-import { pageFromSearch } from "./recordFilters";
+  ABSENT_STATES,
+  absentEmptyMessage,
+  absentFiltersFromSearch,
+  defaultAbsentFilters,
+} from "./absentFilters";
+import { dateIsValid, toDailyQuery } from "./dailyFilters";
+import { pageFromSearch, todayInDamascus } from "./recordFilters";
 
 const ExcuseFormModal = lazy(() => import("../leave/actions/ExcuseFormModal"));
 
 // الغائبون اليوم — who was expected on a day and did not check in (API doc
 // §14.4): active employees with an active account, no accepted check-in and no
-// approved leave. A paged list, so it lives in local state; only the latest
+// approved leave. Those whose shift has ended, or with the switch those whose
+// shift is running. A paged list, so it lives in local state; only the latest
 // response may write it (a date or page changed while a read is in flight must
 // not be overwritten by the older answer).
 //
@@ -65,18 +67,14 @@ const AbsentToday = () => {
   const { permissions } = useSelector((state) => state.auth);
   const canExcuse = hasPermission(permissions, "leave.excuses.create");
 
-  const [defaults] = useState(() => defaultDailyFilters());
+  const [defaults] = useState(() => defaultAbsentFilters());
   const [searchParams, setSearchParams] = useSearchParams();
   const [page, setPage] = useState(() => pageFromSearch(searchParams.get("page")));
   const [itemsPerPage, setItemsPerPage] = useState(PER_PAGE);
-  // Read through dailyFiltersFromSearch: a hand-edited link may carry any
+  // Read through absentFiltersFromSearch: a hand-edited link may carry any
   // value, and none of it may reach a control or the server unchecked.
   const [filters, setFilters] = useState(() =>
-    dailyFiltersFromSearch(
-      (key) => searchParams.get(key),
-      defaults,
-      ABSENT_SORT_KEYS
-    )
+    absentFiltersFromSearch((key) => searchParams.get(key), defaults)
   );
 
   // The URL is written back as well as read, so the view survives a refresh
@@ -97,10 +95,13 @@ const AbsentToday = () => {
     setPage(1);
     setFilters((prev) => ({ ...prev, ...patch }));
   };
+  // Which of the two lists it is, is not a filter: clearing them leaves it.
+  const cleared = { ...defaults, state: filters.state };
   const handleFilterReset = () => {
     setPage(1);
-    setFilters({ ...defaults });
+    setFilters(cleared);
   };
+  const notYet = filters.state !== "";
 
   // An empty or impossible date is never requested: the server would answer
   // with TODAY's list under a date field that says otherwise.
@@ -181,9 +182,33 @@ const AbsentToday = () => {
         <Col xl={12}>
           <Card className="custom-card">
             <Card.Body>
+              <div
+                className="btn-group mb-3"
+                role="group"
+                aria-label="من يعرض الجدول"
+              >
+                {ABSENT_STATES.map(({ value, label }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`btn btn-sm ${
+                      filters.state === value ? "btn-primary" : "btn-outline-primary"
+                    }`}
+                    aria-pressed={filters.state === value}
+                    onClick={() => handleFilterChange({ state: value })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {notYet && (
+                <p className="text-muted fs-13">
+                  من بدأ دوامهم ولم ينتهِ، ولم يسجّلوا حضوراً بعد.
+                </p>
+              )}
               <DailyFilterBar
                 filters={filters}
-                defaults={defaults}
+                defaults={cleared}
                 problem={problem}
                 sortKeys={ABSENT_SORT_KEYS}
                 onChange={handleFilterChange}
@@ -197,7 +222,7 @@ const AbsentToday = () => {
                   loading={loading}
                   error={error}
                   onRetry={() => load()}
-                  emptyMessage="لا يوجد غائبون في هذا اليوم ضمن الفلاتر المحددة"
+                  emptyMessage={absentEmptyMessage(filters, todayInDamascus())}
                   currentPage={meta?.current_page || page}
                   totalPages={meta?.last_page || 1}
                   dataCount={meta?.total || 0}

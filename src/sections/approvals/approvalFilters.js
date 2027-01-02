@@ -29,10 +29,12 @@ export const defaultApprovalFilters = () => ({
 });
 
 // «كل الطلبات» shows every status by default — the server's own default — so
-// an empty `statuses` is "all", not "nothing".
+// an empty `statuses` is "all", not "nothing". `with_hr` keeps what waits for
+// HR's manager now.
 export const defaultListFilters = () => ({
   ...defaultApprovalFilters(),
   statuses: "",
+  with_hr: "",
 });
 
 const csvOf = (value, ok) =>
@@ -69,6 +71,7 @@ export const approvalFiltersFromSearch = (
   pick("subject_type", (v) => SUBJECT_TYPES.includes(v));
   pickList("leave_type_ids", isPositiveId);
   pickList("statuses", (v) => APPROVAL_STATUSES.includes(v));
+  pick("with_hr", (v) => v === "1");
   for (const key of [
     "date_from",
     "date_to",

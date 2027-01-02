@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { changed, isFiltered, requestsParams, requestsQuery, requestsSearch } from "./requestsQuery.js";
+import { changed, countOf, isFiltered, requestsParams, requestsQuery, requestsSearch } from "./requestsQuery.js";
 
 const from = (search) => requestsQuery((key) => new URLSearchParams(search).get(key));
 
@@ -25,4 +25,17 @@ test("a tab changed keeps the filters and starts at the first page", () => {
 test("whether a filter may be why nothing shows", () => {
   assert.equal(isFiltered(from("tab=approved&page=2")), false);
   assert.equal(isFiltered(from("search=أحمد")), true);
+});
+
+test("with HR's manager, among those nobody has decided", () => {
+  assert.equal(requestsParams(from("with_hr=1")).with_hr, 1);
+  assert.equal("with_hr" in requestsParams(from("with_hr=1&tab=approved")), false);
+  assert.equal("with_hr" in requestsParams(from("with_hr=yes")), false);
+  assert.equal(isFiltered(from("with_hr=1")), true);
+  assert.equal(requestsSearch(from("with_hr=1")).toString(), "with_hr=1");
+  const counts = { pending: 2, approved: 0, rejected: 0, withdrawn: 0 };
+  assert.equal(countOf(counts, "pending", from("with_hr=1")), 2);
+  assert.equal(countOf(counts, "approved", from("with_hr=1")), null);
+  assert.equal(countOf(counts, "approved", from("")), 0);
+  assert.equal(countOf(undefined, "pending", from("")), null);
 });
