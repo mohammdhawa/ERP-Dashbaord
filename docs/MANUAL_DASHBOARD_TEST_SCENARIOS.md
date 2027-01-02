@@ -760,6 +760,34 @@ Accounts: HR over the whole company with `hr.separations.manage`, `hr.employees.
 
 **Walked 2026-12-31** on a throwaway database (21 people), at the branch `end-of-service-dashboard`: E2E-131–E2E-151, except as follows. E2E-146 was asked of the server, not pressed in the screens. In E2E-149 a document waiting for a signature was not made. No browser other than Chromium. The walk found and fixed: going from «بلا سبب مسجَّل» to another tab emptied the whole page; a period's length was a day short; links looked like plain text; after E2E-145 the file did not offer the return. **After the review, the same day,** these were added and looked at again: the employee form no longer offers to clear an approved last day; a decision on a request HR has just cancelled says so; a file whose end of service could not be read says so, with «إعادة المحاولة»; a refused or cancelled record names nobody for the unit. Not looked at: the sentence shown while it is not known whether the reader is المدير العام; the account's state behind «فتح الحساب» after the users had been searched; a refusal about the unit for someone made a manager while the form was open.
 
+### 18.11 Administrative requests (added 2026-12-31)
+
+Accounts: HR's manager with `hr.requests.view`, `hr.requests.types.manage`, `departments.view` and the employees' permissions over the company (`R-HR`); one with `hr.requests.view` alone over one unit (`R-UNIT`); a unit's manager with no permission (`R-DM`); المدير العام with none (`R-GM`); one with `hr.employees.view` alone (`R-READ`); an employee. The dashboard has no form for sending a request: send them from the app, or as the test environment allows. Each row is **not executed** until walked.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-152 | As `R-DM`, open a طلب عام with a PDF and an image from «الموافقات», then from the notification; open each file; approve. | The page: who, the type, the text with its line breaks, the files, the steps. A file opens in a window over the page. The step moves to HR's manager and `R-DM`'s buttons go. |
+| E2E-153 | As `R-HR`, refuse it with no reason, then with one; the employee opens the notification. | «اكتب سبب الرفض.» in the window; then «مرفوض» with the reason. The employee sees the same page, with no button. |
+| E2E-154 | The employee opens a request nobody has decided: «سحب الطلب». Do it again while the approver has the window open, who then approves. | It asks first; then «مسحوب». The approver's window closes, the server's sentence shows, and the page is «مسحوب». |
+| E2E-155 | A تعديل بيانات of every field, one emptied and one a count of 0; `R-HR` approves. | «من» and «إلى» for each, «فارغ» for nothing and 0 as a number; phones read left to right. The page says that approving writes the record, and so it does. |
+| E2E-156 | The same, after HR changed one of those phones in the employee's file. | Under that line: «تغيّر منذ أُرسل الطلب، وهو اليوم: …». After the decision the line goes. |
+| E2E-157 | One the record no longer allows (wives, for someone HR has since made single): approve, then refuse. | The window closes and the record's sentence stays above the buttons, until a decision is taken. Nothing is decided; the refusal then is. |
+| E2E-158 | The request of HR's manager: as `R-GM`. Then «إعادة إسناد» of HR's step on another, to somebody else and to المدير العام. | `R-GM` decides it. Somebody else is refused in the window with the server's sentence; المدير العام is accepted. |
+| E2E-159 | A request decided in another tab while «موافقة» is open; a step handed to a colleague by an approver who then may not read the request. | The window closes, the server's words show and the page is as it stands now. The page says that it may not be read, and offers no button. |
+| E2E-160 | «الطلبات الإدارية» as `R-HR`: each tab, each filter, a name and a number, a filter that finds nothing; open one and go back. | The counts follow the filters. «عند من» on the first tab, the date on the others. «لا طلب يطابق هذا البحث.» Back returns to the same list. |
+| E2E-161 | As `R-UNIT`: the page, a request outside the unit by address. As `R-READ`: the menu and `/hr/requests` by address. | Only the unit's people, and no «أنواع الطلبات»; «هذا الطلب لموظف خارج نطاق صلاحياتك.» No menu item, and the page is refused. |
+| E2E-162 | «أنواع الطلبات»: save an empty one; add one with three approvers; move them; the same name twice. | Each problem beside its field. No fourth can be added. The server's «يوجد نوع طلب بهذا الاسم.» beside the name. |
+| E2E-163 | Rename it, switch it off, close the form with something typed, save with nothing changed. | Only what changed is sent. It asks before discarding. Nothing changed closes with no request. |
+| E2E-164 | Delete one never used, and look for «حذف» on one that was used and on the two built-in ones. Edit a built-in one. | The first goes, after asking. The others have no «حذف». A built-in one offers the explanation and the switch; the rest is text. |
+| E2E-165 | A type whose unit lost its manager, and one whose unit was dissolved; rename the second. | «لا يمكن إرساله الآن: …» under its approvers. The new name is saved. |
+| E2E-166 | The form as someone with `hr.requests.types.manage` and no `departments.view`. | المدير المباشر and مدير الموارد البشرية alone, with why. |
+| E2E-167 | Names, texts and explanations with `<b>` in them; a request of a kind this version does not know. | The tags show as typed. The request opens with what it carries. |
+| E2E-168 | The end of service of someone with administrative requests undecided; an address of 255 letters in the employee form; the audit log's rows for a request and a type; the role matrix. | A line for them in the handover list. The form stops at 255. The rows open the request and the types. Two permissions under «الطلبات الإدارية», the second refused over one unit. |
+| E2E-169 | Each screen and window at a phone's width, and in dark mode. | Readable, with no sideways page scroll. |
+| E2E-170 | With a request open, press the notification about that same request; then open «إعادة إسناد» while its sender withdraws it, and confirm. | The page is read again and shows the new state and buttons. The window closes and the server's sentence stands on the page. |
+
+**Walked 2026-12-31 and 2027-01-01** on a throwaway database (13 people), at the branch `administrative-requests-dashboard`: E2E-152–E2E-170, except as follows. In E2E-167 the request of a kind this version does not know was made by changing the server's answer in the browser, and in E2E-168 a role with «إدارة أنواع الطلبات» was not offered over one unit. Requests were sent through the API, not the app. No browser other than Chromium. The walk found and fixed: a withdrawn request said «قُرّر في»; «التفصيل» in the list was a few letters wide; the record's sentence went away when the refusal's window opened, where it is needed; phone numbers broke in two at a phone's width. The review then found E2E-170's two cases, fixed and walked. **Known:** someone with `approvals.reassign` and `hr.requests.view` over some units alone is offered «إعادة إسناد», and the server refuses it in the window.
+
 ## 19. Release completion and traceability
 
 A release candidate is not manually approved until:
@@ -795,6 +823,7 @@ A release candidate is not manually approved until:
 | The employee file | E2E-104–E2E-117 |
 | Contracts | E2E-118–E2E-130 |
 | End of service | E2E-131–E2E-151 |
+| Administrative requests | E2E-152–E2E-170 |
 
 ### Exact route inventory
 
@@ -852,6 +881,9 @@ A release candidate is not manually approved until:
 | `/hr/contract-renewals` | Authenticated; the server lists whose direct manager the reader is | E2E-128–E2E-130 |
 | `/hr/separations` | `hr.separations.manage` | E2E-140, E2E-141, E2E-148 |
 | `/hr/separations/:id` | Authenticated; the server decides: HR over the person, or whoever decides the request; never one's own | E2E-133–E2E-139, E2E-147, E2E-148 |
+| `/hr/requests` | `hr.requests.view` | E2E-160, E2E-161 |
+| `/hr/requests/:id` | Authenticated; the server decides: HR over the person, whoever decides it, or whoever sent it | E2E-152–E2E-159, E2E-161, E2E-167, E2E-170 |
+| `/hr/requests/types` | `hr.requests.types.manage` | E2E-162–E2E-166 |
 
 ### Exact permission catalogue checklist
 
@@ -866,6 +898,7 @@ For each row, verify the role matrix label, whether the user can see the related
 | Employee papers | `hr.papers.manage` |
 | Employee contracts | `hr.contracts.manage` |
 | End of service | `hr.separations.manage` |
+| Administrative requests | `hr.requests.view`, `hr.requests.types.manage` (deciding is not a permission: the chain decides) |
 | Assignments | `hr.assignments.view`, `hr.assignments.create` |
 | Warnings | `hr.warnings.view`, `hr.warnings.create`, `hr.warnings.update`, `hr.warnings.delete`, `hr.warning_types.manage` |
 | Users | `auth.users.view`, `auth.users.create`, `auth.users.update`, `auth.users.delete` |
@@ -876,5 +909,5 @@ For each row, verify the role matrix label, whether the user can see the related
 | Tasks | `tasks.statistics.view` (giving, doing and reviewing tasks are not permissions: the org tree decides) |
 | Performance | `performance.cycles.manage`, `performance.templates.manage`, `performance.evaluations.score`, `performance.evaluations.view`, `performance.reports.view` (the manager's entry, review and approval follow position) |
 
-**Total:** 470 unique executable manual scenarios, all initiated and judged through the dashboard UI.
+**Total:** 489 unique executable manual scenarios, all initiated and judged through the dashboard UI.
 <!-- End of manual test pack. -->

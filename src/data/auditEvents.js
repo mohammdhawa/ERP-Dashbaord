@@ -170,7 +170,7 @@ export const securityNote = (event) => SECURITY_EVENTS[event] || null;
  *  - anything this map has never heard of: an unknown type renders as its raw
  *    key with no link. Never guess a URL from the type name.
  *
- * Only `employee` and `employee_separation` have a real DETAIL route. The rest land on their LIST screen,
+ * Only `employee`, `employee_separation` and `administrative_request` have a real DETAIL route. The rest land on their LIST screen,
  * which is the honest destination — the record is there, and the reader can see
  * it is a list rather than believing they are looking at the audited row.
  * `permission` has no screen of its own; permissions are managed inside roles.
@@ -186,6 +186,8 @@ export const AUDITABLE_META = Object.freeze({
   employee_warning: { label: "إنذار", route: null },
   employee_contract: { label: "عقد عمل", route: null },
   employee_separation: { label: "إنهاء خدمة", route: (id) => `hr/separations/${id}` },
+  administrative_request: { label: "طلب إداري", route: (id) => `hr/requests/${id}` },
+  administrative_request_type: { label: "نوع طلب", route: () => "hr/requests/types" },
   // Same route: null and the same reason as the two above — a document lives
   // inside an employee profile tab and the audit row carries only the
   // document's own id, so there is no URL that opens it.
@@ -235,6 +237,8 @@ const VALUES_PERMISSIONS_BY_TYPE = Object.freeze({
   employee_assignment: Object.freeze(["hr.assignments.view"]),
   employee_contract: Object.freeze(["hr.employees.view"]),
   employee_separation: Object.freeze(["hr.separations.manage"]),
+  administrative_request: Object.freeze(["hr.requests.view"]),
+  administrative_request_type: Object.freeze(["auth.audit.view"]),
   employee_document: PAPER_VALUES,
   employee_paper_upload: PAPER_VALUES,
   employee_paper_requirement: Object.freeze(["auth.audit.view"]),

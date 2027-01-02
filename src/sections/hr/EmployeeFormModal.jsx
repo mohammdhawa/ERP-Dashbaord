@@ -850,7 +850,7 @@ const EmployeeFormModal = ({
                     <Form.Control
                       id="emp-address"
                       as="textarea"
-                      maxLength={1000}
+                      maxLength={255}
                       style={{ height: "4rem" }}
                       value={form.address}
                       onChange={(e) => setField("address", e.target.value)}

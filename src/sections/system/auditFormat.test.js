@@ -186,7 +186,7 @@ test("auditable keys are the server's morph aliases, not shorter synonyms", () =
   assert.ok(!isKnownAuditableType("warning"));
 });
 
-test("all thirteen morph aliases from API doc §9.1 are present, and only those", () => {
+test("all fifteen morph aliases from API doc §9.1 are present, and only those", () => {
   // THE SERVER HAS A TEST FOR ITS OWN MAPS (AuditTargetStubTest); NOTHING
   // GUARDS THIS COPY. employee_document was missing here for the whole first
   // release — inherited from a work-order parameter table that omitted it —
@@ -196,6 +196,8 @@ test("all thirteen morph aliases from API doc §9.1 are present, and only those"
   // no وثيقة موظف option to offer. Pin the whole set, sorted, so a future
   // omission fails here instead of going unnoticed again.
   assert.deepEqual([...AUDITABLE_TYPES].sort(), [
+    "administrative_request",
+    "administrative_request_type",
     "department",
     "employee",
     "employee_assignment",
@@ -217,6 +219,11 @@ test("a document has nowhere truthful to link, like an assignment or warning", (
   // It lives inside an employee profile tab and the audit row carries only the
   // document's own id, so there is no URL that opens it.
   assert.equal(auditableRoute("employee_document", 5), null);
+});
+
+test("an administrative request opens its page, and a type the list of types", () => {
+  assert.equal(auditableRoute("administrative_request", 7), "hr/requests/7");
+  assert.equal(auditableRoute("administrative_request_type", 3), "hr/requests/types");
 });
 
 test("the end of a service opens its own record", () => {
@@ -248,6 +255,8 @@ test("every target type names the module permission its values also need", () =>
   assert.deepEqual(valuesPermissionsFor("employee_paper_requirement"), ["auth.audit.view"]);
   assert.deepEqual(valuesPermissionsFor("employee_contract"), ["hr.employees.view"]);
   assert.deepEqual(valuesPermissionsFor("employee_separation"), ["hr.separations.manage"]);
+  assert.deepEqual(valuesPermissionsFor("administrative_request"), ["hr.requests.view"]);
+  assert.deepEqual(valuesPermissionsFor("administrative_request_type"), ["auth.audit.view"]);
   assert.deepEqual(valuesPermissionsFor("employee_assignment"), ["hr.assignments.view"]);
   assert.deepEqual(valuesPermissionsFor("employee_warning"), ["hr.warnings.view"]);
   assert.deepEqual(valuesPermissionsFor("job_title"), ["hr.job_titles.view"]);

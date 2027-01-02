@@ -40,6 +40,11 @@ const toDocument = ({ reference }) =>
 const toSeparation = ({ reference }) =>
   reference?.type === "employee_separation" && reference.id ? `hr/separations/${reference.id}` : null;
 
+// An administrative request opens its page (backend API doc §24.4), for whoever
+// decides it and whoever sent it.
+const toAdministrativeRequest = ({ reference }) =>
+  reference?.type === "administrative_request" && reference.id ? `hr/requests/${reference.id}` : null;
+
 // An approval step on an exchange opens the inbox filtered to exchanges: the
 // notification carries the exchange's id, not the approval's, so the approver
 // picks the row from the list. A leave reference still opens its own screen.
@@ -47,6 +52,7 @@ const toApprovalTarget = (notification) =>
   toLeaveRequest(notification) ??
   toDocument(notification) ??
   toSeparation(notification) ??
+  toAdministrativeRequest(notification) ??
   (notification.reference?.type === "shift_swap"
     ? "approvals?subject_type=shift_swap"
     : null);
@@ -124,6 +130,8 @@ const BY_TYPE = Object.freeze({
   "separation.decided": toSeparation,
   "separation.cancelled": toSeparation,
   "separations.attention": toSeparation,
+  "request.approved": toAdministrativeRequest,
+  "request.rejected": toAdministrativeRequest,
   "performance.plan_opened": ({ reference }) =>
     reference?.type === "performance_improvement_plan" && reference.id ? `performance/plans/${reference.id}` : null,
 });

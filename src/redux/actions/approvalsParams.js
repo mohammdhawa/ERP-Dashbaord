@@ -28,7 +28,7 @@ export const LIST_SORT_KEYS = Object.freeze([
 export const APPROVAL_STATUSES = Object.freeze(["1", "2", "3", "4"]);
 
 // What an approval is about (§15.2 `subject_type`): the request-type filter.
-export const SUBJECT_TYPES = Object.freeze(["leave_request", "shift_swap", "employee_separation"]);
+export const SUBJECT_TYPES = Object.freeze(["leave_request", "shift_swap", "employee_separation", "administrative_request"]);
 
 const DATE_KEYS = ["date_from", "date_to", "submitted_from", "submitted_to"];
 

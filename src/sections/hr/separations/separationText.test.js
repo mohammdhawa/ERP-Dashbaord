@@ -42,3 +42,10 @@ test("a period of work counts its last day, in years, months and days", () => {
   assert.equal(workedText("2025-01-15", "2025-02-14"), "شهر واحد");
   assert.equal(workedText("2025-01-01", "2025-01-01"), "يوم واحد");
 });
+
+test("administrative requests are in the handover list", () => {
+  const lines = handoverLines({ ...none, own_requests: { leaves: 1, swaps: 0, requests: 2 } });
+  assert.deepEqual(lines.map(({ key, value }) => [key, value]), [["leaves", "طلب واحد"], ["requests", "طلبان"]]);
+  // A list written at closing, before there were any.
+  assert.deepEqual(handoverLines({ ...none, own_requests: { leaves: 0, swaps: 0 } }), []);
+});
