@@ -18,11 +18,11 @@ export const useReport = (path, params, { enabled = true } = {}) => {
     let gone = false;
     api
       .get(key)
-      .then((response) => !gone && setAnswer({ key, data: response.data.data }))
+      .then((response) => !gone && setAnswer({ key, attempt, data: response.data.data }))
       .catch((err) => {
         if (gone) return;
         const { status, message, errors } = parseApiError(err);
-        setAnswer({ key, error: Object.values(errors ?? {}).flat()[0] ?? message, final: FINAL.includes(status) });
+        setAnswer({ key, attempt, error: Object.values(errors ?? {}).flat()[0] ?? message, final: FINAL.includes(status) });
       });
     return () => {
       gone = true;
@@ -44,5 +44,7 @@ export const useReport = (path, params, { enabled = true } = {}) => {
     error: settled ? answer.error ?? null : null,
     onRetry: settled && answer.error && !answer.final ? retry : undefined,
     refresh,
+    // What is shown is from before the last `refresh`.
+    refreshing: settled && answer.attempt !== attempt,
   };
 };

@@ -9,7 +9,7 @@ import { formatAbsolute } from "../../system/auditFormat";
 import EmployeeCell from "../papers/EmployeeCell";
 import { usePagedList } from "../papers/usePagedList";
 import RequestsFilters from "./RequestsFilters";
-import { REQUEST_TABS, changed, isFiltered, requestsParams, requestsQuery, requestsSearch } from "./requestsQuery";
+import { REQUEST_TABS, changed, countOf, isFiltered, requestsParams, requestsQuery, requestsSearch } from "./requestsQuery";
 
 const base = import.meta.env.BASE_URL;
 const TITLE = "الطلبات الإدارية";
@@ -62,14 +62,17 @@ const AdministrativeRequests = () => {
       <Card className="custom-card">
         <Card.Body>
           <Nav variant="tabs" className="mb-3" activeKey={query.tab} onSelect={(tab) => tab !== query.tab && go({ tab })}>
-            {REQUEST_TABS.map(({ key, label }) => (
-              <Nav.Item key={key}>
-                <Nav.Link eventKey={key}>
-                  {label}
-                  {extra?.counts && <span className="badge bg-light text-default ms-2">{extra.counts[key]}</span>}
-                </Nav.Link>
-              </Nav.Item>
-            ))}
+            {REQUEST_TABS.map(({ key, label }) => {
+              const count = countOf(extra?.counts, key, query);
+              return (
+                <Nav.Item key={key}>
+                  <Nav.Link eventKey={key}>
+                    {label}
+                    {count !== null && <span className="badge bg-light text-default ms-2">{count}</span>}
+                  </Nav.Link>
+                </Nav.Item>
+              );
+            })}
           </Nav>
           <RequestsFilters query={query} types={extra?.types ?? []} onChange={go} />
           <DataTableServer

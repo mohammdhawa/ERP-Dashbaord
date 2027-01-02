@@ -341,6 +341,12 @@ test("a replayed refresh token is louder than danger and carries an explanation"
   assert.equal(securityNote("api_request"), null);
 });
 
+test("a list saved as an Excel file is HR's own event", () => {
+  assert.equal(isKnownEvent("hr_report_exported"), true);
+  assert.equal(eventGroup("hr_report_exported"), "hr");
+  assert.equal(eventLabel({ event: "hr_report_exported" }), "تصدير تقرير إلى Excel");
+});
+
 test("the session events (backend 2026-10-10) are known auth events with a fallback label", () => {
   ["session_revoked", "user_logged_out_everywhere"].forEach((event) => {
     assert.equal(isKnownEvent(event), true, event);

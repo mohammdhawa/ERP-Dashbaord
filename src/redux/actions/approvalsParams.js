@@ -80,12 +80,14 @@ export const buildInboxParams = (tab, page, perPage, f = {}) => {
 };
 
 /**
- * GET /approvals (§15.7) — every status unless `statuses` narrows it.
+ * GET /approvals (§15.7) — every status unless `statuses` narrows it, and with
+ * `with_hr` what waits for HR's manager now.
  */
 export const buildApprovalListParams = (page, perPage, f = {}) => {
   const params = { page, per_page: perPage };
   const statuses = csvOf(f.statuses, (v) => APPROVAL_STATUSES.includes(v));
   if (statuses) params.statuses = statuses;
+  if (f.with_hr === "1") params.with_hr = 1;
   addFilters(params, f);
   const sort = sortParam(f.sort, LIST_SORT_KEYS);
   if (sort) params.sort = sort;

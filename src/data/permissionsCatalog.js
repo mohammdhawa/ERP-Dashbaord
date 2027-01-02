@@ -327,6 +327,16 @@ export const permissionLabel = (name) => {
   return name;
 };
 
+// Whoever holds one of these opens HR's home (API doc §8.11). Attendance or
+// approvals alone do not: every manager holds them.
+export const HR_HOME_PERMISSIONS = Object.freeze([
+  "hr.employees.view",
+  "hr.papers.manage",
+  "hr.contracts.manage",
+  "hr.separations.manage",
+  "hr.requests.view",
+]);
+
 // Single permission-check convention for the whole UI. `required` is a stable
 // machine name (string) or a list of them; access is granted when the user
 // holds ANY of them. Empty/undefined = auth-only (no RBAC permission needed).

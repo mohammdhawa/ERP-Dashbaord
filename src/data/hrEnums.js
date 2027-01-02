@@ -32,6 +32,14 @@ export const STATUS_OPTIONS = [
   { value: 3, label: "منتهي الخدمة" },
 ];
 
+// The employees list's status filter alone: whoever is employed, نشط and موقوف
+// together, which the server takes as `employed`, not as a status.
+export const EMPLOYED = "employed";
+export const STATUS_FILTER_OPTIONS = [
+  { value: EMPLOYED, label: "الحاليون" },
+  ...STATUS_OPTIONS,
+];
+
 export const EMPLOYMENT_TYPE_OPTIONS = [
   { value: 1, label: "متعاقد" },
   { value: 2, label: "يحتاج تثبيت" },

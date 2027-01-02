@@ -1,4 +1,4 @@
-import React, { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Card, Col, Row, Spinner } from "react-bootstrap";
 import { useSelector } from "react-redux";
@@ -225,8 +225,7 @@ const LeaveRequest = () => {
   const download = async (attachment) => {
     setDownloadingId(attachment.id);
     try {
-      // The JSON name is the fallback because the backend does not expose
-      // Content-Disposition cross-origin.
+      // The JSON name is for when the server's own cannot be read.
       await downloadFile(
         `/leave/requests/${leave.id}/attachments/${attachment.id}`,
         attachment.name

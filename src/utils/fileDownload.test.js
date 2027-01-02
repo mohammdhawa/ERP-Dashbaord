@@ -34,3 +34,9 @@ test("returns the fallback when the header names no file or is malformed", () =>
   assert.equal(filenameFromDisposition("attachment", "x"), "x");
   assert.equal(filenameFromDisposition("attachment; filename*=UTF-8''%E0%A4%A", "x"), "x");
 });
+
+test("a file sent to be shown is saved under the page's own name", () => {
+  // Laravel names these after the file in storage.
+  assert.equal(filenameFromDisposition("inline; filename=original.pdf", "عقد.pdf"), "عقد.pdf");
+  assert.equal(filenameFromDisposition('Inline; filename="preview.pdf"', null), null);
+});

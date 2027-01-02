@@ -1,53 +1,11 @@
 import api from "../api";
 import { parseApiError } from "../../utils/apiHelpers";
 import { toastNotify, confirmDestructive } from "../../utils";
+import { buildEmployeesParams, employeeFiltersProblem } from "./employeesParams";
 
 // HR Employees module — /api/hr/employees (paginated list + sibling `meta`).
 //
-// FILTERING IS SERVER-SIDE. Only the documented params are ever sent:
-// status, department_id, job_title_id, activity_type, search, sort.
-// An unknown `sort` or an invalid filter is a 422, never a silent fallback, so
-// undefined/empty values are stripped rather than sent as "" or null.
-
-// Sort keys the server accepts, each optionally prefixed with `-` for
-// descending. `full_name` is NOT here: it is a computed accessor with no
-// column to sort on, and sending it is a 422.
-export const EMPLOYEE_SORT_KEYS = Object.freeze([
-  "employee_number",
-  "first_name",
-  "last_name",
-  "hire_date",
-  "created_at",
-]);
-
-export const isValidEmployeeSort = (sort) => {
-  if (!sort) return false;
-  return EMPLOYEE_SORT_KEYS.includes(
-    sort.startsWith("-") ? sort.slice(1) : sort
-  );
-};
-
-// Drops empty values so a cleared filter disappears from the query string
-// instead of arriving as "" — which the server rejects rather than ignores.
-const buildListParams = (page, perPage, filters = {}) => {
-  const params = { page, per_page: perPage };
-  const { status, department_id, job_title_id, activity_type, search, sort } =
-    filters;
-
-  if (status !== "" && status != null) params.status = Number(status);
-  if (department_id !== "" && department_id != null)
-    params.department_id = Number(department_id);
-  if (job_title_id !== "" && job_title_id != null)
-    params.job_title_id = Number(job_title_id);
-  if (activity_type !== "" && activity_type != null)
-    params.activity_type = Number(activity_type);
-  const trimmedSearch = String(search ?? "").trim();
-  if (trimmedSearch !== "") params.search = trimmedSearch;
-  // Never send a sort we cannot vouch for — an unknown one is a 422.
-  if (isValidEmployeeSort(sort)) params.sort = sort;
-
-  return params;
-};
+// FILTERING IS SERVER-SIDE. What is sent is employeesParams.js.
 
 export const fetchEmployeesStart = (requestId) => ({
   type: "FETCH_EMPLOYEES_START",
@@ -87,12 +45,15 @@ let listRequestSeq = 0;
 export const fetchEmployees =
   (page = 1, perPage = 10, filters = {}) =>
   async (dispatch) => {
+    // The page says what is wrong and hides the list; asking anyway, as after
+    // adding someone, would answer a saved employee with an error.
+    if (employeeFiltersProblem(filters)) return;
     listRequestSeq += 1;
     const requestId = listRequestSeq;
     dispatch(fetchEmployeesStart(requestId));
     try {
       const response = await api.get("/hr/employees", {
-        params: buildListParams(page, perPage, filters),
+        params: buildEmployeesParams(page, perPage, filters),
       });
       dispatch(
         fetchEmployeesSuccess({

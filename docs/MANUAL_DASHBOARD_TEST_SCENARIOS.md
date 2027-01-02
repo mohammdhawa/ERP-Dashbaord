@@ -788,6 +788,30 @@ Accounts: HR's manager with `hr.requests.view`, `hr.requests.types.manage`, `dep
 
 **Walked 2026-12-31 and 2027-01-01** on a throwaway database (13 people), at the branch `administrative-requests-dashboard`: E2E-152–E2E-170, except as follows. In E2E-167 the request of a kind this version does not know was made by changing the server's answer in the browser, and in E2E-168 a role with «إدارة أنواع الطلبات» was not offered over one unit. Requests were sent through the API, not the app. No browser other than Chromium. The walk found and fixed: a withdrawn request said «قُرّر في»; «التفصيل» in the list was a few letters wide; the record's sentence went away when the refusal's window opened, where it is needed; phone numbers broke in two at a phone's width. The review then found E2E-170's two cases, fixed and walked. **Known:** someone with `approvals.reassign` and `hr.requests.view` over some units alone is offered «إعادة إسناد», and the server refuses it in the window.
 
+### 18.12 HR's home and the Excel files (added 2027-01-02)
+
+Accounts: one with every permission over the company, who manages the unit coded as HR (`X-HR`); a unit's manager with `hr.employees.view` and `attendance.records.view` over that unit (`X-UNIT`); one with `hr.separations.manage` alone (`X-SEP`); a manager with `attendance.records.view` and `approvals.view` alone (`X-ATT`); an employee. People: in units and the units under them, directly in الإدارة العامة, in none, in a dissolved one, suspended, returned, departed, with no employment type. Each row is **not executed** until walked.
+
+| ID | Journey and steps | Expected result |
+|---|---|---|
+| E2E-171 | As `X-HR`, press each line of «لوحة الموارد البشرية», then the name, a number and the total of a row in its table. | Each opens a list whose total is the number pressed, with that page's filters set to match. |
+| E2E-172 | The row «الإدارة العامة مباشرةً»; «وحدة محلولة»; «بلا وحدة»; a 0; the column «غير محدد». | The first opens the people directly in it alone («هذه الوحدة وحدها» ticked). The others open nothing. |
+| E2E-173 | The home as `X-UNIT`, `X-SEP`, `X-ATT` and an employee: the menu, the tile, and `/hr/home` by address. | `X-UNIT`: its unit's people and attendance, «ضمن وحداتك» on both. `X-SEP`: who left, and one Excel link; no 0 for the rest. The last two have neither menu item nor tile, and the address says they have no permission. |
+| E2E-174 | No required paper set; then HR's post vacant. | «لم تُحدَّد الأوراق المطلوبة بعد.» opens «الأوراق المطلوبة». «منصب مدير الموارد البشرية شاغر.» stands in place of both numbers and opens nothing. |
+| E2E-175 | ⟳ pressed twice quickly; then with the server stopped, «إعادة المحاولة» and a link of «ملفات Excel». | One request; the numbers stay, dimmed, until the new ones come. With no server the sentence and the button show, and the Excel links still work. |
+| E2E-176 | Leave the home open past midnight, then press a line of «اليوم». | The list is of the day the number was for. |
+| E2E-177 | «تصدير إلى Excel» on the employees, the contracts, those who left, the monthly attendance and the leave register, each under a tab, a filter and an order. | The button says «يُجهَّز الملف…» and cannot be pressed again. The file has the server's Arabic name, and the rows, the order and the filters of the screen. |
+| E2E-178 | The button while the list is empty, is loading or failed, or the dates are the wrong way round. | It cannot be pressed. |
+| E2E-179 | Change a filter while a file is made. | The list changes; the file is of the filters as they were when pressed. |
+| E2E-180 | An export the server refuses (422, 403), and one after the session has ended. | The server's sentence, and nothing is saved; the button works again. An ended session goes to the sign-in page. |
+| E2E-181 | On the employees page: «الحاليون»; a unit, then «هذه الوحدة وحدها»; «نوع التوظيف»; «التعيين من» and «إلى», then reversed; «مسح الفلاتر». | «الحاليون» is نشط and موقوف. A unit takes in what is under it unless ticked. Reversed dates are said, and no list is asked for. The address keeps the filters. |
+| E2E-182 | On «الغائبون اليوم», switch between «غائبون» and «لم يسجّلوا بعد»; record an excuse from each. | The second is of those whose shift is running, and says so. The person leaves the list, and the switch stays where it was. |
+| E2E-183 | «عند مدير الموارد البشرية» on the administrative requests and on «كل الطلبات»; then another tab of the first. | Only what waits for HR's manager now; the tab's count follows. The tick is on «قيد الاعتماد» alone. |
+| E2E-184 | Save a document, a paper and a task's file; then the audit log filtered on «تصدير تقرير إلى Excel». | Each is saved under its own title or name, never «original.pdf». One audit row for each Excel file made. |
+| E2E-185 | With the hire dates reversed on the employees page, «إضافة موظف» and save. Then open «لم يسجّلوا بعد» of a past day with nobody in it. | The employee is saved and no error follows. The empty page says that day's shifts are over, and where its absent are. |
+
+**Walked 2027-01-02** on a throwaway database (49 people), at the branch `hr-home-and-exports-dashboard`: E2E-171–E2E-185, except as follows. E2E-176 was not walked; the day is in each address, which a test checks. In E2E-180 the refusals were made by changing the request in the browser. In E2E-184 a task's file was not saved. The browser's save dialog was not answered: the name and the size were read in the page, and the five files opened in Excel were fetched with the same queries. The home and the employees page were seen at a phone's width and the home in both colours; the other pages in one. No browser other than Chromium. The walk found and fixed: a document would have been saved as «original.pdf», now that the browser can read the server's name for it; the table had a scroll bar of one pixel. The review then found E2E-185's two cases, fixed and walked. **Known, and older than this:** attendance does not know the hire date, so the monthly report and the absence lists count the working days before someone was hired.
+
 ## 19. Release completion and traceability
 
 A release candidate is not manually approved until:
@@ -824,6 +848,7 @@ A release candidate is not manually approved until:
 | Contracts | E2E-118–E2E-130 |
 | End of service | E2E-131–E2E-151 |
 | Administrative requests | E2E-152–E2E-170 |
+| HR's home and the Excel files | E2E-171–E2E-185 |
 
 ### Exact route inventory
 
@@ -833,6 +858,7 @@ A release candidate is not manually approved until:
 | `/departments` | `departments.view` | DEP-001–DEP-024 |
 | `/hr/employees` | `hr.employees.view` | EMP-001–EMP-012 |
 | `/hr/employees/:id` | `hr.employees.view` | EMP-013–EMP-017, ASN, WRN, profile Audit |
+| `/hr/home` | Any of `hr.employees.view`, `hr.papers.manage`, `hr.contracts.manage`, `hr.separations.manage`, `hr.requests.view` | E2E-171–E2E-176 |
 | `/hr/job-titles` | `hr.job_titles.view` | JOB-001–JOB-017 |
 | `/users` | `auth.users.view` | USR-001–USR-020 |
 | `/roles` | `auth.roles.view` | ROLE-001–ROLE-015, GRANT-001–GRANT-020 |
@@ -909,5 +935,5 @@ For each row, verify the role matrix label, whether the user can see the related
 | Tasks | `tasks.statistics.view` (giving, doing and reviewing tasks are not permissions: the org tree decides) |
 | Performance | `performance.cycles.manage`, `performance.templates.manage`, `performance.evaluations.score`, `performance.evaluations.view`, `performance.reports.view` (the manager's entry, review and approval follow position) |
 
-**Total:** 489 unique executable manual scenarios, all initiated and judged through the dashboard UI.
+**Total:** 504 unique executable manual scenarios, all initiated and judged through the dashboard UI.
 <!-- End of manual test pack. -->

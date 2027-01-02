@@ -1,3 +1,5 @@
+import { HR_HOME_PERMISSIONS } from "./permissionsCatalog";
+
 // A GROUP EARNS ITS NESTING BY HAVING SOMETHING TO GROUP.
 //
 // "المؤسسة" and "الحساب" were `sub` entries wrapping exactly one child each, so
@@ -505,6 +507,15 @@ export const MENUITEMS = [
     dirchange: false,
     requiredPermissions: [],
     children: [
+      {
+        path: `${import.meta.env.BASE_URL}hr/home`,
+        type: "link",
+        active: false,
+        selected: false,
+        dirchange: false,
+        title: "لوحة الموارد البشرية",
+        requiredPermissions: HR_HOME_PERMISSIONS,
+      },
       {
         path: `${import.meta.env.BASE_URL}hr/employees`,
         type: "link",

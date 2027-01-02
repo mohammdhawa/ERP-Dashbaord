@@ -5,7 +5,8 @@ import Select from "react-select";
 import { hasPermission } from "../../../data/permissionsCatalog";
 import { departmentToOption, useResourceOptions } from "../../departments/useResourceOptions";
 
-// A name or number, the unit and what is under it, the type. `types` is the
+// A name or number, the unit and what is under it, the type, and among those
+// that wait, the ones HR's manager has now. `types` is the
 // server's list, those switched off too. The unit's picker needs the units'
 // permission.
 const RequestsFilters = ({ query, types, onChange }) => {
@@ -69,6 +70,16 @@ const RequestsFilters = ({ query, types, onChange }) => {
           ))}
         </Form.Select>
       </div>
+      {query.tab === "pending" && (
+        <Form.Check
+          type="checkbox"
+          id="requests-with-hr"
+          className="mb-2"
+          label="عند مدير الموارد البشرية"
+          checked={query.with_hr === "1"}
+          onChange={(e) => onChange({ with_hr: e.target.checked ? "1" : "" })}
+        />
+      )}
     </div>
   );
 };

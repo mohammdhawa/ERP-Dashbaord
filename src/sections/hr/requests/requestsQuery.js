@@ -13,21 +13,26 @@ export const REQUEST_TABS = [
 ];
 
 const FIRST = REQUEST_TABS[0].key;
-const KEYS = ["type_id", "department_id", "search"];
+const KEYS = ["type_id", "department_id", "with_hr", "search"];
+
+/** What was decided is with nobody: only those waiting are looked for with HR's manager. */
+const filtersOf = (tab) => (tab === FIRST ? KEYS : KEYS.filter((key) => key !== "with_hr"));
 
 /** `get(key)` reads one query value. What the server would refuse is dropped. */
 export const requestsQuery = (get) => {
   const id = (key) => (isPositiveId(get(key)) ? String(get(key)) : "");
+  const tab = REQUEST_TABS.some(({ key }) => key === get("tab")) ? get("tab") : FIRST;
   return {
-    tab: REQUEST_TABS.some(({ key }) => key === get("tab")) ? get("tab") : FIRST,
+    tab,
     type_id: id("type_id"),
     department_id: id("department_id"),
+    with_hr: get("with_hr") === "1" && filtersOf(tab).includes("with_hr") ? "1" : "",
     search: termOf(get("search")),
     page: pageOf(get("page")),
   };
 };
 
-const set = (query) => Object.fromEntries(KEYS.filter((key) => query[key] !== "").map((key) => [key, query[key]]));
+const set = (query) => Object.fromEntries(filtersOf(query.tab).filter((key) => query[key] !== "").map((key) => [key, query[key]]));
 
 export const requestsSearch = (query) =>
   new URLSearchParams({
@@ -36,7 +41,16 @@ export const requestsSearch = (query) =>
     ...(query.page > 1 ? { page: String(query.page) } : {}),
   });
 
-export const requestsParams = (query) => ({ state: query.tab, ...set(query), page: query.page, per_page: PER_PAGE });
+export const requestsParams = (query) => ({
+  state: query.tab,
+  ...set(query),
+  ...(query.with_hr ? { with_hr: 1 } : {}),
+  page: query.page,
+  per_page: PER_PAGE,
+});
+
+/** A tab's count, or null where it would mislead: the other tabs drop `with_hr`. */
+export const countOf = (counts, tab, query) => (!counts || (query.with_hr && tab !== FIRST) ? null : counts[tab]);
 
 /** Whether a filter, and not the list itself, may be why nothing shows. */
 export const isFiltered = (query) => Object.keys(set(query)).length > 0;

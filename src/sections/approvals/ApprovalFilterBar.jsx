@@ -14,7 +14,8 @@ import { hasAnyApprovalFilter } from "./approvalFilters";
 // فلاتر قوائم الاعتماد (API doc §15.2, §15.7) — the inbox's and «كل الطلبات»'s.
 // Controlled by the screen, which owns the filter object, the URL and the
 // fetch; this only edits it. The status control appears only when the filter
-// object has `statuses` (the HR list); the inbox's tabs are its status.
+// object has `statuses` (the HR list); the inbox's tabs are its status. So does
+// the tick for what waits for HR's manager, with `with_hr`.
 //
 // `problem` is approvalFiltersProblem()'s verdict. While it is set the list is
 // not requested, so it is shown here, beside the dates that caused it.
@@ -207,6 +208,21 @@ const ApprovalFilterBar = ({
             menuPosition="fixed"
           />
         </Col>
+
+        {"with_hr" in filters && (
+          <Col sm={6} md={4} lg={3}>
+            <Form.Check
+              type="checkbox"
+              id={id("with-hr")}
+              className="mb-2"
+              label="عند مدير الموارد البشرية"
+              checked={filters.with_hr === "1"}
+              onChange={(e) =>
+                onChange({ with_hr: e.target.checked ? "1" : "" })
+              }
+            />
+          </Col>
+        )}
 
         <Col sm={6} md={4} lg={3}>
           <Form.Label htmlFor={id("type")} className="fs-12 mb-1">
